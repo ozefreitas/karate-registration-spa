@@ -907,113 +907,96 @@ export default function MainSettingsPage() {
                 </TextField>
 
                 {passwordRequestedDetails === undefined ? null : (
-                  <Card sx={{ m: 2 }}>
-                    <CardContent>
-                      <FormControl
-                        sx={{ pb: 2, justifyContent: "center" }}
-                        component="fieldset"
-                        variant="standard"
-                      >
-                        <FormControlLabel
-                          sx={{ mr: 2 }}
-                          labelPlacement="start"
-                          label={
-                            <Typography
-                              sx={{ fontWeight: "bold", fontSize: 18, pr: 2 }}
-                            >
-                              Username:
-                            </Typography>
-                          }
-                          control={
-                            <TextField
-                              sx={{ width: "200px" }}
-                              color="warning"
-                              variant="standard"
-                              label=""
-                              value={passwordRequestedDetails.username}
-                              slotProps={{
-                                input: {
-                                  readOnly: true,
-                                  disableUnderline: true,
-                                  style: { fontSize: 18, marginRight: 10 },
+                  <Grid mt={2}>
+                    <FormControl
+                      sx={{ pb: 2, justifyContent: "center" }}
+                      component="fieldset"
+                      variant="standard"
+                    >
+                      <FormControlLabel
+                        sx={{ mr: 2 }}
+                        labelPlacement="start"
+                        label={<Typography variant="h6" mr={2}>Username:</Typography>}
+                        control={
+                          <TextField
+                            sx={{ width: "200px" }}
+                            color="warning"
+                            variant="standard"
+                            label=""
+                            value={passwordRequestedDetails?.username}
+                            slotProps={{
+                              input: {
+                                readOnly: true,
+                                disableUnderline: true,
+                                style: { fontSize: 18, marginRight: 10 },
+                              },
+                            }}
+                          />
+                        }
+                      ></FormControlLabel>
+                    </FormControl>
+                    <FormControl
+                      sx={{ pb: 2, justifyContent: "center" }}
+                      component="fieldset"
+                      variant="standard"
+                    >
+                      <FormControlLabel
+                        sx={{ mr: 2 }}
+                        labelPlacement="start"
+                        label={
+                          <Typography
+                            sx={{ fontWeight: "bold", fontSize: 18, pr: 2 }}
+                          >
+                            Email:
+                          </Typography>
+                        }
+                        control={
+                          <TextField
+                            sx={{ width: "300px" }}
+                            color={
+                              passwordRequestedDetails.email === ""
+                                ? "error"
+                                : "warning"
+                            }
+                            variant="standard"
+                            label=""
+                            value={
+                              passwordRequestedDetails.email === ""
+                                ? "N/A"
+                                : passwordRequestedDetails.email
+                            }
+                            slotProps={{
+                              input: {
+                                readOnly: true,
+                                disableUnderline: true,
+                                style: {
+                                  fontSize: 18,
+                                  marginRight: 10,
+                                  color:
+                                    passwordRequestedDetails.email === ""
+                                      ? "red"
+                                      : undefined,
                                 },
-                              }}
-                            />
-                          }
-                        ></FormControlLabel>
-                      </FormControl>
-                      <FormControl
-                        sx={{ pb: 2, justifyContent: "center" }}
-                        component="fieldset"
-                        variant="standard"
-                      >
-                        <FormControlLabel
-                          sx={{ mr: 2 }}
-                          labelPlacement="start"
-                          label={
-                            <Typography
-                              sx={{ fontWeight: "bold", fontSize: 18, pr: 2 }}
-                            >
-                              Email:
-                            </Typography>
-                          }
-                          control={
-                            <TextField
-                              sx={{ width: "300px" }}
-                              color="warning"
-                              variant="standard"
-                              label=""
-                              value={
-                                passwordRequestedDetails.email === ""
-                                  ? "N/A"
-                                  : passwordRequestedDetails.email
-                              }
-                              slotProps={{
-                                input: {
-                                  readOnly: true,
-                                  disableUnderline: true,
-                                  style: {
-                                    fontSize: 18,
-                                    marginRight: 10,
-                                    color:
-                                      passwordRequestedDetails.email === ""
-                                        ? "red"
-                                        : undefined,
-                                  },
-                                },
-                              }}
-                            />
-                          }
-                        ></FormControlLabel>
-                      </FormControl>
-                    </CardContent>
+                              },
+                            }}
+                          />
+                        }
+                      ></FormControlLabel>
+                    </FormControl>
                     <CardActions
                       sx={{
                         justifyContent: "flex-end",
                         alignContent: "center",
                       }}
                     >
-                      <Stack
-                        direction={{
-                          xs: "row-reverse",
-                          sm: "row",
-                        }}
-                        sx={{
-                          p: 2,
-                          gap: 4,
-                          flexShrink: 0,
-                          alignSelf: { xs: "flex-end", sm: "center" },
-                        }}
+                      <Button
+                        size="small"
+                        onClick={() => handlePasswordURLCreation()}
+                        variant="contained"
+                        disabled={createdPasswordURL !== ""}
                       >
-                        <Button
-                          size="small"
-                          onClick={() => handlePasswordURLCreation()}
-                          variant="contained"
-                          disabled={createdPasswordURL !== ""}
-                        >
-                          Criar Link
-                        </Button>
-                      </Stack>
+                        Criar Link
+                      </Button>
                     </CardActions>
                     {createdPasswordURL === "" ? null : (
                       <CardContent>
@@ -1040,7 +1023,7 @@ export default function MainSettingsPage() {
                                 },
                               }}
                             />
-                            <FormHelperText sx={{ p: 1, pt: 0 }}>
+                            <FormHelperText sx={{ p: 1, pt: 0, fontSize: 12 }}>
                               Atenção: Este token é de uso único e irá ser
                               desativado quando a conta for reposta a
                               palavra-passe por parte do utilizador ou passados
@@ -1075,7 +1058,7 @@ export default function MainSettingsPage() {
                         </Grid>
                       </CardContent>
                     )}
-                  </Card>
+                  </Grid>
                 )}
               </Grid>
             </Grid>
