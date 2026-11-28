@@ -216,7 +216,7 @@ export default function MergeBracketModal(
             )}
           />
         </Grid>
-        <FormHelperText sx={{ px: 2, mt: 5 }}>
+        <FormHelperText sx={{ px: 2, mt: 5, fontSize: 12 }}>
           Será feita a validação da possibilidade do Escalão escolhido ser
           passível de ser fundido com o Escalão selecionado anteriormente. Em
           caso positivo, o sorteio será gerado, e deverá abrir o novo Escalão

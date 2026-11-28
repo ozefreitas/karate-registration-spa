@@ -1,5 +1,6 @@
 import { EmojiEvents } from "@mui/icons-material";
 import { Avatar, Box, Chip, Paper, Typography } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
 import type { ReactNode } from "react";
 
 export interface MatchCardPerson {
@@ -94,6 +95,7 @@ export function ContenderRow(
   }>,
 ) {
   const { contender, isWinner } = props;
+  const theme = useTheme();
   return (
     <Box
       sx={{
@@ -104,9 +106,14 @@ export function ContenderRow(
         py: 0.75,
         borderRadius: 2,
         border: "1px solid",
-        borderColor: isWinner ? "#86efac" : "transparent",
-        bgcolor: isWinner ? "#f0fdf4" : undefined,
-        opacity: props.isLoser ? 0.5 : 1,
+        borderColor: isWinner ? "success.main" : "transparent",
+        bgcolor: isWinner
+          ? alpha(
+              theme.palette.success.main,
+              theme.palette.mode === "dark" ? 0.2 : 0.1,
+            )
+          : undefined,
+        opacity: props.isLoser ? 0.65 : 1,
         transition: "all 0.2s ease",
       }}
     >
@@ -116,8 +123,9 @@ export function ContenderRow(
           width: 14,
           height: 14,
           borderRadius: "50%",
-          border: props.side === 1 ? "1px solid black" : "1px solid red",
-          bgcolor: props.side === 1 ? "white" : "red",
+          border: "1px solid",
+          borderColor: props.side === 1 ? "black" : "error.main",
+          bgcolor: props.side === 1 ? "white" : "error.main",
         }}
       />
       {contender?.dorsal && (
@@ -143,7 +151,7 @@ export function ContenderRow(
         )}
       </Box>
       {props.showTrophy && isWinner && (
-        <EmojiEvents sx={{ color: "#16a34a" }} />
+        <EmojiEvents sx={{ color: "success.main" }} />
       )}
       {props.rank ? (
         <Chip
@@ -177,6 +185,7 @@ export default function MatchCard(
   }>,
 ) {
   const { match } = props;
+  const theme = useTheme();
   const [c1, c2] = props.contenders ?? getIndividualContenders(match);
   const { score1, score2, complete } = readScores(match, Boolean(props.isKata));
 
@@ -195,6 +204,15 @@ export default function MatchCard(
   const placeholder = props.isFirstRound ? "bye" : "TBD";
   const isFinal =
     match.round_number === 0 && match.match_number === 1 && match.group == null;
+  const ongoingBackground = alpha(
+    theme.palette.warning.main,
+    theme.palette.mode === "dark" ? 0.16 : 0.1,
+  );
+  const ongoingShadow = alpha(
+    theme.palette.warning.main,
+    theme.palette.mode === "dark" ? 0.35 : 0.3,
+  );
+  const ongoingPulse = alpha(theme.palette.warning.main, 0.12);
 
   return (
     <Paper
@@ -206,20 +224,20 @@ export default function MatchCard(
         gap: 1.5,
         p: 1.5,
         borderRadius: 3,
-        bgcolor: ongoing ? "#fffbeb" : "background.paper",
-        borderColor: ongoing ? "#fbbf24" : "divider",
-        boxShadow: ongoing ? "0 0 0 3px rgba(251, 191, 36, 0.3)" : undefined,
+        bgcolor: ongoing ? ongoingBackground : "background.paper",
+        borderColor: ongoing ? "warning.main" : "divider",
+        boxShadow: ongoing ? `0 0 0 3px ${ongoingShadow}` : undefined,
         animation: ongoing ? "pulse 2s infinite" : undefined,
         "@keyframes pulse": {
-          "0%, 100%": { boxShadow: "0 0 0 3px rgba(251, 191, 36, 0.3)" },
-          "50%": { boxShadow: "0 0 0 6px rgba(251, 191, 36, 0.1)" },
+          "0%, 100%": { boxShadow: `0 0 0 3px ${ongoingShadow}` },
+          "50%": { boxShadow: `0 0 0 6px ${ongoingPulse}` },
         },
       }}
     >
       {props.showMatchNumber && (
         <Box sx={{ minWidth: 56, textAlign: "center" }}>
           <Typography variant="caption" color="text.secondary">
-            Combate
+            Partida
           </Typography>
           <Typography variant="h6" lineHeight={1.1}>
             {match.match_number}

@@ -209,13 +209,14 @@ export default function ClassificationsPage() {
                         <Grid size={{ xs: 12, md: 2 }}>
                           <Button
                             fullWidth
+                            size="small"
                             variant="contained"
                             endIcon={<East />}
                             onClick={() =>
                               navigate(`/classifications/${event.id}/`)
                             }
                             sx={{
-                              minHeight: 40,
+                              minHeight: 35,
                               textTransform: "none",
                               fontWeight: 700,
                               boxShadow: "none",

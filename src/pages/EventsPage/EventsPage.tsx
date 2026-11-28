@@ -425,14 +425,14 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
           <Grid size={12}>
             <Typography
               variant="subtitle1"
-              ml={{ xs: 1, sm: 3 }}
+              ml={1}
               mb={1}
               sx={{ color: "text.secondary" }}
             >
               {eventsData?.count} Evento(s).
             </Typography>
             {eventsData?.results.map((comp, index: number) => (
-              <Grid size={12} key={index} px={{ xs: 0.5, sm: 1, md: 2 }} py={1}>
+              <Grid size={12} key={index} px={{ xs: 0.5, sm: 1, md: 0 }} py={1}>
                 <Card elevation={3} sx={{ overflow: "hidden" }}>
                   <CardContent
                     sx={{

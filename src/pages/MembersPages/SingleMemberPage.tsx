@@ -396,6 +396,30 @@ export default function SingleMemberPage(
                           {singleMemberData?.member_types.map(
                             (type: any, index: any) => (
                               <Chip
+                                sx={(theme) => ({
+                                  color: theme.palette.text.primary,
+                                  backgroundColor: alpha(
+                                    theme.palette.common.white,
+                                    0.08,
+                                  ),
+                                  border: `1px solid ${alpha(theme.palette.common.white, 0.25)}`,
+                                  backdropFilter: "blur(8px) saturate(160%)",
+                                  WebkitBackdropFilter:
+                                    "blur(8px) saturate(160%)", // Safari
+                                  boxShadow: `0 4px 12px ${alpha(theme.palette.common.black, 0.15)}`,
+                                  transition:
+                                    "background-color 0.2s ease, border-color 0.2s ease",
+                                  "&:hover": {
+                                    backgroundColor: alpha(
+                                      theme.palette.common.white,
+                                      0.14,
+                                    ),
+                                    borderColor: alpha(
+                                      theme.palette.common.white,
+                                      0.4,
+                                    ),
+                                  },
+                                })}
                                 variant="outlined"
                                 color={
                                   type.member_type === "coach"

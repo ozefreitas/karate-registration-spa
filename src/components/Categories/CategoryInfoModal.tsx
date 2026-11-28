@@ -9,12 +9,11 @@ import {
   CircularProgress,
   Grid,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
 import { categoriesHooks } from "../../hooks";
 import * as React from "react";
 import Slide from "@mui/material/Slide";
 import { TransitionProps } from "@mui/material/transitions";
-import { Category } from "@mui/icons-material";
+import { Category, Close } from "@mui/icons-material";
 import { GraduationsOptions } from "../../config";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -48,14 +47,14 @@ function InfoRow({
       alignItems={"center"}
       py={1.5}
     >
-      <Typography variant="body1" fontWeight={600} sx={{ color: "#1a1a1a" }}>
+      <Typography variant="body2" fontWeight={600} color="text.primary">
         {label}
       </Typography>
       {type === "graduation" ? (
         <Typography
-          variant="body1"
+          variant="body2"
           fontWeight={600}
-          sx={{ color: isEmpty ? "#bdbdbd" : "#d32f2f" }}
+          sx={{ color: isEmpty ? "text.disabled" : "error.main" }}
         >
           {isEmpty
             ? "N/A"
@@ -64,9 +63,9 @@ function InfoRow({
         </Typography>
       ) : (
         <Typography
-          variant="body1"
+          variant="body2"
           fontWeight={600}
-          sx={{ color: isEmpty ? "#bdbdbd" : "#d32f2f" }}
+          sx={{ color: isEmpty ? "text.disabled" : "error.main" }}
         >
           {isEmpty ? "N/A" : String(value)}
         </Typography>
@@ -99,7 +98,7 @@ export default function CategoryInfoModal(
     <Dialog
       open={props.isModalOpen}
       onClose={props.handleModalClose}
-      maxWidth="sm"
+      maxWidth="xs"
       fullWidth
       slots={{
         transition: Transition,
@@ -114,7 +113,8 @@ export default function CategoryInfoModal(
           justifyContent={"space-between"}
           p={2}
           sx={{
-            borderBottom: "1px solid #eeeeee",
+            borderBottom: 1,
+            borderColor: "divider",
           }}
         >
           <Grid container alignItems={"center"} gap={2}>
@@ -122,26 +122,28 @@ export default function CategoryInfoModal(
               container
               alignItems={"center"}
               justifyContent={"center"}
-              color={"white"}
-              bgcolor={"#d32f2f"}
+              color="error.contrastText"
+              bgcolor="error.main"
               borderRadius={2}
-              width={45}
-              height={45}
+              width={35}
+              height={35}
             >
               <Category sx={{ fontSize: 20 }} />
             </Grid>
-            <Typography variant="h6" fontWeight={700} sx={{ color: "#1a1a1a" }}>
+            <Typography variant="h6" fontWeight={700} color="text.primary">
               {singleCategoryData
                 ? `Informações de ${singleCategoryData?.name}`
                 : "Informações de Categoria"}
             </Typography>
           </Grid>
           <IconButton
-            size="small"
             onClick={props.handleModalClose}
-            sx={{ color: "#9e9e9e" }}
+            sx={{
+              bgcolor: "background.default",
+              "&:hover": { bgcolor: "action.hover" },
+            }}
           >
-            <CloseIcon fontSize="small" />
+            <Close fontSize="small" />
           </IconButton>
         </Grid>
       </DialogTitle>
@@ -150,7 +152,7 @@ export default function CategoryInfoModal(
       <DialogContent sx={{ p: 4, py: 1, pb: 2 }}>
         {isSingleCategoryDataLoading && (
           <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
-            <CircularProgress size={28} sx={{ color: "#d32f2f" }} />
+            <CircularProgress size={28} color="error" />
           </Box>
         )}
         {!isSingleCategoryDataLoading &&
@@ -165,7 +167,7 @@ export default function CategoryInfoModal(
                 }
               />
               {i < arr.length - 1 && (
-                <Divider sx={{ borderColor: "#f5f5f5" }} />
+                <Divider sx={{ borderColor: "divider" }} />
               )}
             </Box>
           ))}

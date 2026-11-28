@@ -97,7 +97,8 @@ const EventClassificationDetailsPage = () => {
               <Grid
                 key={bracket.id}
                 size={{ xs: 12, sm: 6, lg: 4, xl: 3 }}
-                sx={{ display: "flex" }}
+                m={{ xs: 1, sm: 2 }}
+                container
               >
                 <Card
                   variant="outlined"
@@ -141,7 +142,37 @@ const EventClassificationDetailsPage = () => {
                           {bracket.name}
                         </Typography>
                       </Box>
-                      <Grid container spacing={1.5} sx={{ mt: 1 }}>
+                      <Grid container spacing={1.5} sx={{ mt: 2 }}>
+                        <Grid size={12}>
+                          <Box
+                            sx={{
+                              p: 1.5,
+                              height: "100%",
+                              border: "1px solid",
+                              borderColor: "divider",
+                              borderRadius: 2,
+                              bgcolor: "action.hover",
+                            }}
+                          >
+                            <Grid
+                              container
+                              size={12}
+                              alignItems={"center"}
+                              justifyContent={"space-between"}
+                              spacing={1}
+                            >
+                              <Typography
+                                variant="overline"
+                                color="text.secondary"
+                              >
+                                Participantes
+                              </Typography>
+                              <Typography fontWeight={700}>
+                                {bracket.athlete_count ?? "N/A"}
+                              </Typography>
+                            </Grid>
+                          </Box>
+                        </Grid>
                         <Grid size={{ xs: 12, sm: 6 }}>
                           <Box
                             sx={{
@@ -242,7 +273,7 @@ const EventClassificationDetailsPage = () => {
                         direction="row"
                         justifyContent="space-between"
                         alignItems="center"
-                        sx={{ mt: 2, color: "primary.main" }}
+                        sx={{ mt: 2, mx: 1, color: "primary.main" }}
                       >
                         <Typography variant="body2" fontWeight={700}>
                           Ver classificações

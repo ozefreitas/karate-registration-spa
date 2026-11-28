@@ -24,7 +24,7 @@ import {
   FieldRow,
   SectionBlock,
 } from "../../components/Members/MemberInfoSection";
-import { RequestTypeEnum } from "../../openapi";
+import { Persons, RequestTypeEnum } from "../../openapi";
 
 export default function PersonalInfoSection(
   props: Readonly<{ memberData: any }>,
@@ -355,6 +355,11 @@ export default function PersonalInfoSection(
     };
   }, []);
 
+  const memberTypes = props.memberData?.member_types ?? [];
+  const isCompetitorEligible = memberTypes.some(
+    (t: {id: string, member_type: string}) => t.member_type === "athlete" || t.member_type === "student",
+  );
+
   return (
     <Grid>
       <Grid size={12} container justifyContent={"flex-end"} mb={2} spacing={1}>
@@ -586,8 +591,7 @@ export default function PersonalInfoSection(
                 isValidated={isValidated}
               />
             </Grid>
-            {props.memberData?.member_types?.includes("athlete") ||
-            props.memberData?.member_types?.includes("student") ? (
+            {isCompetitorEligible ? (
               <Grid container size={{ xs: 12, md: 6 }}>
                 <FieldBox
                   label="É Competidor"

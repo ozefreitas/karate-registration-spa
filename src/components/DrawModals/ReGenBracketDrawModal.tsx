@@ -450,7 +450,7 @@ export default function ReGenBracketDrawModal(
               )}
             />
           </Grid>
-          <FormHelperText sx={{ pl: 2, pr: 3, mt: 5 }}>
+          <FormHelperText sx={{ pl: 2, pr: 3, mt: 5, fontSize: 12 }}>
             Será feita a validação da possibilidade dos Atletas selecionados
             serem adicionados a este Escalão. Em caso positivo, o sorteio será
             gerado, e deverá abrir o novo Escalão com o nome escolhido acima.

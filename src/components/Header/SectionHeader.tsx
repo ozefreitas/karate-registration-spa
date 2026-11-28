@@ -38,7 +38,7 @@ export default function SectionHeader(
         </Box>
         <Typography
           fontWeight={700}
-          sx={{ color: "#1a1a1a", letterSpacing: 0.5 }}
+          sx={{ color: "text.primary", letterSpacing: 0.5 }}
         >
           {props.title}
         </Typography>

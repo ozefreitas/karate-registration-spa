@@ -211,39 +211,41 @@ export default function EventAllRegistryPage(
                     </Grid>
                   ) : null}
                 </Grid>
-                {discipline.is_team ? (
-                  <AllUseTable
-                    count={discipline.teams.length}
-                    type="Modalidades"
-                    discipline={discipline.id}
-                    data={disciplineTeams}
-                    columnsHeaders={getColumnMapping(
-                      discipline.is_team,
-                      discipline.is_coach,
-                    )}
-                    actions={["main_admin", "superuser"].includes(
-                      props.userRole,
-                    )}
-                    selection={false}
-                    userRole={props.userRole}
-                  ></AllUseTable>
-                ) : (
-                  <AllUseTable
-                    count={discipline.individuals.length}
-                    type="Modalidades"
-                    discipline={discipline.id}
-                    data={disciplineIndividuals}
-                    columnsHeaders={getColumnMapping(
-                      discipline.is_team,
-                      discipline.is_coach,
-                    )}
-                    actions={["main_admin", "superuser"].includes(
-                      props.userRole,
-                    )}
-                    selection={false}
-                    userRole={props.userRole}
-                  ></AllUseTable>
-                )}
+                <Grid mx={{ xs: 2, md: 4 }}>
+                  {discipline.is_team ? (
+                    <AllUseTable
+                      count={discipline.teams.length}
+                      type="Modalidades"
+                      discipline={discipline.id}
+                      data={disciplineTeams}
+                      columnsHeaders={getColumnMapping(
+                        discipline.is_team,
+                        discipline.is_coach,
+                      )}
+                      actions={["main_admin", "superuser"].includes(
+                        props.userRole,
+                      )}
+                      selection={false}
+                      userRole={props.userRole}
+                    ></AllUseTable>
+                  ) : (
+                    <AllUseTable
+                      count={discipline.individuals.length}
+                      type="Modalidades"
+                      discipline={discipline.id}
+                      data={disciplineIndividuals}
+                      columnsHeaders={getColumnMapping(
+                        discipline.is_team,
+                        discipline.is_coach,
+                      )}
+                      actions={["main_admin", "superuser"].includes(
+                        props.userRole,
+                      )}
+                      selection={false}
+                      userRole={props.userRole}
+                    ></AllUseTable>
+                  )}
+                </Grid>
               </>
             );
           })

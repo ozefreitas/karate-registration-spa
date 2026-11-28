@@ -355,14 +355,28 @@ export default function AdminPaymentManagerPage(
           </Card>
         </Grid>
       </Grid>
-      <Grid size={12} mx={{ xs: 2, sm: 2, md: 2 }} mt={{ xs: 3, sm: 5 }}>
+      <Grid size={12} mx={{ xs: 2, sm: 3, md: 4 }} mt={{ xs: 3, sm: 5 }}>
         {!hasSelectedYear ? (
-          <Grid container mx={3} size={12} justifyContent="center">
-            <Typography variant="body2" color="textDisabled" textAlign="center">
-              Comece por selecionar o ano para o qual quer ver o estado do
-              pagamento de quotas.
-            </Typography>
-          </Grid>
+          <Card
+            variant="outlined"
+            sx={{ borderColor: "divider", borderRadius: 3 }}
+          >
+            <CardContent
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                textAlign: "center",
+                gap: 1,
+                py: 3,
+              }}
+            >
+              <Typography variant="body2" color="textDisabled">
+                Comece por selecionar o ano para o qual quer ver o estado do
+                pagamento de quotas.
+              </Typography>
+            </CardContent>
+          </Card>
         ) : isSubscriptionsLoading ? (
           <Box sx={{ display: "flex", justifyContent: "center" }}>
             <CircularProgress />

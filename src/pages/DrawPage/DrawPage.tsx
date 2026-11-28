@@ -136,7 +136,7 @@ export default function RulesPage(props: Readonly<{ userRole: string }>) {
                   handleModalOpen={handleDeleteModalOpen}
                 ></DeleteButton>
                 <AddButton
-                  label="Gerar novo documento"
+                  label="Gerar novo documento PDF"
                   size="medium"
                   borderless
                   disabled={bracketsData?.length === 0}

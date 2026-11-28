@@ -17,6 +17,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import {
   AccountTree,
@@ -34,6 +35,7 @@ import {
   SportsScore,
   ViewAgenda,
   Visibility,
+  VisibilityOff,
 } from "@mui/icons-material";
 import FormCard from "../../dashboard/FormCard";
 import { Controller, useForm } from "react-hook-form";
@@ -51,6 +53,7 @@ import MergeBracketModal from "../../components/DrawModals/MergeBracketModal";
 import ReGenBracketDrawModal from "../../components/DrawModals/ReGenBracketDrawModal";
 import GroupsListing from "./GroupsListing";
 import MatchCard from "../../components/DynamicView/MatchCard";
+import BracketRegistrationsModal from "../../components/DrawModals/BracketRegistrationsModal";
 
 export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
   const [tab, setTab] = useState(0);
@@ -82,6 +85,8 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
     useState<boolean>(false);
   const [isMergeModalOpen, setIsMergeModalOpen] = useState<boolean>(false);
   const [isReGenModalOpen, setIsReGenModalOpen] = useState<boolean>(false);
+  const [isRegistrationsModalOpen, setIsRegistrationsModalOpen] =
+    useState<boolean>(false);
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
   const [isTeam, setIsTeam] = useState<boolean>(false);
   const [selectedForInfo, setSelectedForInfo] = useState<number | undefined>(
@@ -162,12 +167,21 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
   };
 
   const { data: bracketsData } = drawsHooks.useBracketsData(eventId!);
+  const selectedBracket = bracketsData?.find(
+    (item) => watch("bracket") === String(item.id),
+  );
+  const isClubUser = ["free_club", "subed_club"].includes(props.userRole);
+  const isPrivateBracketForClub =
+    (isClubUser || props.userRole === undefined) &&
+    selectedBracket?.public === false;
+  const visibleBracketId =
+    isClubUser && selectedBracket?.public !== true ? "" : watch("bracket");
   const {
     data: matchesData,
     isLoading: isMatchesLoading,
     error: matchesError,
     refetch: matchesRefetch,
-  } = drawsHooks.useEventMatchesData(watch("bracket"), eventId!);
+  } = drawsHooks.useEventMatchesData(visibleBracketId, eventId!);
 
   const isLiga =
     bracketsData?.find((item) => watch("bracket") === String(item.id))
@@ -179,7 +193,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
     error: scoringEntriesError,
     refetch: scoringEntriesRefetch,
   } = drawsHooks.useEventScoringEntriesData(
-    watch("bracket"),
+    visibleBracketId,
     eventId!,
     !isLiga,
   );
@@ -191,6 +205,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
   const has_finals = scoringEntriesData?.length !== 0;
 
   const endBracket = drawsHooks.useOfficializeBracket();
+  const patchBracketPublic = drawsHooks.usePatchBracketPublic();
 
   const patchOngoingMatch = drawsHooks.usePatchMatch(props.userRole);
   const patchOngoingScoringEntry = drawsHooks.usePatchScoringEntry(
@@ -327,28 +342,44 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                 )}
                 {bracketsData?.map((item) => (
                   <MenuItem key={item.id} value={String(item.id)}>
-                    <Grid p={1} container spacing={2} alignItems={"center"}>
-                      <Typography>{item.name}</Typography>
+                    <Grid p={1} container spacing={1} alignItems={"center"}>
+                      <Typography mr={1}>{item.name}</Typography>
                       <Chip
                         color="secondary"
                         size="small"
                         label={`Tipo de Sorteio: ${item.draw_type}`}
+                        variant="outlined"
                       ></Chip>
                       {item.is_team && (
-                        <Chip color="info" size="small" label="Equipas"></Chip>
+                        <Chip
+                          color="info"
+                          size="small"
+                          variant="outlined"
+                          label="Equipas"
+                        ></Chip>
                       )}
                       {item.has_only_scoring_rounds && (
                         <Chip
                           color="warning"
                           size="small"
+                          variant="outlined"
                           label="Final Direta"
                         ></Chip>
                       )}
                       {item.officialized_at === null ? null : (
                         <Chip
                           size="small"
+                          variant="outlined"
                           color="success"
                           label="Realizado"
+                        ></Chip>
+                      )}
+                      {!item.public && (
+                        <Chip
+                          size="small"
+                          variant="outlined"
+                          color="error"
+                          label="Privado"
                         ></Chip>
                       )}
                     </Grid>
@@ -366,7 +397,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
             container
             justifyContent={"flex-end"}
             m={2}
-            spacing={2}
+            spacing={1}
           >
             {["superuser", "main_admin"].includes(props.userRole) ? (
               <>
@@ -374,6 +405,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                   startIcon={<SettingsBackupRestore> </SettingsBackupRestore>}
                   variant="contained"
                   color="warning"
+                  size="small"
                   disabled={watch("bracket") === ""}
                   onClick={() => {
                     handleReGenModalOpen();
@@ -384,6 +416,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                 <Button
                   startIcon={<Merge> </Merge>}
                   variant="contained"
+                  size="small"
                   color="secondary"
                   disabled={watch("bracket") === ""}
                   onClick={() => {
@@ -394,9 +427,36 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                 </Button>
               </>
             ) : null}
+            {["main_admin", "single_admin", "superuser"].includes(
+              props.userRole,
+            ) && (
+              <Button
+                startIcon={
+                  selectedBracket?.public ? <VisibilityOff /> : <Visibility />
+                }
+                variant="contained"
+                size="small"
+                color={selectedBracket?.public ? "error" : "success"}
+                disabled={!selectedBracket || patchBracketPublic.isPending}
+                onClick={() => {
+                  if (!selectedBracket) return;
+                  patchBracketPublic.mutate({
+                    bracketId: selectedBracket.id,
+                    isPublic: !selectedBracket.public,
+                  });
+                }}
+              >
+                {patchBracketPublic.isPending
+                  ? "A atualizar..."
+                  : selectedBracket?.public
+                    ? "Tornar privado"
+                    : "Tornar público"}
+              </Button>
+            )}
             <Button
               startIcon={<FileDownload> </FileDownload>}
               variant="contained"
+              size="small"
               color="success"
               disabled={watch("bracket") === ""}
               onClick={handleDownloadRegistrationsFile}
@@ -406,17 +466,17 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
             <Button
               startIcon={<ViewAgenda> </ViewAgenda>}
               variant="contained"
+              size="small"
               color="info"
-              disabled={watch("bracket") === ""}
-              onClick={() => {
-                // handleMergeModalOpen();
-              }}
+              disabled={watch("bracket") === "" || !selectedBracket}
+              onClick={() => setIsRegistrationsModalOpen(true)}
             >
               Ver inscritos
             </Button>
             <Button
               startIcon={<SportsScore> </SportsScore>}
               variant="contained"
+              size="small"
               disabled={watch("bracket") === ""}
               onClick={() => {
                 endBracket.mutate({
@@ -447,6 +507,18 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
           >
             <Typography color="textDisabled">
               Comece por selecionar um Escalão no campo de cima.
+            </Typography>
+          </CardContent>
+        </Card>
+      ) : isPrivateBracketForClub ? (
+        <Card
+          variant="outlined"
+          sx={{ borderColor: "divider", borderRadius: 3, m: 4 }}
+        >
+          <CardContent sx={{ textAlign: "center", py: 4 }}>
+            <Typography color="text.secondary">
+              Este escalão está restrito e as partidas não estão disponíveis de
+              momento.
             </Typography>
           </CardContent>
         </Card>
@@ -576,8 +648,8 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                       cursor: "pointer",
                       display: "flex",
                       alignItems: "center",
-                      background:
-                        "linear-gradient(to right, rgba(255,255,255,0.9) 45%, transparent 100%)",
+                      background: (theme) =>
+                        `linear-gradient(to right, ${alpha(theme.palette.background.paper, 0.45)} 45%, transparent 100%)`,
                     }}
                   >
                     {canScrollLeft && (
@@ -589,16 +661,21 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          width: 38,
-                          height: 38,
+                          width: 36,
+                          height: 36,
                           borderRadius: "50%",
-                          bgcolor: "error.main",
-                          boxShadow: 3,
-                          color: "white",
+                          bgcolor: (theme) =>
+                            alpha(theme.palette.background.paper, 0.16),
+                          backdropFilter: "blur(5px)",
+                          WebkitBackdropFilter: "blur(5px)",
+                          boxShadow:
+                            "0 4px 12px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.16)",
                           transition: "0.2s",
                           "&:hover": {
-                            bgcolor: "error.dark",
-                            boxShadow: 6,
+                            bgcolor: (theme) =>
+                              alpha(theme.palette.background.paper, 0.25),
+                            boxShadow:
+                              "0 6px 16px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.2)",
                             transform: "scale(1.1)",
                           },
                         }}
@@ -626,8 +703,8 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                       cursor: "pointer",
                       display: "flex",
                       alignItems: "center",
-                      background:
-                        "linear-gradient(to left, rgba(255,255,255,0.9) 45%, transparent 100%)",
+                      background: (theme) =>
+                        `linear-gradient(to left, ${alpha(theme.palette.background.paper, 0.45)} 45%, transparent 100%)`,
                     }}
                   >
                     {canScrollRight && (
@@ -639,16 +716,21 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          width: 38,
-                          height: 38,
+                          width: 36,
+                          height: 36,
                           borderRadius: "50%",
-                          bgcolor: "error.main",
-                          boxShadow: 3,
-                          color: "white",
+                          bgcolor: (theme) =>
+                            alpha(theme.palette.background.paper, 0.16),
+                          backdropFilter: "blur(5px)",
+                          WebkitBackdropFilter: "blur(5px)",
+                          boxShadow:
+                            "0 4px 12px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.16)",
                           transition: "0.2s",
                           "&:hover": {
-                            bgcolor: "error.dark",
-                            boxShadow: 6,
+                            bgcolor: (theme) =>
+                              alpha(theme.palette.background.paper, 0.25),
+                            boxShadow:
+                              "0 6px 16px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.2)",
                             transform: "scale(1.1)",
                           },
                         }}
@@ -1256,7 +1338,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
       )}
       <MatchInfoModal
         handleModalClose={handleModalClose}
-        isModalOpen={isMatchInfoModalOpen}
+        isModalOpen={isMatchInfoModalOpen && !isPrivateBracketForClub}
         edit={isEditMode}
         matchData={matchesData?.find((item) => item.id === selectedForInfo)}
         brackedId={Number(watch("bracket"))}
@@ -1270,7 +1352,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
         brackedId={Number(watch("bracket"))}
         edit={isEditMode}
         handleModalClose={handleScoringModalClose}
-        isModalOpen={isScoringEntryInfoModalOpen}
+        isModalOpen={isScoringEntryInfoModalOpen && !isPrivateBracketForClub}
         scoringEntryData={scoringEntriesData?.find(
           (item) => item.id === selectedForInfo,
         )}
@@ -1292,6 +1374,16 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
         setValue={setValue}
         setError={setError}
       ></ReGenBracketDrawModal>
+      {isRegistrationsModalOpen && selectedBracket && (
+        <BracketRegistrationsModal
+          isOpen={isRegistrationsModalOpen}
+          handleClose={() => setIsRegistrationsModalOpen(false)}
+          bracketId={selectedBracket.id}
+          bracketName={selectedBracket.name}
+          isTeam={Boolean(selectedBracket.is_team)}
+          userRole={props.userRole}
+        />
+      )}
     </>
   );
 }

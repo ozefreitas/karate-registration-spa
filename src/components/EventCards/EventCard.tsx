@@ -42,6 +42,8 @@ import {
   DeveloperBoard,
   EmojiEvents,
   Clear,
+  OpenInNew,
+  Add,
 } from "@mui/icons-material";
 import CompInfoToolTip from "../../dashboard/CompInfoToolTip";
 import { useEffect, useState } from "react";
@@ -94,6 +96,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
   const rateEvent = eventsHooks.useRateEvent();
 
   const patchEvent = eventsHooks.usePatchEventData();
+  const uploadEventFile = eventsHooks.useUploadEventFile();
 
   const [selected, setSelected] = useState<number>(-1);
 
@@ -306,16 +309,94 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                 <Card>
                   <CardHeader
                     title="Ficheiros"
+                    subheader={
+                      <Grid mt={1} container spacing={2}>
+                        {[
+                          "main_admin",
+                          "single_admin",
+                          "superuser",
+                          "subed_club",
+                        ].includes(props.userRole) && (
+                          <Button
+                            component="label"
+                            color={singleEventData?.file ? "info" : "success"}
+                            variant="contained"
+                            size="small"
+                            disabled={
+                              uploadEventFile.isPending || patchEvent.isPending
+                            }
+                            startIcon={
+                              singleEventData?.file ? <OpenInNew /> : <Add />
+                            }
+                          >
+                            {uploadEventFile.isPending
+                              ? "A enviar..."
+                              : singleEventData?.file
+                                ? "Substituir"
+                                : "Adicionar"}
+                            <input
+                              hidden
+                              type="file"
+                              onChange={(event) => {
+                                const file = event.target.files?.[0];
+                                event.target.value = "";
+                                if (!file || !eventId) return;
+                                uploadEventFile.mutate({ eventId, file });
+                              }}
+                            />
+                          </Button>
+                        )}
+                        {singleEventData?.file &&
+                          [
+                            "main_admin",
+                            "single_admin",
+                            "superuser",
+                            "subed_club",
+                          ].includes(props.userRole) && (
+                            <Button
+                              variant="contained"
+                              size="small"
+                              color="error"
+                              disabled={
+                                uploadEventFile.isPending ||
+                                patchEvent.isPending
+                              }
+                              onClick={() => {
+                                if (!eventId) return;
+                                patchEvent.mutate({
+                                  eventId,
+                                  data: { file: null },
+                                });
+                              }}
+                              startIcon={<Delete />}
+                            >
+                              Remover ficheiro
+                            </Button>
+                          )}
+                      </Grid>
+                    }
                     sx={{
                       "& .MuiCardHeader-title": {
                         fontWeight: "bold",
                       },
                     }}
                   ></CardHeader>
-                  <CardContent sx={{ ml: 2, pt: 0 }}>
-                    <Typography variant="body2" color="textDisabled">
-                      Não existem ficheiros para este Evento.
-                    </Typography>
+                  <CardContent sx={{ ml: 2, pt: 0, display: "flex" }}>
+                    {singleEventData?.file ? (
+                      <Button
+                        component="a"
+                        href={singleEventData.file}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        startIcon={<FileDownload />}
+                      >
+                        Abrir ficheiro do Evento
+                      </Button>
+                    ) : (
+                      <Typography variant="body2" color="textDisabled">
+                        Não existem ficheiros para este Evento.
+                      </Typography>
+                    )}
                   </CardContent>
                 </Card>
               </Grid>
@@ -423,13 +504,13 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                           </ListItemButton>
                         </ListItem>
                       ) : eventRateData?.code === "event_not_ended" ? (
-                        <li style={{ color: "grey", marginLeft: 30 }}>
+                        <Typography variant="body2" color="textDisabled">
                           {eventRateData?.message}
-                        </li>
+                        </Typography>
                       ) : eventRateData?.code === "already_rated" ? (
-                        <li style={{ color: "grey", marginLeft: 30 }}>
+                        <Typography variant="body2" color="textDisabled">
                           {eventRateData?.message}
-                        </li>
+                        </Typography>
                       ) : (
                         <Grid justifyContent="center" container spacing={2}>
                           <ListItemButton
@@ -477,16 +558,12 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                     {props.userRole === "main_admin" ? null : (
                       <CardActions sx={{ justifyContent: "flex-end" }}>
                         <Stack
-                          direction={{
-                            xs: "row-reverse",
-                            sm: "row",
-                          }}
+                          direction={"row-reverse"}
                           sx={{
-                            p: 2,
-                            pt: 1,
-                            gap: 4,
+                            p: 1,
+                            pt: 2,
+                            gap: 1,
                             flexShrink: 0,
-                            alignSelf: { xs: "flex-end", sm: "center" },
                           }}
                         >
                           <Button
@@ -546,6 +623,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                   <Typography
                     variant="h5"
                     sx={{
+                      textAlign: "center",
                       fontWeight: "bold",
                       color: singleEventData?.is_retification
                         ? "grey"

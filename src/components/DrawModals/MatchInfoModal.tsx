@@ -373,11 +373,11 @@ export default function MatchInfoModal(
           <IconButton
             onClick={props.handleModalClose}
             sx={{
-              bgcolor: "action.hover",
-              "&:hover": { bgcolor: "action.selected" },
+              bgcolor: "background.default",
+              "&:hover": { bgcolor: "action.hover" },
             }}
           >
-            <Close />
+            <Close fontSize="small" />
           </IconButton>
         </Grid>
       </DialogTitle>
@@ -455,11 +455,7 @@ export default function MatchInfoModal(
               >
                 Vencedor:
               </Typography>
-              <Typography
-                variant="h5"
-                fontWeight={"bold"}
-                color="text.primary"
-              >
+              <Typography variant="h5" fontWeight={"bold"} color="text.primary">
                 {props.matchData?.winner.full_name}
               </Typography>
             </Grid>
@@ -521,6 +517,7 @@ export default function MatchInfoModal(
           }}
           sx={{
             p: 2,
+            pt: 1,
             gap: 2,
             flexShrink: 0,
             alignSelf: { xs: "flex-end", sm: "center" },
@@ -529,7 +526,6 @@ export default function MatchInfoModal(
           {props.edit ? (
             <>
               <Button
-                sx={{ px: 2 }}
                 size="small"
                 color="info"
                 variant="contained"
@@ -544,7 +540,6 @@ export default function MatchInfoModal(
                 Confirmar
               </Button>
               <Button
-                sx={{ px: 2 }}
                 size="small"
                 color="warning"
                 variant="contained"
@@ -567,7 +562,6 @@ export default function MatchInfoModal(
             </>
           ) : null}
           <Button
-            sx={{ p: 1 }}
             size="small"
             onClick={() => {
               props.handleModalClose();

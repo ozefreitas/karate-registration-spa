@@ -36,6 +36,7 @@ export default function InfoBaseModal(
     onSubmit: any;
     size?: "sm" | "md" | "lg" | "xl";
     disableConfirm?: boolean;
+    hideConfirm?: boolean;
     confirmColor?: ButtonProps["color"];
   }>,
 ) {
@@ -77,7 +78,9 @@ export default function InfoBaseModal(
             spacing={1}
             wrap="nowrap"
           >
-            {props.chipName && <Chip label={props.chipName}></Chip>}
+            {props.chipName && (
+              <Chip size="small" label={props.chipName}></Chip>
+            )}
             <Typography fontWeight={"bold"} ml={1} variant="h5">
               {props.title}
             </Typography>
@@ -92,7 +95,7 @@ export default function InfoBaseModal(
               "&:hover": { bgcolor: "action.hover" },
             }}
           >
-            <Close />
+            <Close fontSize="small" />
           </IconButton>
         </Grid>
       </DialogTitle>
@@ -105,7 +108,7 @@ export default function InfoBaseModal(
           }}
           sx={{
             p: 2,
-            pt: 0,
+            pt: 1,
             gap: 2,
             flexShrink: 0,
             alignSelf: { xs: "flex-end", sm: "center" },
@@ -127,20 +130,22 @@ export default function InfoBaseModal(
           >
             Voltar
           </Button>
-          <Button
-            color={props.confirmColor ?? "info"}
-            variant="contained"
-            disabled={props.disableConfirm}
-            onClick={() => props.onSubmit()}
-            sx={{
-              "&:hover": {
-                boxShadow: "none",
-                transform: "none",
-              },
-            }}
-          >
-            Confirmar
-          </Button>
+          {!props.hideConfirm && (
+            <Button
+              color={props.confirmColor ?? "info"}
+              variant="contained"
+              disabled={props.disableConfirm}
+              onClick={() => props.onSubmit()}
+              sx={{
+                "&:hover": {
+                  boxShadow: "none",
+                  transform: "none",
+                },
+              }}
+            >
+              Confirmar
+            </Button>
+          )}
         </Stack>
       </DialogActions>
     </Dialog>

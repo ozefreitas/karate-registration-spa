@@ -50,7 +50,7 @@ export default function ComunicateProblemModal(
       handleModalClose={() => {
         props.handleModalClose();
       }}
-      title="Adicionar Clube"
+      title="Comunicar Problema"
       onSubmit={handleSubmit(onSubmit)}
       size="sm"
       chipName={
@@ -58,11 +58,11 @@ export default function ComunicateProblemModal(
       }
     >
       <Grid container size={12} m={2} mt={0}>
-        <Typography variant="body1">
+        <Typography>
           Descreva o problema encontrado. O seu administrador entrará em
           contacto assim que possível.
         </Typography>
-        <Grid pt={3} size={12}>
+        <Grid mt={3} size={12}>
           <Controller
             name="description"
             control={control}
