@@ -1,6 +1,7 @@
 import { useParams, useSearchParams } from "react-router-dom";
 import { drawsHooks } from "../../hooks";
 import {
+  Alert,
   Box,
   Button,
   Card,
@@ -46,7 +47,7 @@ import SingleTeamContenderCard from "../../components/DynamicView/SingleTeamCont
 import { RoundsOptions } from "../../config";
 import SectionHeader from "../../components/Header/SectionHeader";
 import { useQueryClient } from "@tanstack/react-query";
-import ScoringEntryInfoModal from "../../components/DrawModals/ScoringEntryInfoModal";
+import ScoringEntryModal from "../../components/DrawModals/ScoringEntryModal";
 import { callNotiStack } from "../../utils/utils";
 import { useSnackbar } from "notistack";
 import MergeBracketModal from "../../components/DrawModals/MergeBracketModal";
@@ -54,6 +55,7 @@ import ReGenBracketDrawModal from "../../components/DrawModals/ReGenBracketDrawM
 import GroupsListing from "./GroupsListing";
 import MatchCard from "../../components/DynamicView/MatchCard";
 import BracketRegistrationsModal from "../../components/DrawModals/BracketRegistrationsModal";
+import MatchActions from "./MatchActions";
 
 export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
   const [tab, setTab] = useState(0);
@@ -81,7 +83,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
   const { enqueueSnackbar } = useSnackbar();
   const [isMatchInfoModalOpen, setIsMatchInfoModalOpen] =
     useState<boolean>(false);
-  const [isScoringEntryInfoModalOpen, setIsScoringEntryInfoModalOpen] =
+  const [isScoringEntryModalOpen, setIsScoringEntryModalOpen] =
     useState<boolean>(false);
   const [isMergeModalOpen, setIsMergeModalOpen] = useState<boolean>(false);
   const [isReGenModalOpen, setIsReGenModalOpen] = useState<boolean>(false);
@@ -159,11 +161,11 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
     setSelectedForInfo(scoringEntryId);
     setIsEditMode(isEdit);
     setIsTeam(isTeam);
-    setIsScoringEntryInfoModalOpen(true);
+    setIsScoringEntryModalOpen(true);
   };
 
   const handleScoringModalClose = () => {
-    setIsScoringEntryInfoModalOpen(false);
+    setIsScoringEntryModalOpen(false);
   };
 
   const { data: bracketsData } = drawsHooks.useBracketsData(eventId!);
@@ -191,7 +193,6 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
     data: scoringEntriesData,
     isLoading: isScoringEntriesLoading,
     error: scoringEntriesError,
-    refetch: scoringEntriesRefetch,
   } = drawsHooks.useEventScoringEntriesData(
     visibleBracketId,
     eventId!,
@@ -275,6 +276,50 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
   const handleReGenModalClose = () => {
     setIsReGenModalOpen(false);
   };
+
+  const canEdit = !["subed_club", "free_club", undefined].includes(
+    props.userRole,
+  );
+
+  const renderMatchActions = (match: any) => (
+    <MatchActions
+      canEdit={canEdit}
+      ongoing={Boolean(match.ongoing)}
+      liveDisabled={
+        !match.ongoing &&
+        match.winner !== null &&
+        (match.kataresult === null || match.kumiteresult === null)
+      }
+      onEdit={() => handleModalOpen(match.id, true)}
+      onToggleLive={() =>
+        patchOngoingMatch.mutate({
+          matchId: Number(match.id),
+          data: { ongoing: !match.ongoing },
+        })
+      }
+      onView={() => handleModalOpen(match.id, false)}
+    />
+  );
+
+  const isTeamBracket = Boolean(selectedBracket?.is_team);
+
+  const renderScoringActions = (
+    entry: NonNullable<typeof scoringEntriesData>[number],
+  ) => (
+    <MatchActions
+      canEdit={canEdit}
+      ongoing={Boolean(entry.ongoing)}
+      viewDisabled={isTeamBracket ? entry.team == null : entry.person == null}
+      onEdit={() => handleScoringModalOpen(entry.id, true, isTeamBracket)}
+      onToggleLive={() =>
+        patchOngoingScoringEntry.mutate({
+          scoringEntryId: Number(entry.id),
+          data: { ongoing: !entry.ongoing },
+        })
+      }
+      onView={() => handleScoringModalOpen(entry.id, false, isTeamBracket)}
+    />
+  );
 
   return (
     <>
@@ -608,7 +653,36 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
               sx={{ fontSize: 13 }}
             />
           </Tabs>
-          <Card sx={{ m: 6 }}>
+          {tab === 0 && (scoringEntriesData?.length ?? 0) > 0 && (
+            <Alert
+              severity="info"
+              icon={<FormatListNumbered />}
+              sx={{ mx: 3, mt: 2, alignItems: "center" }}
+              action={
+                <Button
+                  color="inherit"
+                  size="small"
+                  endIcon={<East />}
+                  onClick={() => {
+                    setTab(1);
+                    changeTab("1");
+                    window.scrollTo(0, 600);
+                  }}
+                  sx={{
+                    px: 1,
+                    textTransform: "none",
+                    fontWeight: 700,
+                    boxShadow: "none",
+                  }}
+                >
+                  Ver Finais
+                </Button>
+              }
+            >
+              Os vencedores seguem para as Finais, no separador "Finais".
+            </Alert>
+          )}
+          <Card sx={{ m: { xs: 2, sm: 3, md: 4 } }}>
             {rounds.length !== 0 && tab === 0 && matchesData?.length !== 0 ? (
               <Grid
                 ref={gridRef}
@@ -917,121 +991,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                                         match={match}
                                         isKata={isKata}
                                         isFirstRound={roundNumber === rounds[0]}
-                                        actions={
-                                          <Grid
-                                            container
-                                            direction={"column"}
-                                            p={1}
-                                          >
-                                            {[
-                                              "subed_club",
-                                              "free_club",
-                                              undefined,
-                                            ].includes(
-                                              props.userRole,
-                                            ) ? null : (
-                                              <>
-                                                <Tooltip
-                                                  title="Fazer Alterações"
-                                                  placement="top"
-                                                >
-                                                  <span>
-                                                    <IconButton
-                                                      size="small"
-                                                      color="warning"
-                                                      onClick={() => {
-                                                        handleModalOpen(
-                                                          match.id,
-                                                          true,
-                                                        );
-                                                      }}
-                                                    >
-                                                      <Settings />
-                                                    </IconButton>
-                                                  </span>
-                                                </Tooltip>
-                                                <Tooltip
-                                                  title={
-                                                    match.ongoing
-                                                      ? "Remover de Direto"
-                                                      : "Pôr em Direto"
-                                                  }
-                                                  placement="right"
-                                                >
-                                                  <span>
-                                                    <IconButton
-                                                      size="small"
-                                                      color={
-                                                        match.ongoing
-                                                          ? "error"
-                                                          : "success"
-                                                      }
-                                                      disabled={
-                                                        (!match.ongoing &&
-                                                          match.kataresult ===
-                                                            null &&
-                                                          match.winner !==
-                                                            null) ||
-                                                        (!match.ongoing &&
-                                                          match.kumiteresult ===
-                                                            null &&
-                                                          match.winner !== null)
-                                                      }
-                                                      onClick={() => {
-                                                        if (match.ongoing) {
-                                                          patchOngoingMatch.mutate(
-                                                            {
-                                                              matchId: Number(
-                                                                match.id,
-                                                              ),
-                                                              data: {
-                                                                ongoing: false,
-                                                              },
-                                                            },
-                                                          );
-                                                        } else {
-                                                          patchOngoingMatch.mutate(
-                                                            {
-                                                              matchId: Number(
-                                                                match.id,
-                                                              ),
-                                                              data: {
-                                                                ongoing: true,
-                                                              },
-                                                            },
-                                                          );
-                                                        }
-                                                      }}
-                                                    >
-                                                      <LiveTv />
-                                                    </IconButton>
-                                                  </span>
-                                                </Tooltip>
-                                              </>
-                                            )}
-
-                                            <Tooltip title="Consultar">
-                                              <span>
-                                                <IconButton
-                                                  size="small"
-                                                  color="info"
-                                                  // disabled={
-                                                  //   match.kataresult === null ||
-                                                  //   match.winner === null
-                                                  // }
-                                                  onClick={() => {
-                                                    handleModalOpen(
-                                                      match.id,
-                                                      false,
-                                                    );
-                                                  }}
-                                                >
-                                                  <Visibility />
-                                                </IconButton>
-                                              </span>
-                                            </Tooltip>
-                                          </Grid>
-                                        }
+                                        actions={renderMatchActions(match)}
                                       />
                                     )}
                                   </Grid>
@@ -1063,62 +1023,6 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                         Refrescar
                       </Button>
                     </Grid>
-                  ) : scoringEntriesData !== undefined &&
-                    scoringEntriesData.length > 0 ? (
-                    <Grid
-                      container
-                      direction={"column"}
-                      alignItems={"center"}
-                      justifyContent={"center"}
-                      textAlign={"center"}
-                      border={"0.2px solid red"}
-                      borderRadius={4}
-                      bgcolor={"#fafafa"}
-                      p={3}
-                      pb={4}
-                      boxShadow={4}
-                      width={"1000px"}
-                      sx={{
-                        opacity: 0.85,
-                        transform: "rotate(-90deg)",
-                        transformOrigin: "center",
-                      }}
-                    >
-                      <Typography variant="h4">
-                        Vencedores seguem para Finais
-                      </Typography>
-                      <Tooltip placement="top" title="Ir para Finais">
-                        <span>
-                          <IconButton
-                            sx={{
-                              transition: "0.3s",
-                              borderRadius: 4,
-                              p: 1.5,
-                              px: 2,
-                              border: 4,
-                              borderColor: "lightgray",
-                              bgcolor: "red",
-                              transform: "rotate(90deg)",
-                              transformOrigin: "center",
-                              "&:hover": {
-                                transform: "rotate(90deg)",
-                                transformOrigin: "center",
-                                boxShadow: 6,
-                                borderColor: "red",
-                                bgcolor: "red",
-                              },
-                            }}
-                            onClick={() => {
-                              setTab(1);
-                              changeTab("1");
-                              window.scrollTo(0, 300);
-                            }}
-                          >
-                            <East sx={{ color: "white" }}></East>
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-                    </Grid>
                   ) : null}
                 </Grid>
               </Grid>
@@ -1140,7 +1044,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                 overflow={"auto"}
                 container
                 size={12}
-                spacing={2}
+                spacing={1}
                 m={6}
                 px={6}
                 pb={3}
@@ -1160,171 +1064,49 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                 }}
               >
                 {scoringEntriesData?.map((entry, index) => (
-                  <>
-                    <Grid size={12} key={index}>
-                      {entry.ongoing && (
-                        <Box
-                          sx={{
-                            mt: 1,
-                            width: "fit-content",
-                            bgcolor: "#f59e0b",
-                            color: "white",
-                            fontSize: 12,
-                            fontWeight: 700,
-                            px: 1,
-                            py: 0.5,
-                            borderRadius: 1,
-                            letterSpacing: 1,
-                          }}
-                        >
-                          LIVE
-                        </Box>
-                      )}
-                    </Grid>
-                    <Grid size={10}>
-                      {bracketsData?.find(
-                        (item) => watch("bracket") === String(item.id),
-                      )?.is_team ? (
-                        <SingleTeamContenderCard
-                          contenderNumber={index % 2 === 0 ? 1 : 2}
-                          isMatchFinished={false}
-                          isWinner={true}
-                          matchNumber={entry.entry_number}
-                          ongoing={entry.ongoing ?? false}
-                          points={
-                            Number(entry.score) === 0 ? 99 : Number(entry.score)
-                          }
-                          roundNumber={0}
-                          teamData={entry.team}
-                          rank={entry.rank!}
-                          dorsalData={entry.team_dorsal}
-                        ></SingleTeamContenderCard>
-                      ) : (
-                        <SingleContenderCard
-                          key={index}
-                          roundNumber={0}
-                          matchNumber={entry.entry_number}
-                          contenderNumber={index % 2 === 0 ? 1 : 2}
-                          isWinner={true}
-                          points={
-                            Number(entry.score) === 0 ? 99 : Number(entry.score)
-                          }
-                          contenderInfo={entry.person}
-                          isMatchFinished={false}
-                          ongoing={entry.ongoing ?? false}
-                          rank={entry.rank!}
-                          dorsal={entry.person_dorsal}
-                        ></SingleContenderCard>
-                      )}
-                    </Grid>
-                    <Grid
-                      size={2}
-                      borderRadius={4}
-                      bgcolor={"#fdecea"}
-                      container
-                      alignItems={"center"}
-                      border={"0.2px solid red"}
-                      justifyContent={"space-evenly"}
-                      alignContent={"space-evenly"}
-                      minWidth={50}
-                    >
-                      {["subed_club", "free_club", undefined].includes(
-                        props.userRole,
-                      ) ? null : (
-                        <>
-                          <Tooltip title="Fazer Alterações" placement="top">
-                            <span>
-                              <IconButton
-                                size="small"
-                                onClick={() => {
-                                  handleScoringModalOpen(
-                                    entry.id,
-                                    true,
-                                    Boolean(
-                                      bracketsData?.find(
-                                        (item) =>
-                                          watch("bracket") === String(item.id),
-                                      )?.is_team,
-                                    ),
-                                  );
-                                }}
-                              >
-                                <Settings />
-                              </IconButton>
-                            </span>
-                          </Tooltip>
-                          <Tooltip
-                            title={
-                              entry.ongoing
-                                ? "Remover de Direto"
-                                : "Pôr em Direto"
-                            }
-                            placement="top"
-                          >
-                            <span>
-                              <IconButton
-                                size="small"
-                                color={entry.ongoing ? "error" : "success"}
-                                onClick={() => {
-                                  if (entry.ongoing) {
-                                    patchOngoingScoringEntry.mutate({
-                                      scoringEntryId: Number(entry.id),
-                                      data: { ongoing: false },
-                                    });
-                                  } else {
-                                    patchOngoingScoringEntry.mutate({
-                                      scoringEntryId: Number(entry.id),
-                                      data: { ongoing: true },
-                                    });
-                                  }
-                                }}
-                              >
-                                <LiveTv />
-                              </IconButton>
-                            </span>
-                          </Tooltip>
-                        </>
-                      )}
-                      <Tooltip title="Consultar" placement="top">
-                        <span>
-                          <IconButton
-                            size="small"
-                            disabled={Boolean(
-                              (bracketsData?.find(
-                                (item) => watch("bracket") === String(item.id),
-                              )?.is_team &&
-                                entry.team == null) ||
-                              (!bracketsData?.find(
-                                (item) => watch("bracket") === String(item.id),
-                              )?.is_team &&
-                                entry.person == null),
-                            )}
-                            onClick={() => {
-                              handleScoringModalOpen(
-                                entry.id,
-                                false,
-                                Boolean(
-                                  bracketsData?.find(
-                                    (item) =>
-                                      watch("bracket") === String(item.id),
-                                  )?.is_team,
-                                ),
-                              );
-                            }}
-                          >
-                            <Visibility />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-                    </Grid>
-                  </>
+                  <Grid size={12} key={entry.id} mt={1}>
+                    {isTeamBracket ? (
+                      <SingleTeamContenderCard
+                        contenderNumber={index % 2 === 0 ? 1 : 2}
+                        isMatchFinished={false}
+                        isWinner={true}
+                        matchNumber={entry.entry_number}
+                        ongoing={entry.ongoing ?? false}
+                        points={
+                          Number(entry.score) === 0 ? 99 : Number(entry.score)
+                        }
+                        roundNumber={0}
+                        teamData={entry.team}
+                        rank={entry.rank!}
+                        dorsalData={entry.team_dorsal}
+                        actions={renderScoringActions(entry)}
+                      />
+                    ) : (
+                      <SingleContenderCard
+                        roundNumber={0}
+                        matchNumber={entry.entry_number}
+                        contenderNumber={index % 2 === 0 ? 1 : 2}
+                        isWinner={true}
+                        points={
+                          Number(entry.score) === 0 ? 99 : Number(entry.score)
+                        }
+                        contenderInfo={entry.person}
+                        isMatchFinished={false}
+                        ongoing={entry.ongoing ?? false}
+                        rank={entry.rank!}
+                        dorsal={entry.person_dorsal}
+                        actions={renderScoringActions(entry)}
+                      />
+                    )}
+                  </Grid>
                 ))}
               </Grid>
             ) : null}
           </Card>
         </Grid>
       )}
-      {(rounds.length === 0 && tab === 0) ||
+      {isLiga ||
+      (rounds.length === 0 && tab === 0) ||
       (scoringEntriesData?.length === 0 && tab === 1) ||
       watch("bracket") === "" ? null : (
         <Grid size={12} container spacing={3} pl={7} mt={3} gap={5}>
@@ -1348,16 +1130,16 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
             ?.is_team,
         )}
       ></MatchInfoModal>
-      <ScoringEntryInfoModal
+      <ScoringEntryModal
         brackedId={Number(watch("bracket"))}
         edit={isEditMode}
         handleModalClose={handleScoringModalClose}
-        isModalOpen={isScoringEntryInfoModalOpen && !isPrivateBracketForClub}
+        isModalOpen={isScoringEntryModalOpen && !isPrivateBracketForClub}
         scoringEntryData={scoringEntriesData?.find(
           (item) => item.id === selectedForInfo,
         )}
         team={isTeam}
-      ></ScoringEntryInfoModal>
+      ></ScoringEntryModal>
       <MergeBracketModal
         handleClose={handleMergeModalClose}
         isOpen={isMergeModalOpen}

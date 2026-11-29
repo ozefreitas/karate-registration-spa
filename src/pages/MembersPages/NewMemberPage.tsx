@@ -242,7 +242,7 @@ export default function NewMemberPage() {
         }
         title="Novo Atleta"
       ></PageInfoCard>
-      <Grid container spacing={2}>
+      <Grid container spacing={2} mx={4}>
         <FormCard title="Dados Pessoais">
           <Grid p={2} size={6}>
             <Controller
@@ -1018,7 +1018,7 @@ export default function NewMemberPage() {
         ) : null}
         <Grid
           m={2}
-          mr={4}
+          mr={0}
           mb={0}
           justifyContent="flex-end"
           alignItems="center"

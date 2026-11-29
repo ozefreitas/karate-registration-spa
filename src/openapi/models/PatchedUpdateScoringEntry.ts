@@ -7,6 +7,7 @@ export type PatchedUpdateScoringEntry = {
     scoring_result?: ScoringResult;
     score?: string | null;
     rank?: number | null;
+    present?: boolean;
     ongoing?: boolean;
     readonly created_at?: string;
     person?: string | null;

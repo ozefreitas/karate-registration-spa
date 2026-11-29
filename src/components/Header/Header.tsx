@@ -375,7 +375,7 @@ export default function Header(props: Readonly<{ me: any }>) {
       >
         <MenuItem
           divider
-          disabled={["superuser", "main_admin"].includes(props.me?.role)}
+          // disabled={["superuser", "main_admin"].includes(props.me?.role)}
           sx={{ p: 2 }}
           onClick={() => {
             if (!["superuser", "main_admin"].includes(props.me?.role)) {
@@ -383,27 +383,26 @@ export default function Header(props: Readonly<{ me: any }>) {
             }
           }}
         >
-          <Grid container direction={"column"}>
-            <Grid container>
+          <Grid container spacing={1}>
+            <Grid container spacing={0}>
               <Typography>Bem-vindo&nbsp;</Typography>
               <Typography style={{ fontWeight: 1000 }}>
                 {user?.username}
               </Typography>
             </Grid>
-            <Grid mt={2} mb={1}>
-              <Typography>
-                {props.me?.role === "main_admin" ||
-                props.me?.role === "single_admin"
-                  ? `ADMIN - ${import.meta.env.VITE_DISPLAY_BUTTON_SIGLA}`
-                  : props.me?.role === "superuser"
-                    ? "SUPER ADMIN"
-                    : props.me?.role === "free_club"
-                      ? "CLUBE - GRÁTIS"
-                      : props.me?.role === "subed_club"
-                        ? `CLUBE - PREMIUM - ${props.me.tier}`
-                        : "TÉCNICO"}
-              </Typography>
-            </Grid>
+            <Typography>.</Typography>
+            <Typography color="textDisabled">
+              {props.me?.role === "main_admin" ||
+              props.me?.role === "single_admin"
+                ? `ADMIN - ${import.meta.env.VITE_DISPLAY_BUTTON_SIGLA}`
+                : props.me?.role === "superuser"
+                  ? "SUPER ADMIN"
+                  : props.me?.role === "free_club"
+                    ? "CLUBE - GRÁTIS"
+                    : props.me?.role === "subed_club"
+                      ? `CLUBE - PREMIUM - ${props.me.tier}`
+                      : "TÉCNICO"}
+            </Typography>
           </Grid>
         </MenuItem>
 
@@ -418,7 +417,7 @@ export default function Header(props: Readonly<{ me: any }>) {
           <Avatar /> Perfil
         </MenuItem>
         <MenuItem sx={{ p: 2 }} onClick={handleLogOut}>
-          <Logout sx={{ m: 0, mr: 1 }} /> Logout
+          <Logout sx={{ m: 0, mr: 1 }} /> Terminar Sessão
         </MenuItem>
       </Menu>
       <Menu

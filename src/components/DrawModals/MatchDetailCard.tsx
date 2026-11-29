@@ -62,8 +62,7 @@ function InfoRow({
                 color === "Aka"
                   ? "error.main"
                   : alpha(theme.palette.text.primary, 0.06),
-              color:
-                color === "Aka" ? "error.contrastText" : "text.primary",
+              color: color === "Aka" ? "error.contrastText" : "text.primary",
               border: "1px solid",
               borderColor: color === "Aka" ? "error.main" : "divider",
             })}
@@ -86,8 +85,7 @@ function InfoRow({
                 color === "Aka"
                   ? "error.main"
                   : alpha(theme.palette.text.primary, 0.06),
-              color:
-                color === "Aka" ? "error.contrastText" : "text.primary",
+              color: color === "Aka" ? "error.contrastText" : "text.primary",
               border: "1px solid",
               borderColor: color === "Aka" ? "error.main" : "divider",
             })}
@@ -110,6 +108,12 @@ export default function MatchDetailCard({
   scoring,
   team,
 }: Readonly<MatchDetailCardProps>) {
+  const isPresent = scoring
+    ? matchInfo?.present
+    : color === "Aka"
+      ? matchInfo?.contender_1_present
+      : matchInfo?.contender_2_present;
+
   return (
     <Grid container direction={"column"} gap={2} width={"100%"}>
       <InfoRow
@@ -245,8 +249,9 @@ export default function MatchDetailCard({
                     fontWeight={700}
                     color={matchInfo === null ? "textDisabled" : undefined}
                   >
-                    {KataOptions.find((item) => item.value === matchInfo?.kata)
-                      ?.label ?? "N/A"}
+                    {KataOptions.find(
+                      (item) => item.value === matchInfo?.scoring_result?.kata,
+                    )?.label ?? "N/A"}
                   </Typography>
                 </>
               )}
@@ -391,24 +396,10 @@ export default function MatchDetailCard({
               <Typography>Bye</Typography>
             ) : (
               <Typography
-                color={
-                  color === "Aka"
-                    ? matchInfo.contender_1_present
-                      ? undefined
-                      : "textDisabled"
-                    : matchInfo.contender_2_present
-                      ? undefined
-                      : "textDisabled"
-                }
+                color={isPresent ? undefined : "textDisabled"}
                 fontWeight={700}
               >
-                {color === "Aka"
-                  ? matchInfo.contender_1_present
-                    ? "Presente"
-                    : "Falta de Comparência"
-                  : matchInfo.contender_2_present
-                    ? "Presente"
-                    : "Falta de Comparência"}
+                {isPresent ? "Presente" : "Falta de Comparência"}
               </Typography>
             )}
           </Grid>

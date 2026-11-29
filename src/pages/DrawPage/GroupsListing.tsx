@@ -142,17 +142,29 @@ function ContenderLine(
     person: ContenderInfo | null;
     score: number | null;
     isWinner: boolean;
+    isLoser: boolean;
   }>,
 ) {
   return (
     <Box
-      sx={{
+      sx={(theme) => ({
         display: "flex",
         alignItems: "center",
         gap: 1.5,
-        py: 0.5,
-        opacity: props.person ? 1 : 0.5,
-      }}
+        px: 1,
+        py: 0.75,
+        borderRadius: 2,
+        border: "1px solid",
+        borderColor: props.isWinner ? "success.main" : "transparent",
+        bgcolor: props.isWinner
+          ? alpha(
+              theme.palette.success.main,
+              theme.palette.mode === "dark" ? 0.2 : 0.1,
+            )
+          : undefined,
+        opacity: props.isLoser ? 0.65 : props.person ? 1 : 0.5,
+        transition: "all 0.2s ease",
+      })}
     >
       <Avatar
         sx={{
@@ -241,12 +253,14 @@ function GroupMatchRow(
           person={match.contender_1}
           score={score1}
           isWinner={winnerId !== null && winnerId === match.contender_1?.id}
+          isLoser={finished && winnerId !== match.contender_1?.id}
         />
         <ContenderLine
           dorsal={match.contender_2_dorsal}
           person={match.contender_2}
           score={score2}
           isWinner={winnerId !== null && winnerId === match.contender_2?.id}
+          isLoser={finished && winnerId !== match.contender_2?.id}
         />
       </Box>
       {props.onOpenMatch && (
@@ -441,9 +455,6 @@ export default function GroupsListing(
                 <Collapse in={expanded} timeout="auto" unmountOnExit>
                   <Divider />
                   <Box sx={{ p: 2 }}>
-                    <Typography variant="subtitle2" sx={{ mb: 1.5 }}>
-                      Partidas do Grupo {group.groupNumber}
-                    </Typography>
                     <Grid container spacing={2}>
                       {group.matches.map((match) => (
                         <Grid key={match.id} size={{ xs: 12, lg: 6 }}>

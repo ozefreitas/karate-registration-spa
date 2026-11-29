@@ -102,11 +102,12 @@ export const useFetchSingleMemberData = (memberId: any) => {
   });
 };
 
-export const useFetchLastFiveMembers = () => {
+export const useFetchLastFiveMembers = (enabled: boolean = true) => {
   return useQuery({
     queryKey: ["last-five-members"],
     queryFn: () => PersonsService.personsLastFiveList(),
     refetchOnWindowFocus: false,
+    enabled,
   });
 };
 

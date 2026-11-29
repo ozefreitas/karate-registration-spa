@@ -29,7 +29,7 @@ const Transition = React.forwardRef(function Transition(
   return <Slide direction="up" ref={ref} {...props} />;
 });
 
-export default function ScoringEntryInfoModal(
+export default function ScoringEntryModal(
   props: Readonly<{
     isModalOpen: boolean;
     handleModalClose: any;
@@ -49,6 +49,7 @@ export default function ScoringEntryInfoModal(
         : props.scoringEntryData?.person === null
           ? ""
           : props.scoringEntryData?.person.id,
+      present: props.scoringEntryData?.present === true ? false : true,
       kata: props.scoringEntryData?.scoring_result?.kata ?? "",
       score_1: props.scoringEntryData?.scoring_result?.score_1 ?? "N/A",
       score_2: props.scoringEntryData?.scoring_result?.score_2 ?? "N/A",
@@ -69,6 +70,7 @@ export default function ScoringEntryInfoModal(
             ? ""
             : props.scoringEntryData?.person.id,
         kata: props.scoringEntryData?.scoring_result?.kata ?? "",
+        present: props.scoringEntryData?.present === true ? false : true,
         score_1:
           props.scoringEntryData?.scoring_result?.score_1 === 0 ||
           props.scoringEntryData?.scoring_result?.score_1 === undefined
@@ -110,6 +112,7 @@ export default function ScoringEntryInfoModal(
       },
       person: null,
       team: null,
+      present: data.present === true ? false : true,
     };
     if (props.team) {
       payload.team = data.person;
@@ -130,7 +133,7 @@ export default function ScoringEntryInfoModal(
   return (
     <Dialog
       fullWidth
-      maxWidth="md"
+      maxWidth="sm"
       open={props.isModalOpen}
       sx={{
         "& .MuiDialog-paper": {
@@ -168,11 +171,11 @@ export default function ScoringEntryInfoModal(
           <IconButton
             onClick={props.handleModalClose}
             sx={{
-              bgcolor: "action.hover",
-              "&:hover": { bgcolor: "action.selected" },
+              bgcolor: "background.default",
+              "&:hover": { bgcolor: "action.hover" },
             }}
           >
-            <Close />
+            <Close fontSize="small" />
           </IconButton>
         </Grid>
       </DialogTitle>
@@ -200,7 +203,7 @@ export default function ScoringEntryInfoModal(
                   ? props.scoringEntryData?.team
                   : props.scoringEntryData?.person
               }
-              matchInfo={props.scoringEntryData?.scoring_result}
+              matchInfo={props.scoringEntryData}
               scoring
               team={props.team}
               isKata={true}
@@ -232,6 +235,7 @@ export default function ScoringEntryInfoModal(
                         type={props.edit ? "number" : "text"}
                         variant={props.edit ? "outlined" : "standard"}
                         label={`Score ${index + 1}`}
+                        disabled={!props.scoringEntryData?.present}
                         fullWidth
                         slotProps={{
                           input: {
@@ -245,6 +249,7 @@ export default function ScoringEntryInfoModal(
                         }}
                         sx={{
                           "& .MuiInputBase-input": {
+                            textAlign: props.edit ? "left" : "center",
                             color:
                               field.value === "N/A"
                                 ? "text.disabled"
@@ -267,21 +272,16 @@ export default function ScoringEntryInfoModal(
       </DialogContent>
       <DialogActions>
         <Stack
-          direction={{
-            xs: "row-reverse",
-            sm: "row",
-          }}
+          direction="row"
           sx={{
-            p: 2,
-            gap: 2,
+            p: 1,
+            gap: 1,
             flexShrink: 0,
-            alignSelf: { xs: "flex-end", sm: "center" },
           }}
         >
           {props.edit ? (
             <>
               <Button
-                sx={{ px: 2 }}
                 size="small"
                 color="info"
                 variant="contained"
@@ -290,7 +290,6 @@ export default function ScoringEntryInfoModal(
                 Confirmar
               </Button>
               <Button
-                sx={{ px: 2 }}
                 size="small"
                 color="warning"
                 variant="contained"
@@ -303,7 +302,6 @@ export default function ScoringEntryInfoModal(
             </>
           ) : null}
           <Button
-            sx={{ p: 1 }}
             size="small"
             onClick={() => {
               props.handleModalClose();

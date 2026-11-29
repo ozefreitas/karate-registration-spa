@@ -19,11 +19,11 @@ export default function FormCard(
   }>,
 ) {
   return (
-    <Grid mx={4} size={12}>
+    <Grid size={12}>
       <Card
         elevation={1}
         sx={{
-          // backgroundColor: "transparent",
+          // backgroundColor: "transparent",z
           border: "2px solid",
           borderColor: (theme) =>
             theme.palette.mode === "light" ? "white" : theme.palette.divider,
@@ -35,9 +35,7 @@ export default function FormCard(
           sx={{
             borderBottom: "1px solid",
             borderColor: (theme) =>
-              theme.palette.mode === "light"
-                ? "white"
-                : theme.palette.divider,
+              theme.palette.mode === "light" ? "white" : theme.palette.divider,
             "& .MuiCardHeader-title": {
               fontWeight: "bold",
               fontSize: 16,
@@ -51,7 +49,7 @@ export default function FormCard(
             },
           }}
         >
-          <Grid container >{props.children}</Grid>
+          <Grid container>{props.children}</Grid>
         </CardContent>
         {props.actions !== undefined || props.actions ? (
           <CardActions

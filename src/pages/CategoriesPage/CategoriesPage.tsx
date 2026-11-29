@@ -220,15 +220,13 @@ export default function CategoriesPage(props: Readonly<{ userRole: string }>) {
         }
         title="Escalões"
       ></PageInfoCard>
-      <Grid size={12} m={{ xs: 1, sm: 2 }}>
+      <Grid size={12} m={{ xs: 1, sm: 2, md: 4 }}>
         {categoriesError ? null : (
           <Grid
             sx={{ borderBottom: 1, borderColor: "divider" }}
             size={12}
             container
             spacing={1}
-            ml={1}
-            mr={2}
             mb={2}
             pb={1}
             justifyContent={

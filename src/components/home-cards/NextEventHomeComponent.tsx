@@ -58,7 +58,7 @@ export default function NextEventHomeComponent(
             </Grid>
           }
         ></CardHeader>
-        <CardContent sx={{ pt: 0, pb: 0 }}>
+        <CardContent sx={{ pt: 0}}>
           {isNextCompLoading ? (
             <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
               <CircularProgress />

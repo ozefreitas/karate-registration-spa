@@ -14,6 +14,7 @@ export type ScoringEntry = {
     readonly team_dorsal: string;
     score?: string | null;
     rank?: number | null;
+    present?: boolean;
     entry_number: number;
     ongoing?: boolean;
     readonly created_at: string;

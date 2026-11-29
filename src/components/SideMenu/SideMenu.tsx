@@ -219,7 +219,18 @@ export default function SideMenu(props: Readonly<{ me: any }>) {
                 disablePadding
                 sx={{ display: "block", mb: 0 }}
               >
-                <Tooltip title={options.label} placement="right">
+                <Tooltip
+                  title={
+                    options.name === "payment_manager" &&
+                    subscriptionsData?.some((item: any) => item.paid === false)
+                      ? `${options.label} (Tem pagamentos em falta)`
+                      : options.name === "settings" &&
+                          memberValidationRequestData?.count !== 0
+                        ? `${options.label} (Tem pedidos para rever)`
+                        : options.label
+                  }
+                  placement="right"
+                >
                   <span>
                     <ListItemButton
                       selected={

@@ -62,7 +62,7 @@ export default function LastCompQualiHomeComponent(
             </Grid>
           }
         ></CardHeader>
-        <CardContent sx={{ pt: 0, pb: 0 }}>
+        <CardContent sx={{ pt: 0 }}>
           {isLastCompQualiLoading ? (
             <Grid
               container

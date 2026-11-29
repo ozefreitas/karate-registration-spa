@@ -10,11 +10,12 @@ export const useFetchSingleTeamData = (teamId: any) => {
   });
 };
 
-export const useFetchLastFiveTeamsData = () => {
+export const useFetchLastFiveTeamsData = (enabled: boolean = true) => {
   return useQuery({
     queryKey: ["last-five-teams"],
     queryFn: () => TeamsService.teamsLastFiveList(),
     refetchOnWindowFocus: false,
     refetchOnMount: false,
+    enabled,
   });
 };

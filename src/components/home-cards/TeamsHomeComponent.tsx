@@ -28,7 +28,7 @@ export default function TeamsHomeComponent(
     data: lastFiveTeamsData,
     isLoading: isLastFiveTeamsLoading,
     error: lastFiveTeamError,
-  } = teamsHooks.useFetchLastFiveTeamsData();
+  } = teamsHooks.useFetchLastFiveTeamsData(Boolean(props.userRole));
 
   return (
     <Grid size={12}>

@@ -17,10 +17,10 @@ export default function FormAccordion(
     onChange?: () => void;
     tooltipMessage?: string;
     size?: "split" | "fullWidth";
-  }>
+  }>,
 ) {
   return (
-    <Grid mx={4} size={12}>
+    <Grid size={12}>
       <Accordion
         square
         expanded={props.expanded}

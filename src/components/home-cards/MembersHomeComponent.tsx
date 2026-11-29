@@ -13,6 +13,7 @@ import {
   CircularProgress,
   Typography,
   Chip,
+  CardContent,
 } from "@mui/material";
 import { Person } from "@mui/icons-material";
 import InfoButton from "../Buttons/InfoButton";
@@ -30,7 +31,7 @@ export default function MembersHomeComponent(
     data: lastFiveMembersData,
     isLoading: isLastFiveMembersLoading,
     error: lastFiveMembersError,
-  } = membersHooks.useFetchLastFiveMembers();
+  } = membersHooks.useFetchLastFiveMembers(Boolean(props.userRole));
 
   return (
     <Grid size={12}>
@@ -63,148 +64,154 @@ export default function MembersHomeComponent(
             </Grid>
           }
         ></CardHeader>
-        {props.userRole === undefined ? (
-          <Grid container size={12} justifyContent={"center"} my={1}>
-            <Typography variant="body2" color="textDisabled">
-              Sem sessão iniciada. Faça Login
-            </Typography>
-          </Grid>
-        ) : isLastFiveMembersLoading ? (
-          <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
-            <CircularProgress />
-          </Box>
-        ) : lastFiveMembersError ? (
-          <ListItem sx={{ m: 0 }}>
-            <ListItemButton disabled sx={{ m: 0 }}>
-              <ListItemText
-                primary={"Ocorreu um erro ao carregar os membros."}
-              />
-            </ListItemButton>
-          </ListItem>
-        ) : lastFiveMembersData?.length === 0 ? (
-          <ListItem sx={{ m: 0 }}>
-            <ListItemButton disabled sx={{ m: 0 }}>
-              <ListItemText
-                primary={"Não registou nenhum Membro recentemente."}
-              />
-            </ListItemButton>
-          </ListItem>
-        ) : (
-          <List>
-            {lastFiveMembersData?.map((person: PersonType, index: number) => (
-              <ListItem key={index} sx={{ m: 0, pb: 0 }}>
-                <Tooltip title={"Consultar"} placement="right">
-                  <span style={{ width: "100%" }}>
-                    <ListItemButton
-                      sx={{
-                        minWidth: 0,
-                      }}
-                      onClick={() =>
-                        navigate(`members/${person.id}/?section=personal_info`)
-                      }
-                    >
-                      <ListItemIcon>
-                        <Person />
-                      </ListItemIcon>
-                      <ListItemText
+        <CardContent>
+          {props.userRole === undefined ? (
+            <Grid container size={12} justifyContent={"center"} my={1}>
+              <Typography variant="body2" color="textDisabled">
+                Sem sessão iniciada. Faça Login
+              </Typography>
+            </Grid>
+          ) : isLastFiveMembersLoading ? (
+            <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
+              <CircularProgress />
+            </Box>
+          ) : lastFiveMembersError ? (
+            <ListItem sx={{ m: 0 }}>
+              <ListItemButton disabled sx={{ m: 0 }}>
+                <ListItemText
+                  primary={"Ocorreu um erro ao carregar os membros."}
+                />
+              </ListItemButton>
+            </ListItem>
+          ) : lastFiveMembersData?.length === 0 ? (
+            <ListItem sx={{ m: 0 }}>
+              <ListItemButton disabled sx={{ m: 0 }}>
+                <ListItemText
+                  primary={"Não registou nenhum Membro recentemente."}
+                />
+              </ListItemButton>
+            </ListItem>
+          ) : (
+            <List>
+              {lastFiveMembersData?.map((person: PersonType, index: number) => (
+                <ListItem key={index} sx={{ m: 0, pb: 0 }}>
+                  <Tooltip title={"Consultar"} placement="right">
+                    <span style={{ width: "100%" }}>
+                      <ListItemButton
                         sx={{
-                          overflowX: "auto",
-                          whiteSpace: "nowrap",
                           minWidth: 0,
-                          "&::-webkit-scrollbar": {
-                            height: 0,
-                          },
-                          maskImage:
-                            "linear-gradient(to right, black 85%, transparent 100%)",
                         }}
-                        primary={
-                          <Grid
-                            container
-                            alignItems="center"
-                            spacing={1.5}
-                            pr={3}
-                            wrap="nowrap"
-                            sx={{
-                              width: "max-content",
-                            }}
-                          >
-                            <Typography>{person.full_name}</Typography>
-                            {(() => {
-                              const isCoach = person.member_types.some(
-                                (mt) => mt.member_type === "coach",
-                              );
-                              const isStudent = person.member_types.some(
-                                (mt) => mt.member_type === "student",
-                              );
-                              const isAthlete = person.member_types.some(
-                                (mt) => mt.member_type === "athlete",
-                              );
-
-                              return (
-                                <>
-                                  {isCoach ? (
-                                    <Chip
-                                      size={"small"}
-                                      color={"secondary"}
-                                      variant="outlined"
-                                      label={"Treinador"}
-                                    ></Chip>
-                                  ) : null}
-                                  {isStudent || isAthlete ? (
-                                    <Chip
-                                      size={"small"}
-                                      color={isStudent ? "info" : "warning"}
-                                      variant="outlined"
-                                      label={isStudent ? "Aluno" : "Competidor"}
-                                    ></Chip>
-                                  ) : null}
-                                </>
-                              );
-                            })()}
-                            <Chip
-                              variant="outlined"
-                              label={person.gender}
-                              size={"small"}
-                            ></Chip>
-                            <Chip
-                              variant="outlined"
-                              size={"small"}
-                              label={`${person.age} anos`}
-                            ></Chip>
-                            {person.past_month_payment_status ===
-                            null ? null : (
-                              <Chip
-                                size={"small"}
-                                color={
-                                  person.past_month_payment_status === "unpaid"
-                                    ? "error"
-                                    : "success"
-                                }
-                                label={`Quotas: ${person.past_month_payment_status === "unpaid" ? "Em Falta" : "Pago"}`}
-                              ></Chip>
-                            )}
-                          </Grid>
+                        onClick={() =>
+                          navigate(
+                            `members/${person.id}/?section=personal_info`,
+                          )
                         }
-                      />
-                    </ListItemButton>
-                  </span>
-                </Tooltip>
-              </ListItem>
-            ))}
-          </List>
-        )}
-        {props.userRole === "free_club" ? (
-          <ListItem sx={{ m: 0 }}>
-            <ListItemButton disabled sx={{ m: 0, pb: 0 }}>
-              <ListItemText
-                primary={
-                  "Comece uma subscrição para ter acesso a esta funcionalidade."
-                }
-              />
-            </ListItemButton>
-          </ListItem>
-        ) : null}
+                      >
+                        <ListItemIcon>
+                          <Person />
+                        </ListItemIcon>
+                        <ListItemText
+                          sx={{
+                            overflowX: "auto",
+                            whiteSpace: "nowrap",
+                            minWidth: 0,
+                            "&::-webkit-scrollbar": {
+                              height: 0,
+                            },
+                            maskImage:
+                              "linear-gradient(to right, black 85%, transparent 100%)",
+                          }}
+                          primary={
+                            <Grid
+                              container
+                              alignItems="center"
+                              spacing={1.5}
+                              pr={3}
+                              wrap="nowrap"
+                              sx={{
+                                width: "max-content",
+                              }}
+                            >
+                              <Typography>{person.full_name}</Typography>
+                              {(() => {
+                                const isCoach = person.member_types.some(
+                                  (mt) => mt.member_type === "coach",
+                                );
+                                const isStudent = person.member_types.some(
+                                  (mt) => mt.member_type === "student",
+                                );
+                                const isAthlete = person.member_types.some(
+                                  (mt) => mt.member_type === "athlete",
+                                );
 
+                                return (
+                                  <>
+                                    {isCoach ? (
+                                      <Chip
+                                        size={"small"}
+                                        color={"secondary"}
+                                        variant="outlined"
+                                        label={"Treinador"}
+                                      ></Chip>
+                                    ) : null}
+                                    {isStudent || isAthlete ? (
+                                      <Chip
+                                        size={"small"}
+                                        color={isStudent ? "info" : "warning"}
+                                        variant="outlined"
+                                        label={
+                                          isStudent ? "Aluno" : "Competidor"
+                                        }
+                                      ></Chip>
+                                    ) : null}
+                                  </>
+                                );
+                              })()}
+                              <Chip
+                                variant="outlined"
+                                label={person.gender}
+                                size={"small"}
+                              ></Chip>
+                              <Chip
+                                variant="outlined"
+                                size={"small"}
+                                label={`${person.age} anos`}
+                              ></Chip>
+                              {person.past_month_payment_status ===
+                              null ? null : (
+                                <Chip
+                                  size={"small"}
+                                  color={
+                                    person.past_month_payment_status ===
+                                    "unpaid"
+                                      ? "error"
+                                      : "success"
+                                  }
+                                  label={`Quotas: ${person.past_month_payment_status === "unpaid" ? "Em Falta" : "Pago"}`}
+                                ></Chip>
+                              )}
+                            </Grid>
+                          }
+                        />
+                      </ListItemButton>
+                    </span>
+                  </Tooltip>
+                </ListItem>
+              ))}
+            </List>
+          )}
+          {props.userRole === "free_club" ? (
+            <ListItem sx={{ m: 0 }}>
+              <ListItemButton disabled sx={{ m: 0, pb: 0 }}>
+                <ListItemText
+                  primary={
+                    "Comece uma subscrição para ter acesso a esta funcionalidade."
+                  }
+                />
+              </ListItemButton>
+            </ListItem>
+          ) : null}
+        </CardContent>
         <CardActions
           sx={{
             justifyContent:

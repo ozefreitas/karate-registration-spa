@@ -26,14 +26,14 @@ export default function GenerateDrawModal(
       size="sm"
     >
       {props.willOverwrite ? (
-        <Typography px={2}>
+        <Typography >
           Já existe um sorteio para este Evento.<p></p>
           Gerar um novo sorteio irá eliminar permanentemente o sorteio anterior.{" "}
           <p></p>
           Deseja continuar? Esta ação é <strong>IRREVERSÍVEL!</strong>
         </Typography>
       ) : (
-        <Typography px={2} mb={1}>
+        <Typography mb={1}>
           Esta ação irá criar um novo sorteio para todos os Escalões
           selecionados para cada uma das Modalidades.<p></p>
           Mais tarde, e antes do dia de início da prova, poderá apagar ou gerar

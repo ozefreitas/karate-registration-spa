@@ -76,8 +76,7 @@ function InfoRow({
                 color === "Aka"
                   ? "error.main"
                   : alpha(theme.palette.text.primary, 0.06),
-              color:
-                color === "Aka" ? "error.contrastText" : "text.primary",
+              color: color === "Aka" ? "error.contrastText" : "text.primary",
               border: "1px solid",
               borderColor: color === "Aka" ? "error.main" : "divider",
             })}
@@ -100,8 +99,7 @@ function InfoRow({
                 color === "Aka"
                   ? "error.main"
                   : alpha(theme.palette.text.primary, 0.06),
-              color:
-                color === "Aka" ? "error.contrastText" : "text.primary",
+              color: color === "Aka" ? "error.contrastText" : "text.primary",
               border: "1px solid",
               borderColor: color === "Aka" ? "error.main" : "divider",
             })}
@@ -491,7 +489,11 @@ export default function MatchDetailEditCard({
           >
             <Grid container size={10}>
               <Controller
-                name={`contender_${color === "Shiro" ? 1 : 2}_present`}
+                name={
+                  scoring
+                    ? "present"
+                    : `contender_${color === "Shiro" ? 1 : 2}_present`
+                }
                 control={control}
                 render={({ field }) => (
                   <FormControlLabel

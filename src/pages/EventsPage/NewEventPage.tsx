@@ -385,7 +385,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
         }
         title="Novo Evento"
       ></PageInfoCard>
-      <Grid container spacing={2}>
+      <Grid container spacing={2} mx={4}>
         <FormCard title="Tipo de Evento">
           <Grid container p={2} spacing={3}>
             <Grid size={{ xs: 12, md: 6 }}>

@@ -78,7 +78,7 @@ export default function RulesPage(props: Readonly<{ userRole: string }>) {
         }
         title="Sorteios"
       ></PageInfoCard>
-      <Grid container size={12} spacing={2} justifyContent="flex-end" >
+      <Grid container size={12} spacing={2}>
         <FormCard title="Ficheiro">
           <Grid
             container
