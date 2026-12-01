@@ -636,9 +636,9 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
         {props.userRole === undefined ? null : (
           <FormCard title="Ações">
             {isSingleEventLoading ? (
-              <Box sx={{ display: "flex", justifyContent: "center" }}>
+              <Grid container size={12} justifyContent={"center"}>
                 <CircularProgress />
-              </Box>
+              </Grid>
             ) : (
               singleEventData !== undefined && (
                 <Grid

@@ -383,51 +383,58 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                       -- Selecionar --
                     </MenuItem>
                   )}
-                  {bracketsData?.map((item) => (
-                    <MenuItem key={item.id} value={String(item.id)}>
-                      <Grid p={1} container spacing={1} alignItems={"center"}>
-                        <Typography mr={1}>{item.name}</Typography>
-                        <Chip
-                          color="secondary"
-                          size="small"
-                          label={`Tipo de Sorteio: ${item.draw_type}`}
-                          variant="outlined"
-                        ></Chip>
-                        {item.is_team && (
+                  {[...(bracketsData ?? [])]
+                    .sort((a, b) =>
+                      a.name.localeCompare(b.name, "pt", {
+                        sensitivity: "base",
+                        numeric: true,
+                      }),
+                    )
+                    .map((item) => (
+                      <MenuItem key={item.id} value={String(item.id)}>
+                        <Grid p={1} container spacing={1} alignItems={"center"}>
+                          <Typography mr={1}>{item.name}</Typography>
                           <Chip
-                            color="info"
+                            color="secondary"
                             size="small"
+                            label={`Tipo de Sorteio: ${item.draw_type}`}
                             variant="outlined"
-                            label="Equipas"
                           ></Chip>
-                        )}
-                        {item.has_only_scoring_rounds && (
-                          <Chip
-                            color="warning"
-                            size="small"
-                            variant="outlined"
-                            label="Final Direta"
-                          ></Chip>
-                        )}
-                        {item.officialized_at === null ? null : (
-                          <Chip
-                            size="small"
-                            variant="outlined"
-                            color="success"
-                            label="Realizado"
-                          ></Chip>
-                        )}
-                        {!item.public && (
-                          <Chip
-                            size="small"
-                            variant="outlined"
-                            color="error"
-                            label="Privado"
-                          ></Chip>
-                        )}
-                      </Grid>
-                    </MenuItem>
-                  ))}
+                          {item.is_team && (
+                            <Chip
+                              color="info"
+                              size="small"
+                              variant="outlined"
+                              label="Equipas"
+                            ></Chip>
+                          )}
+                          {item.has_only_scoring_rounds && (
+                            <Chip
+                              color="warning"
+                              size="small"
+                              variant="outlined"
+                              label="Final Direta"
+                            ></Chip>
+                          )}
+                          {item.officialized_at === null ? null : (
+                            <Chip
+                              size="small"
+                              variant="outlined"
+                              color="success"
+                              label="Realizado"
+                            ></Chip>
+                          )}
+                          {!item.public && (
+                            <Chip
+                              size="small"
+                              variant="outlined"
+                              color="error"
+                              label="Privado"
+                            ></Chip>
+                          )}
+                        </Grid>
+                      </MenuItem>
+                    ))}
                 </TextField>
               )}
             />
