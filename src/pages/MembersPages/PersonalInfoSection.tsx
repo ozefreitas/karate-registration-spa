@@ -24,7 +24,7 @@ import {
   FieldRow,
   SectionBlock,
 } from "../../components/Members/MemberInfoSection";
-import { Persons, RequestTypeEnum } from "../../openapi";
+import { RequestTypeEnum } from "../../openapi";
 
 export default function PersonalInfoSection(
   props: Readonly<{ memberData: any }>,
@@ -357,7 +357,8 @@ export default function PersonalInfoSection(
 
   const memberTypes = props.memberData?.member_types ?? [];
   const isCompetitorEligible = memberTypes.some(
-    (t: {id: string, member_type: string}) => t.member_type === "athlete" || t.member_type === "student",
+    (t: { id: string; member_type: string }) =>
+      t.member_type === "athlete" || t.member_type === "student",
   );
 
   return (

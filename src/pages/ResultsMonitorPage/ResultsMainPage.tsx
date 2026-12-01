@@ -158,8 +158,13 @@ export default function ResultsMainPage() {
   const { data: bracketsData } = drawsHooks.useBracketsData(eventId!);
   const { data: matchesData, isLoading: isMatchesLoading } =
     drawsHooks.useEventMatchesData(watch("bracket"), eventId!);
+
+  const isLiga =
+    bracketsData?.find((item) => watch("bracket") === String(item.id))
+      ?.draw_type === "Liga";
+
   const { data: scoringEntriesData, isLoading: isScoringEntriesLoading } =
-    drawsHooks.useEventScoringEntriesData(watch("bracket"), eventId!);
+    drawsHooks.useEventScoringEntriesData(watch("bracket"), eventId!, !isLiga);
 
   const matchesDataRef = useRef(matchesData);
   const scoringEntriesDataRef = useRef(scoringEntriesData);

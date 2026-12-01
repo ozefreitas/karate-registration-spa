@@ -6,7 +6,6 @@ import {
   Card,
   CardActionArea,
   CardContent,
-  Chip,
   Grid,
   Skeleton,
   Stack,
@@ -291,8 +290,8 @@ const EventClassificationDetailsPage = () => {
       <BracketClassificationModal
         bracketId={selectedBracket!}
         bracketName={
-          bracketsData?.find((item) => String(item.id) === selectedBracket!)
-            ?.name!
+          bracketsData?.find((item) => String(item.id) === selectedBracket)
+            ?.name ?? ""
         }
         handleModalClose={handleModalClose}
         isModalOpen={isModalOpen}

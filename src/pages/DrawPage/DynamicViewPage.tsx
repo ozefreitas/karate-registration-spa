@@ -15,7 +15,6 @@ import {
   Tab,
   Tabs,
   TextField,
-  Tooltip,
   Typography,
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
@@ -28,9 +27,7 @@ import {
   East,
   FileDownload,
   FormatListNumbered,
-  LiveTv,
   Merge,
-  Settings,
   SettingsBackupRestore,
   Sports,
   SportsScore,
@@ -841,7 +838,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                               title={
                                 RoundsOptions.find(
                                   (item) => Number(item.value) === roundNumber,
-                                )?.label!
+                                )?.label ?? ""
                               }
                               icon={<Sports sx={{ fontSize: 22 }} />}
                             ></SectionHeader>
@@ -851,15 +848,27 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                               (item) => item.round_number === roundNumber,
                             )
                             .map((match, index: number) => {
-                              const is2WinnerTeam = isKata
-                                ? match.team_winner?.id ===
-                                    match.team_contender_2?.id &&
-                                  match.kataresult?.flags_contender_2! >
-                                    match.kataresult?.flags_contender_1!
-                                : match.team_winner?.id ===
-                                    match.team_contender_2?.id &&
-                                  match.kumiteresult?.points_contender_2! >
-                                    match.kumiteresult?.points_contender_1!;
+                              const flagsOrPoints = isKata
+                                ? {
+                                    c1: match.kataresult?.flags_contender_1,
+                                    c2: match.kataresult?.flags_contender_2,
+                                  }
+                                : {
+                                    c1: match.kumiteresult?.points_contender_1,
+                                    c2: match.kumiteresult?.points_contender_2,
+                                  };
+
+                              const is2WinnerTeam =
+                                match.team_winner?.id ===
+                                  match.team_contender_2?.id &&
+                                flagsOrPoints.c1 != null &&
+                                flagsOrPoints.c2 != null &&
+                                flagsOrPoints.c2 > flagsOrPoints.c1;
+
+                              const { c1, c2 } = flagsOrPoints;
+                              const points =
+                                c1 == null || (c1 === 0 && c2 === 0) ? 99 : c1;
+
                               const teamMatchFinished = isKata
                                 ? (!match.ongoing &&
                                     match.kataresult?.flags_contender_2 !=
@@ -925,27 +934,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                                           isWinner={!is2WinnerTeam}
                                           matchNumber={match.match_number}
                                           ongoing={match.ongoing ?? false}
-                                          points={
-                                            isKata
-                                              ? match.kataresult === null ||
-                                                (match.kataresult
-                                                  ?.flags_contender_1 === 0 &&
-                                                  match.kataresult
-                                                    ?.flags_contender_2 === 0)
-                                                ? 99
-                                                : match.kataresult
-                                                    ?.flags_contender_1
-                                              : match.kumiteresult === null ||
-                                                  (match.kumiteresult
-                                                    ?.points_contender_1 ===
-                                                    0 &&
-                                                    match.kumiteresult
-                                                      ?.points_contender_2 ===
-                                                      0)
-                                                ? 99
-                                                : match.kumiteresult
-                                                    ?.points_contender_1!
-                                          }
+                                          points={points}
                                           roundNumber={0}
                                           teamData={match.team_contender_1}
                                           dorsalData={
@@ -958,27 +947,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                                           isWinner={is2WinnerTeam}
                                           matchNumber={match.match_number}
                                           ongoing={match.ongoing ?? false}
-                                          points={
-                                            isKata
-                                              ? match.kataresult === null ||
-                                                (match.kataresult
-                                                  ?.flags_contender_1 === 0 &&
-                                                  match.kataresult
-                                                    ?.flags_contender_2 === 0)
-                                                ? 99
-                                                : match.kataresult
-                                                    ?.flags_contender_2
-                                              : match.kumiteresult === null ||
-                                                  (match.kumiteresult
-                                                    ?.points_contender_1 ===
-                                                    0 &&
-                                                    match.kumiteresult
-                                                      ?.points_contender_2 ===
-                                                      0)
-                                                ? 99
-                                                : match.kumiteresult
-                                                    ?.points_contender_2!
-                                          }
+                                          points={points}
                                           roundNumber={0}
                                           teamData={match.team_contender_2}
                                           dorsalData={

@@ -24,7 +24,7 @@ import { notificationsHooks, adminHooks, eventsHooks } from "../../hooks";
 import FormCard from "../../dashboard/FormCard";
 import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
-import { Add, EmojiEvents, NotificationsOff } from "@mui/icons-material";
+import { Add, NotificationsOff } from "@mui/icons-material";
 import NotificationActionModal from "./NotificationActionModal";
 import {
   getNotificationTypeIcon,
