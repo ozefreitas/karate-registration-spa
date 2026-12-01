@@ -133,6 +133,7 @@ export type { PatchedUpdateClubSubscriptionConfigAmount } from './models/Patched
 export type { PatchedUpdateClubSubscriptionDueDate } from './models/PatchedUpdateClubSubscriptionDueDate';
 export type { PatchedUpdateMatch } from './models/PatchedUpdateMatch';
 export type { PatchedUpdateScoringEntry } from './models/PatchedUpdateScoringEntry';
+export type { PatchedUserDetail } from './models/PatchedUserDetail';
 export type { PatchMatchWinner } from './models/PatchMatchWinner';
 export type { PatchMemberValidationRequest } from './models/PatchMemberValidationRequest';
 export type { PatchMonthlyPersonPayment } from './models/PatchMonthlyPersonPayment';

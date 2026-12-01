@@ -3,10 +3,18 @@
 /* tslint:disable */
 /* eslint-disable */
 export type UserDetail = {
-    id: number;
-    username: string;
-    email: string;
-    role: string;
-    tier: string;
+    readonly id: number;
+    readonly username: string;
+    readonly email: string;
+    readonly role: string;
+    readonly tier: string;
+    first_name?: string;
+    last_name?: string;
+    profile_image?: string;
+    contact?: number;
+    bio?: string;
+    email_contact?: string | null;
+    cellphone_number?: number;
+    address?: string | null;
 };
 
