@@ -14,7 +14,7 @@ import {
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { Controller, useForm } from "react-hook-form";
 import { useState } from "react";
-import { adminHooks } from "../../hooks";
+import { authHooks } from "../../hooks";
 import { useParams, useNavigate } from "react-router-dom";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 
@@ -43,7 +43,7 @@ export default function PasswordResetPage() {
     },
   });
 
-  const confirmPassword = adminHooks.useConfirmPassword();
+  const confirmPassword = authHooks.useConfirmPassword();
 
   const onSubmit = (data: { password: string; password2: string }) => {
     if (token !== undefined && uidb !== undefined) {

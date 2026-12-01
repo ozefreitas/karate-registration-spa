@@ -64,13 +64,10 @@ export default function FormCard(
             }}
           >
             <Stack
-              direction={{
-                xs: "row-reverse",
-                sm: "row",
-              }}
+              direction={"row-reverse"}
               sx={{
                 p: 1,
-                gap: 3,
+                gap: 2,
                 flexShrink: 0,
                 alignSelf: { xs: "flex-end", sm: "center" },
               }}

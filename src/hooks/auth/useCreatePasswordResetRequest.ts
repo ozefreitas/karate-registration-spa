@@ -1,22 +1,28 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
-import { ApiError, PasswordRecoveryService } from "../../openapi";
+import { ApiError, AuthService, PasswordRecoveryService } from "../../openapi";
 import { callNotiStack } from "../../utils/utils";
 
-const getPasswordRecoveryErrorMessage = (error: unknown) => {
-  if (
-    error instanceof ApiError &&
-    typeof error.body === "object" &&
-    error.body !== null
-  ) {
-    if ("error" in error.body && typeof error.body.error === "string") {
-      return error.body.error;
-    }
-    if ("message" in error.body && typeof error.body.message === "string") {
-      return error.body.message;
+const getApiErrorMessages = (value: unknown): string[] => {
+  if (typeof value === "string") {
+    return value.trim() ? [value.trim()] : [];
+  }
+  if (Array.isArray(value)) {
+    return value.flatMap(getApiErrorMessages);
+  }
+  if (typeof value === "object" && value !== null) {
+    return Object.values(value).flatMap(getApiErrorMessages);
+  }
+  return [];
+};
+
+const getApiErrorMessage = (error: unknown) => {
+  if (error instanceof ApiError) {
+    const messages = getApiErrorMessages(error.body);
+    if (messages.length > 0) {
+      return messages.join(" ");
     }
   }
-
   return "Ocorreu um erro. Tente novamente.";
 };
 
@@ -31,12 +37,7 @@ export const useCreatePasswordResetRequest = () => {
       queryClient.invalidateQueries({ queryKey: ["password-requests"] });
     },
     onError: (error) => {
-      callNotiStack(
-        enqueueSnackbar,
-        getPasswordRecoveryErrorMessage(error),
-        "error",
-        5000,
-      );
+      callNotiStack(enqueueSnackbar, getApiErrorMessage(error), "error", 5000);
     },
   });
 };
@@ -92,12 +93,27 @@ export const useConfirmPassword = () => {
       queryClient.invalidateQueries({ queryKey: ["password-requests"] });
     },
     onError: (error) => {
+      callNotiStack(enqueueSnackbar, getApiErrorMessage(error), "error", 5000);
+    },
+  });
+};
+
+export const useCreateNewPasswordRequest = () => {
+  const { enqueueSnackbar } = useSnackbar();
+
+  return useMutation({
+    mutationFn: ({ data }: { data: any }) =>
+      AuthService.authChangePasswordCreate(data),
+    onSuccess: () => {
       callNotiStack(
         enqueueSnackbar,
-        getPasswordRecoveryErrorMessage(error),
-        "error",
+        "Palavra-passe alterada com sucesso!",
+        "success",
         5000,
       );
+    },
+    onError: (error) => {
+      callNotiStack(enqueueSnackbar, getApiErrorMessage(error), "error", 3000);
     },
   });
 };

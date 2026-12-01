@@ -74,7 +74,7 @@ const PageInfoCard = ({
     <Card
       variant="outlined"
       sx={{
-        mx: { xs: 2, sm: 3, md: 4 },
+        mx: { xs: 1, sm: 2, md: 4 },
         mt: { xs: 2, sm: 3 },
         mb: 3,
         borderColor: "divider",

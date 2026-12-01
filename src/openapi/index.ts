@@ -18,6 +18,7 @@ export type { AvailableQuoteYears } from './models/AvailableQuoteYears';
 export type { Bracket } from './models/Bracket';
 export type { Category } from './models/Category';
 export type { CategoryStats } from './models/CategoryStats';
+export type { ChangePassword } from './models/ChangePassword';
 export type { CheckEventRate } from './models/CheckEventRate';
 export { CheckEventRateStatusEnum } from './models/CheckEventRateStatusEnum';
 export type { Classifications } from './models/Classifications';
