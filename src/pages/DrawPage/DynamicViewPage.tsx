@@ -324,215 +324,216 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
         description="Aqui pode visualizar as partidas a decorrer do sorteio para esta prova."
         title="Vista Dinâmica"
       ></PageInfoCard>
-      <FormCard
-        title="Selecionar Escalão"
-        subheader="Selecione o Escalão para visualizar o Sorteio"
-      >
-        <Grid p={2} size={12}>
-          <Controller
-            name="bracket"
-            control={eventMetadataControl}
-            render={({ field }) => (
-              <TextField
-                sx={{
-                  "& .MuiSelect-icon": {
-                    left: "auto",
-                    right: 40,
-                  },
-                }}
-                color="warning"
-                variant={"outlined"}
-                label="Escalão"
-                slotProps={{
-                  input: {
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          disabled={watch("bracket") === ""}
-                          onClick={() => setValue("bracket", "")}
-                          edge="end"
-                          aria-label="remove bracket selection"
-                        >
-                          <Clear
-                            color={
-                              watch("bracket") === "" ? "disabled" : "error"
-                            }
-                          ></Clear>
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-                fullWidth
-                select
-                required
-                {...field}
-                onChange={(e) => {
-                  field.onChange(e);
-                  clearErrors("bracket");
-                  changeBracket(e.target.value);
-                }}
-                error={!!errors.bracket}
-                helperText={errors.bracket?.message}
-              >
-                {bracketsData?.length === 0 ? (
-                  <MenuItem disabled>Sem opções disponíveis.</MenuItem>
-                ) : (
-                  <MenuItem sx={{ color: "lightgrey" }} value="">
-                    -- Selecionar --
-                  </MenuItem>
-                )}
-                {bracketsData?.map((item) => (
-                  <MenuItem key={item.id} value={String(item.id)}>
-                    <Grid p={1} container spacing={1} alignItems={"center"}>
-                      <Typography mr={1}>{item.name}</Typography>
-                      <Chip
-                        color="secondary"
-                        size="small"
-                        label={`Tipo de Sorteio: ${item.draw_type}`}
-                        variant="outlined"
-                      ></Chip>
-                      {item.is_team && (
-                        <Chip
-                          color="info"
-                          size="small"
-                          variant="outlined"
-                          label="Equipas"
-                        ></Chip>
-                      )}
-                      {item.has_only_scoring_rounds && (
-                        <Chip
-                          color="warning"
-                          size="small"
-                          variant="outlined"
-                          label="Final Direta"
-                        ></Chip>
-                      )}
-                      {item.officialized_at === null ? null : (
-                        <Chip
-                          size="small"
-                          variant="outlined"
-                          color="success"
-                          label="Realizado"
-                        ></Chip>
-                      )}
-                      {!item.public && (
-                        <Chip
-                          size="small"
-                          variant="outlined"
-                          color="error"
-                          label="Privado"
-                        ></Chip>
-                      )}
-                    </Grid>
-                  </MenuItem>
-                ))}
-              </TextField>
-            )}
-          />
-        </Grid>
-        {[undefined, "subed_club", "free_club"].includes(
-          props.userRole,
-        ) ? null : (
-          <Grid
-            size={12}
-            container
-            justifyContent={"flex-end"}
-            m={2}
-            spacing={1}
-          >
-            {["superuser", "main_admin"].includes(props.userRole) ? (
-              <>
-                <Button
-                  startIcon={<SettingsBackupRestore> </SettingsBackupRestore>}
-                  variant="contained"
+      <Grid m={{ xs: 1, sm: 2, md: 4 }}>
+        <FormCard
+          title="Selecionar Escalão"
+          subheader="Selecione o Escalão para visualizar o Sorteio"
+        >
+          <Grid p={2} size={12}>
+            <Controller
+              name="bracket"
+              control={eventMetadataControl}
+              render={({ field }) => (
+                <TextField
+                  sx={{
+                    "& .MuiSelect-icon": {
+                      left: "auto",
+                      right: 40,
+                    },
+                  }}
                   color="warning"
-                  size="small"
-                  disabled={watch("bracket") === ""}
-                  onClick={() => {
-                    handleReGenModalOpen();
+                  variant={"outlined"}
+                  label="Escalão"
+                  slotProps={{
+                    input: {
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <IconButton
+                            disabled={watch("bracket") === ""}
+                            onClick={() => setValue("bracket", "")}
+                            edge="end"
+                            aria-label="remove bracket selection"
+                          >
+                            <Clear
+                              color={
+                                watch("bracket") === "" ? "disabled" : "error"
+                              }
+                            ></Clear>
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                    },
                   }}
+                  fullWidth
+                  select
+                  required
+                  {...field}
+                  onChange={(e) => {
+                    field.onChange(e);
+                    clearErrors("bracket");
+                    changeBracket(e.target.value);
+                  }}
+                  error={!!errors.bracket}
+                  helperText={errors.bracket?.message}
                 >
-                  Regenerar Escalão
-                </Button>
+                  {bracketsData?.length === 0 ? (
+                    <MenuItem disabled>Sem opções disponíveis.</MenuItem>
+                  ) : (
+                    <MenuItem sx={{ color: "lightgrey" }} value="">
+                      -- Selecionar --
+                    </MenuItem>
+                  )}
+                  {bracketsData?.map((item) => (
+                    <MenuItem key={item.id} value={String(item.id)}>
+                      <Grid p={1} container spacing={1} alignItems={"center"}>
+                        <Typography mr={1}>{item.name}</Typography>
+                        <Chip
+                          color="secondary"
+                          size="small"
+                          label={`Tipo de Sorteio: ${item.draw_type}`}
+                          variant="outlined"
+                        ></Chip>
+                        {item.is_team && (
+                          <Chip
+                            color="info"
+                            size="small"
+                            variant="outlined"
+                            label="Equipas"
+                          ></Chip>
+                        )}
+                        {item.has_only_scoring_rounds && (
+                          <Chip
+                            color="warning"
+                            size="small"
+                            variant="outlined"
+                            label="Final Direta"
+                          ></Chip>
+                        )}
+                        {item.officialized_at === null ? null : (
+                          <Chip
+                            size="small"
+                            variant="outlined"
+                            color="success"
+                            label="Realizado"
+                          ></Chip>
+                        )}
+                        {!item.public && (
+                          <Chip
+                            size="small"
+                            variant="outlined"
+                            color="error"
+                            label="Privado"
+                          ></Chip>
+                        )}
+                      </Grid>
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
+            />
+          </Grid>
+          {[undefined, "subed_club", "free_club"].includes(
+            props.userRole,
+          ) ? null : (
+            <Grid
+              size={12}
+              container
+              justifyContent={"flex-end"}
+              m={2}
+              spacing={1}
+            >
+              {["superuser", "main_admin"].includes(props.userRole) ? (
+                <>
+                  <Button
+                    startIcon={<SettingsBackupRestore> </SettingsBackupRestore>}
+                    variant="contained"
+                    color="warning"
+                    size="small"
+                    disabled={watch("bracket") === ""}
+                    onClick={() => {
+                      handleReGenModalOpen();
+                    }}
+                  >
+                    Regenerar Escalão
+                  </Button>
+                  <Button
+                    startIcon={<Merge> </Merge>}
+                    variant="contained"
+                    size="small"
+                    color="secondary"
+                    disabled={watch("bracket") === ""}
+                    onClick={() => {
+                      handleMergeModalOpen();
+                    }}
+                  >
+                    Fundir com outro Escalão
+                  </Button>
+                </>
+              ) : null}
+              {["main_admin", "single_admin", "superuser"].includes(
+                props.userRole,
+              ) && (
                 <Button
-                  startIcon={<Merge> </Merge>}
+                  startIcon={
+                    selectedBracket?.public ? <VisibilityOff /> : <Visibility />
+                  }
                   variant="contained"
                   size="small"
-                  color="secondary"
-                  disabled={watch("bracket") === ""}
+                  color={selectedBracket?.public ? "error" : "success"}
+                  disabled={!selectedBracket || patchBracketPublic.isPending}
                   onClick={() => {
-                    handleMergeModalOpen();
+                    if (!selectedBracket) return;
+                    patchBracketPublic.mutate({
+                      bracketId: selectedBracket.id,
+                      isPublic: !selectedBracket.public,
+                    });
                   }}
                 >
-                  Fundir com outro Escalão
+                  {patchBracketPublic.isPending
+                    ? "A atualizar..."
+                    : selectedBracket?.public
+                      ? "Tornar privado"
+                      : "Tornar público"}
                 </Button>
-              </>
-            ) : null}
-            {["main_admin", "single_admin", "superuser"].includes(
-              props.userRole,
-            ) && (
+              )}
               <Button
-                startIcon={
-                  selectedBracket?.public ? <VisibilityOff /> : <Visibility />
-                }
+                startIcon={<FileDownload> </FileDownload>}
                 variant="contained"
                 size="small"
-                color={selectedBracket?.public ? "error" : "success"}
-                disabled={!selectedBracket || patchBracketPublic.isPending}
+                color="success"
+                disabled={watch("bracket") === ""}
+                onClick={handleDownloadRegistrationsFile}
+              >
+                Exportar Escalão
+              </Button>
+              <Button
+                startIcon={<ViewAgenda> </ViewAgenda>}
+                variant="contained"
+                size="small"
+                color="info"
+                disabled={watch("bracket") === "" || !selectedBracket}
+                onClick={() => setIsRegistrationsModalOpen(true)}
+              >
+                Ver inscritos
+              </Button>
+              <Button
+                startIcon={<SportsScore> </SportsScore>}
+                variant="contained"
+                size="small"
+                disabled={watch("bracket") === ""}
                 onClick={() => {
-                  if (!selectedBracket) return;
-                  patchBracketPublic.mutate({
-                    bracketId: selectedBracket.id,
-                    isPublic: !selectedBracket.public,
+                  endBracket.mutate({
+                    bracketId: Number(watch("bracket")),
+                    data: {},
                   });
                 }}
               >
-                {patchBracketPublic.isPending
-                  ? "A atualizar..."
-                  : selectedBracket?.public
-                    ? "Tornar privado"
-                    : "Tornar público"}
+                Concluir Escalão
               </Button>
-            )}
-            <Button
-              startIcon={<FileDownload> </FileDownload>}
-              variant="contained"
-              size="small"
-              color="success"
-              disabled={watch("bracket") === ""}
-              onClick={handleDownloadRegistrationsFile}
-            >
-              Exportar Escalão
-            </Button>
-            <Button
-              startIcon={<ViewAgenda> </ViewAgenda>}
-              variant="contained"
-              size="small"
-              color="info"
-              disabled={watch("bracket") === "" || !selectedBracket}
-              onClick={() => setIsRegistrationsModalOpen(true)}
-            >
-              Ver inscritos
-            </Button>
-            <Button
-              startIcon={<SportsScore> </SportsScore>}
-              variant="contained"
-              size="small"
-              disabled={watch("bracket") === ""}
-              onClick={() => {
-                endBracket.mutate({
-                  bracketId: Number(watch("bracket")),
-                  data: {},
-                });
-              }}
-            >
-              Concluir Escalão
-            </Button>
-          </Grid>
-        )}
-      </FormCard>
-
+            </Grid>
+          )}
+        </FormCard>
+      </Grid>
       {watch("bracket") === "" ? (
         <Card
           variant="outlined"
@@ -654,7 +655,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
             <Alert
               severity="info"
               icon={<FormatListNumbered />}
-              sx={{ mx: 3, mt: 2, alignItems: "center" }}
+              sx={{ mx: { xs: 1, sm: 2, md: 4 }, mt: 2, alignItems: "center" }}
               action={
                 <Button
                   color="inherit"
@@ -819,13 +820,13 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                   container
                   alignItems={"center"}
                   size={12}
-                  spacing={5}
+                  spacing={12}
                   width={"fit-content"}
                   wrap="nowrap"
                 >
                   {rounds.map((roundNumber, index: number) => (
                     <Fragment key={index}>
-                      <Grid container pb={5} sx={{ minWidth: 350 }}>
+                      <Grid container pb={5} sx={{ minWidth: 450 }}>
                         <Grid
                           size={12}
                           sx={{ minWidth: 200 }}

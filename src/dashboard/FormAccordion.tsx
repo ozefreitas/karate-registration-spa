@@ -36,7 +36,17 @@ export default function FormAccordion(
           title={props.expanded ? "" : props.tooltipMessage}
         >
           <span>
-            <AccordionSummary expandIcon={<ExpandMore />}>
+            <AccordionSummary
+              sx={{
+                borderBottom: "1px solid",
+                borderColor: (theme) => theme.palette.divider,
+                "& .MuiCardHeader-title": {
+                  fontWeight: "bold",
+                  fontSize: 16,
+                },
+              }}
+              expandIcon={<ExpandMore />}
+            >
               <Typography
                 sx={{
                   width: "30%",

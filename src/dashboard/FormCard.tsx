@@ -34,8 +34,7 @@ export default function FormCard(
           subheader={props.subheader}
           sx={{
             borderBottom: "1px solid",
-            borderColor: (theme) =>
-              theme.palette.mode === "light" ? "white" : theme.palette.divider,
+            borderColor: (theme) => theme.palette.divider,
             "& .MuiCardHeader-title": {
               fontWeight: "bold",
               fontSize: 16,
