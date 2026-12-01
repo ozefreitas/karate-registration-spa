@@ -31,6 +31,7 @@ export const useMembersPerBracketData = (bracketId: number) => {
     queryFn: () => BracketService.bracketPersonsList(bracketId),
     refetchOnMount: false,
     refetchOnWindowFocus: false,
+    enabled: !!bracketId,
   });
 };
 
@@ -40,19 +41,21 @@ export const useTeamsPerBracketData = (bracketId: number) => {
     queryFn: () => BracketService.bracketTeamsList(bracketId),
     refetchOnMount: false,
     refetchOnWindowFocus: false,
+    enabled: !!bracketId,
   });
 };
 
 export const useEventScoringEntriesData = (
   bracketId: string,
   eventId: string,
+  isNotLiga: boolean
 ) => {
   return useQuery({
     queryKey: ["event-scoring-entries", bracketId, eventId],
     queryFn: () => ScoringEntryService.scoringEntryList(bracketId, eventId),
     refetchOnWindowFocus: false,
     refetchOnMount: false,
-    enabled: !!bracketId,
+    enabled: !!bracketId && isNotLiga,
   });
 };
 

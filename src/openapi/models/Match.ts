@@ -20,13 +20,19 @@ export type Match = {
     readonly contender_2_dorsal: string;
     readonly team_contender_1_dorsals: string;
     readonly team_contender_2_dorsals: string;
+    readonly group_number: string;
+    contender_1_present?: boolean;
+    contender_2_present?: boolean;
     round_number: number;
     is_third_place?: boolean;
     match_number: number;
+    team_contender_1_present?: boolean;
+    team_contender_2_present?: boolean;
     ongoing?: boolean;
     readonly created_at: string;
     bracket: number;
     loser_goes_to?: number | null;
     feeds_into_scoring?: number | null;
+    group?: number | null;
 };
 

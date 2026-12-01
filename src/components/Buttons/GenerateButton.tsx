@@ -8,7 +8,6 @@ export default function GenerateButton(
   const navigate = useNavigate();
   return (
     <Button
-      sx={{ m: 1 }}
       variant="contained"
       size="medium"
       disabled={props.disabled}

@@ -3,7 +3,6 @@ import {
   Card,
   CardHeader,
   CardActions,
-  List,
   ListItem,
   ListItemText,
   ListItemButton,
@@ -13,6 +12,7 @@ import {
   CircularProgress,
   Typography,
   Chip,
+  CardContent,
 } from "@mui/material";
 import { SportsMma } from "@mui/icons-material";
 import InfoButton from "../Buttons/InfoButton";
@@ -33,8 +33,9 @@ export default function NextEventHomeComponent(
 
   return (
     <Grid size={12}>
-      <Card sx={{ m: 2 }}>
+      <Card>
         <CardHeader
+          sx={{ p: 2 }}
           title={
             <Grid container alignItems={"center"} gap={2}>
               <Grid
@@ -44,33 +45,33 @@ export default function NextEventHomeComponent(
                 color={"#fff"}
                 bgcolor={"#1976d2"}
                 sx={{
-                  width: 50,
-                  height: 50,
+                  width: 40,
+                  height: 40,
                   borderRadius: 1.5,
                 }}
               >
-                <SportsMma sx={{ fontSize: 28 }} />
+                <SportsMma sx={{ fontSize: 18 }} />
               </Grid>
-              <Typography variant="h5" fontWeight={"bold"}>
+              <Typography variant="h6" fontWeight={"bold"}>
                 Próximo Evento
               </Typography>
             </Grid>
           }
         ></CardHeader>
-        {isNextCompLoading ? (
-          <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
-            <CircularProgress />
-          </Box>
-        ) : nextCompError ? (
-          <ListItem sx={{ m: 0 }}>
-            <ListItemButton disabled sx={{ m: 0, pb: 0 }}>
-              <ListItemText
-                primary={"Ocorreu um erro a procurar o próximo Evento."}
-              />
-            </ListItemButton>
-          </ListItem>
-        ) : nextCompData ? (
-          <List>
+        <CardContent sx={{ pt: 0}}>
+          {isNextCompLoading ? (
+            <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
+              <CircularProgress />
+            </Box>
+          ) : nextCompError ? (
+            <ListItem sx={{ m: 0 }}>
+              <ListItemButton disabled sx={{ m: 0, pb: 0 }}>
+                <ListItemText
+                  primary={"Ocorreu um erro a procurar o próximo Evento."}
+                />
+              </ListItemButton>
+            </ListItem>
+          ) : nextCompData ? (
             <ListItem sx={{ m: 0, pb: 0 }}>
               <Tooltip title={"Consultar"}>
                 <span style={{ width: "100%" }}>
@@ -108,6 +109,7 @@ export default function NextEventHomeComponent(
                           <Typography>{nextCompData?.name}</Typography>
                           {nextCompData?.has_registrations ? (
                             <Chip
+                              size={"small"}
                               variant="outlined"
                               color={
                                 nextCompData?.is_open
@@ -126,10 +128,12 @@ export default function NextEventHomeComponent(
                             ></Chip>
                           ) : null}
                           <Chip
+                            size={"small"}
                             label={nextCompData?.season}
                             variant="outlined"
                           ></Chip>
                           <Chip
+                            size={"small"}
                             label={
                               EncounterOptions.find(
                                 (item) =>
@@ -139,7 +143,11 @@ export default function NextEventHomeComponent(
                             variant="outlined"
                           ></Chip>
                           {nextCompData?.has_any_team ? (
-                            <Chip label="Equipas" variant="outlined"></Chip>
+                            <Chip
+                              size={"small"}
+                              label="Equipas"
+                              variant="outlined"
+                            ></Chip>
                           ) : null}
                         </Grid>
                       }
@@ -148,14 +156,14 @@ export default function NextEventHomeComponent(
                 </span>
               </Tooltip>
             </ListItem>
-          </List>
-        ) : (
-          <ListItem sx={{ m: 0 }}>
-            <ListItemButton disabled sx={{ mt: 2 }}>
-              <ListItemText primary={"Não há Eventos disponíveis."} />
-            </ListItemButton>
-          </ListItem>
-        )}
+          ) : (
+            <Grid container size={12} justifyContent={"center"} my={1}>
+              <Typography variant="body2" color="textDisabled">
+                Não há Eventos disponíveis
+              </Typography>
+            </Grid>
+          )}
+        </CardContent>
         <CardActions
           sx={{
             justifyContent:
@@ -166,10 +174,16 @@ export default function NextEventHomeComponent(
             <AddButton
               label="Adicionar"
               to="events/new_event/"
-              size="medium"
+              size="small"
+              borderless
             ></AddButton>
           ) : null}
-          <InfoButton label="Ver Todas" to="events/"></InfoButton>
+          <InfoButton
+            label="Ver Todos"
+            to="events/"
+            size="small"
+            borderless
+          ></InfoButton>
         </CardActions>
       </Card>
     </Grid>

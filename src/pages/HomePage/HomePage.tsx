@@ -5,13 +5,16 @@ import NextEventHomeComponent from "../../components/home-cards/NextEventHomeCom
 import LastCompQualiHomeComponent from "../../components/home-cards/LastCompQualiHomeComponent";
 import { useNavigate } from "react-router-dom";
 import MissingMemberQuotasCard from "../../components/home-cards/MissingMemberQuotasCard";
+import HomeSearch from "../../components/home-cards/HomeSearch";
+import { useState } from "react";
 
 export default function HomePage(props: Readonly<{ userRole: string }>) {
   const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState("");
 
   return (
-    <>
-      <Card sx={{ m: 2, mt: 0 }}>
+    <Grid size={12} container spacing={2}>
+      <Card sx={{ mx: { xs: 1, sm: 2 } }}>
         <CardHeader
           title={`Bem-vindo à plataforma de registos da ${
             import.meta.env.VITE_DISPLAY_BUTTON_SIGLA
@@ -40,16 +43,25 @@ export default function HomePage(props: Readonly<{ userRole: string }>) {
           )}
         </CardContent>
       </Card>
+      {props.userRole &&
+        ["main_admin", "single_admin", "subed_club"].includes(
+          props.userRole,
+        ) && <HomeSearch query={searchQuery} setQuery={setSearchQuery} />}
       {props.userRole === "technician" ||
       props.userRole === "superuser" ? null : (
-        <Grid container size={12}>
-          <Grid size={6}>
+        <Grid container size={12} mx={{ xs: 1, sm: 2 }} spacing={2}>
+          <Grid size={{ xs: 12, md: 6 }} container spacing={2}>
             <MembersHomeComponent
               userRole={props.userRole}
             ></MembersHomeComponent>
             <TeamsHomeComponent userRole={props.userRole}></TeamsHomeComponent>
           </Grid>
-          <Grid size={6}>
+          <Grid
+            size={{ xs: 12, md: 6 }}
+            container
+            spacing={2}
+            alignContent={"flex-start"}
+          >
             <NextEventHomeComponent
               userRole={props.userRole}
             ></NextEventHomeComponent>
@@ -65,6 +77,6 @@ export default function HomePage(props: Readonly<{ userRole: string }>) {
           </Grid>
         </Grid>
       )}
-    </>
+    </Grid>
   );
 }

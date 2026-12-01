@@ -28,12 +28,13 @@ export default function TeamsHomeComponent(
     data: lastFiveTeamsData,
     isLoading: isLastFiveTeamsLoading,
     error: lastFiveTeamError,
-  } = teamsHooks.useFetchLastFiveTeamsData();
+  } = teamsHooks.useFetchLastFiveTeamsData(Boolean(props.userRole));
 
   return (
     <Grid size={12}>
-      <Card sx={{ m: 2 }}>
+      <Card>
         <CardHeader
+          sx={{ p: 2 }}
           title={
             <Grid container alignItems={"center"} gap={2}>
               <Grid
@@ -44,16 +45,16 @@ export default function TeamsHomeComponent(
                 color={"#fff"}
                 bgcolor={"#1976d2"}
                 sx={{
-                  width: 50,
-                  height: 50,
+                  width: 40,
+                  height: 40,
                   borderRadius: 1.5,
                 }}
               >
-                <Groups sx={{ fontSize: 28 }} />
+                <Groups sx={{ fontSize: 18 }} />
               </Grid>
-              <Grid size={10} container>
-                <Typography variant="h5" fontWeight={"bold"}>
-                  Equipas editados recentemente
+              <Grid size={10} container direction={"column"}>
+                <Typography variant="h6" fontWeight={"bold"}>
+                  Equipas editadas recentemente
                 </Typography>
                 <Typography>A mostrar 5 últimas Equipas</Typography>
               </Grid>
@@ -62,11 +63,11 @@ export default function TeamsHomeComponent(
         ></CardHeader>
         <List>
           {props.userRole === undefined ? (
-            <ListItem sx={{ m: 0 }}>
-              <ListItemButton disabled sx={{ m: 0, pb: 0 }}>
-                <ListItemText primary={"Sem sessão iniciada. Faça Login."} />
-              </ListItemButton>
-            </ListItem>
+            <Grid container size={12} justifyContent={"center"} my={1}>
+              <Typography variant="body2" color="textDisabled">
+                Sem sessão iniciada. Faça Login
+              </Typography>
+            </Grid>
           ) : isLastFiveTeamsLoading ? (
             <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
               <CircularProgress />
@@ -124,21 +125,29 @@ export default function TeamsHomeComponent(
                             }}
                           >
                             <Chip
+                              size={"small"}
                               variant="outlined"
                               label={team.category.name}
                             ></Chip>
-                            <Chip variant="outlined" label={team.gender}></Chip>
                             <Chip
+                              size={"small"}
+                              variant="outlined"
+                              label={team.gender}
+                            ></Chip>
+                            <Chip
+                              size={"small"}
                               variant="outlined"
                               color="warning"
                               label={`Nº: ${team.team_number}`}
                             ></Chip>
                             <Chip
+                              size={"small"}
                               variant="outlined"
                               color="primary"
                               label={`Evento: ${team.events}`}
                             ></Chip>
                             <Chip
+                              size={"small"}
                               variant="outlined"
                               color="secondary"
                               label={`Modalidade: ${team.disciplines}`}
@@ -169,8 +178,14 @@ export default function TeamsHomeComponent(
             justifyContent: "flex-end",
           }}
         >
-          {props.userRole === "free_club" ? null : (
-            <InfoButton label="Ver Todos" to="teams/"></InfoButton>
+          {props.userRole === "free_club" ||
+          props.userRole === undefined ? null : (
+            <InfoButton
+              label="Ver Todos"
+              to="teams/"
+              size="small"
+              borderless
+            ></InfoButton>
           )}
         </CardActions>
       </Card>

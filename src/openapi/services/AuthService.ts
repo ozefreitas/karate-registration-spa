@@ -2,22 +2,43 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { TokenObtainPair } from '../models/TokenObtainPair';
-import type { TokenRefresh } from '../models/TokenRefresh';
+import type { ChangePassword } from '../models/ChangePassword';
+import type { JWTAccess } from '../models/JWTAccess';
+import type { JWTLogin } from '../models/JWTLogin';
+import type { JWTRefresh } from '../models/JWTRefresh';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class AuthService {
     /**
+     * Changes the password of the logged-in user. Invalidates all other sessions and returns a fresh access token.
+     * @param requestBody
+     * @returns JWTAccess
+     * @throws ApiError
+     */
+    public static authChangePasswordCreate(
+        requestBody: ChangePassword,
+    ): CancelablePromise<JWTAccess> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/auth/change-password/',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `No response body`,
+            },
+        });
+    }
+    /**
      * Takes a set of user credentials and returns an access and refresh JSON web
      * token pair to prove the authentication of those credentials.
      * @param requestBody
-     * @returns TokenObtainPair
+     * @returns JWTAccess
      * @throws ApiError
      */
     public static authTokenCreate(
-        requestBody: TokenObtainPair,
-    ): CancelablePromise<TokenObtainPair> {
+        requestBody: JWTLogin,
+    ): CancelablePromise<JWTAccess> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/auth/token/',
@@ -29,12 +50,12 @@ export class AuthService {
      * Takes a refresh type JSON web token and returns an access type JSON web
      * token if the refresh token is valid.
      * @param requestBody
-     * @returns TokenRefresh
+     * @returns JWTAccess
      * @throws ApiError
      */
     public static authTokenRefreshCreate(
-        requestBody: TokenRefresh,
-    ): CancelablePromise<TokenRefresh> {
+        requestBody?: JWTRefresh,
+    ): CancelablePromise<JWTAccess> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/auth/token/refresh/',

@@ -49,20 +49,25 @@ export function FieldBox({
   is_validated?: boolean;
   handleOpen?: any;
 }>) {
-  const sensitiveFields = [
+  const sensitiveFields = new Set([
     "firstName",
     "lastName",
     "birthDate",
     "id_number",
     "graduation",
     "gender",
-  ];
+  ]);
   return (
     <Grid container alignItems={"center"} columnSpacing={5}>
       <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
         <Typography
           // variant="h6"
-          sx={{ color: "#9e9e9e", fontWeight: 600, letterSpacing: 0.3 }}
+          sx={{
+            color: "text.secondary",
+            fontWeight: 600,
+            fontSize: 10,
+            letterSpacing: 0.3,
+          }}
         >
           {label}
         </Typography>
@@ -121,7 +126,7 @@ export function FieldBox({
                               sx: {
                                 border: "none",
                                 padding: 0,
-                                fontSize: 20,
+                                fontSize: 14,
                               },
                             },
                             sx: {
@@ -180,7 +185,7 @@ export function FieldBox({
                     : isEditMode &&
                         name !== "age" &&
                         isValidated &&
-                        !sensitiveFields.includes(name) &&
+                        !sensitiveFields.has(name) &&
                         ["subed_club"].includes(userRole!)
                       ? "outlined"
                       : isEditMode &&
@@ -202,7 +207,7 @@ export function FieldBox({
                           ? false
                           : ["subed_club"].includes(userRole!) &&
                               isEditMode &&
-                              !sensitiveFields.includes(name)
+                              !sensitiveFields.has(name)
                             ? false
                             : !(
                                 ["subed_club"].includes(userRole!) &&
@@ -211,7 +216,7 @@ export function FieldBox({
                               ),
                     disableUnderline: true,
                     style: {
-                      fontSize: 22,
+                      fontSize: 14,
                       marginRight: 10,
                       color: field.value === "N/A" ? "lightgray" : "inherit",
                     },
@@ -235,7 +240,10 @@ export function FieldBox({
                     ? GenderOptions.filter((item) =>
                         ["Feminino", "Masculino"].includes(item.value),
                       ).map((item, index) => (
-                        <MenuItem key={index} value={item.value}>
+                        <MenuItem
+                          key={index}
+                          value={item.value}
+                        >
                           {item.label}
                         </MenuItem>
                       ))
@@ -273,7 +281,7 @@ export function FieldBox({
                   color={"info"}
                 >
                   <Upgrade
-                    fontSize="large"
+                    fontSize="medium"
                     color={is_validated && !isEditMode ? "info" : "disabled"}
                   />
                 </IconButton>
@@ -302,10 +310,11 @@ export function SectionBlock({
   return (
     <Box
       sx={{
-        border: "1px solid lightgray",
+        border: "1px solid",
+        borderColor: "divider",
         borderRadius: 3,
         overflow: "hidden",
-        bgcolor: "#fff",
+        bgcolor: "background.paper",
         boxShadow: 1,
       }}
     >
@@ -318,7 +327,7 @@ export function SectionBlock({
           px: 2.5,
           py: 2,
           borderBottom: "2px solid #d32f2f",
-          bgcolor: "#fff",
+          bgcolor: "background.paper",
           mb: 1,
         }}
       >
@@ -337,17 +346,17 @@ export function SectionBlock({
         >
           {icon}
         </Box>
-        <Typography variant="h5" fontWeight={700} sx={{ color: "#1a1a1a" }}>
+        <Typography variant="h5" fontWeight={700} color="text.primary">
           {title}
         </Typography>
         {status ? (
           verified ? (
             <Tooltip title="Verificado">
-              <VerifiedUser color="info" sx={{ fontSize: 28 }} />
+              <VerifiedUser color="info" sx={{ fontSize: 22 }} />
             </Tooltip>
           ) : (
             <Tooltip title="Próprio" sx={{ cursor: "pointer" }}>
-              <AccountCircle color="info" sx={{ fontSize: 28 }} />
+              <AccountCircle color="info" sx={{ fontSize: 22 }} />
             </Tooltip>
           )
         ) : null}
@@ -367,7 +376,7 @@ export function FieldRow({
       <Grid container spacing={5} sx={{ py: 1.5 }}>
         {children}
       </Grid>
-      <Divider sx={{ borderColor: "#f5f5f5" }} />
+      <Divider sx={{ borderColor: "divider" }} />
     </>
   );
 }

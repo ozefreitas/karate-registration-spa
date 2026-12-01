@@ -1,8 +1,8 @@
 import {
-  Card,
   CardContent,
   CardActions,
   Tabs,
+  Tooltip,
   Tab,
   Grid,
   TextField,
@@ -11,8 +11,6 @@ import {
   Typography,
   FormControl,
   FormControlLabel,
-  Stack,
-  Tooltip,
   FormLabel,
   FormHelperText,
   IconButton,
@@ -22,7 +20,6 @@ import {
 } from "@mui/material";
 import {
   Delete,
-  Add,
   ContentCopy,
   Close,
   Check,
@@ -31,9 +28,7 @@ import {
   PictureAsPdf,
 } from "@mui/icons-material";
 import { useEffect, useState, useMemo } from "react";
-import { authHooks, clubsHooks, adminHooks, membersHooks } from "../../hooks";
-import DeleteClubModal from "../../components/Admin/DeleteClubModal";
-import AddClubModal from "../../components/Admin/AddClubModal";
+import { adminHooks, membersHooks, authHooks } from "../../hooks";
 import { useSnackbar } from "notistack";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import { useSearchParams } from "react-router-dom";
@@ -47,14 +42,9 @@ export default function MainSettingsPage() {
   const { enqueueSnackbar } = useSnackbar();
   const [clickedUsername, setClickedUsername] = useState<string>("");
   console.log(setClickedUsername);
-  const [selectedUserId, setSelectedUserId] = useState<string>("");
-  const [selectedRequestId, setSelectedRequestId] = useState<string>("");
   const [selectedPasswordRequestId, setSelectedPasswordRequestId] =
     useState<string>("");
-  const [createdToken, setCreatedToken] = useState<string>("");
   const [createdPasswordURL, setCreatedPasswordURL] = useState<string>("");
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
-  const [isAddClubModalOpen, setIsAddClubModalOpen] = useState<boolean>(false);
   const [isActionValidationModalOpen, setIsActionValidationModalOpen] =
     useState<boolean>(false);
   const [currentValidationId, setCurrentValidationId] = useState<string>("");
@@ -120,32 +110,25 @@ export default function MainSettingsPage() {
 
   const open = Boolean(anchorPosition);
 
-  const { data: availableClubsData } = clubsHooks.useFetchAvailableClubs();
-
   const { refetch } = adminHooks.useFetchClubUsersData(clickedUsername);
 
   const { data: requestingPasswordsData } =
     adminHooks.useFetchPasswordResetRequests();
 
-  const generatePasswordResetURL = adminHooks.useCreatePasswordRecoveryURL();
+  const generatePasswordResetURL = authHooks.useCreatePasswordRecoveryURL();
 
-  const { data: requestAccountData } = authHooks.useFetchRequestingAccounts();
-
-  const createSignUpToken = authHooks.useCreateSignUpToken();
-  const rejectAcount = authHooks.useRemoveRequestAcount();
-
-  const acountDetails = useMemo(() => {
-    return requestAccountData?.results
-      .filter((acount: any) => acount.id === selectedRequestId)
-      .map((acount: any) => ({
-        id: acount.id,
-        id_number: acount.id_number,
-        first_name: acount.first_name,
-        last_name: acount.last_name,
-        email: acount.email,
-        username: acount.username,
-      }))[0];
-  }, [requestAccountData, selectedRequestId]);
+  // const acountDetails = useMemo(() => {
+  //   return requestAccountData?.results
+  //     .filter((acount: any) => acount.id === selectedRequestId)
+  //     .map((acount: any) => ({
+  //       id: acount.id,
+  //       id_number: acount.id_number,
+  //       first_name: acount.first_name,
+  //       last_name: acount.last_name,
+  //       email: acount.email,
+  //       username: acount.username,
+  //     }))[0];
+  // }, [requestAccountData, selectedRequestId]);
 
   const passwordRequestedDetails = useMemo(
     () =>
@@ -162,29 +145,21 @@ export default function MainSettingsPage() {
     }
   }, [clickedUsername]);
 
-  const { data: isTokenAvailable } = authHooks.useFetchToken(
-    acountDetails?.username,
-  );
+  // const { data: isTokenAvailable } = authHooks.useFetchToken(
+  //   acountDetails?.username,
+  // );
 
-  useEffect(() => {
-    if (isTokenAvailable?.data.error === undefined) {
-      setCreatedToken(isTokenAvailable?.data.token);
-    } else {
-      setCreatedToken("");
-    }
-  }, [isTokenAvailable]);
+  // useEffect(() => {
+  //   if (isTokenAvailable?.data.error === undefined) {
+  //     setCreatedToken(isTokenAvailable?.data.token);
+  //   } else {
+  //     setCreatedToken("");
+  //   }
+  // }, [isTokenAvailable]);
 
   const handleChange = (event: React.SyntheticEvent, newValue: string) => {
     event.preventDefault();
     setSearchParams({ section: newValue });
-  };
-
-  const handleClubChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setSelectedUserId(event.target.value);
-  };
-
-  const handleAcountChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setSelectedRequestId(event.target.value);
   };
 
   const handlePasswordRequestAcountChange = (
@@ -193,30 +168,14 @@ export default function MainSettingsPage() {
     setSelectedPasswordRequestId(event.target.value);
   };
 
-  const handleDeleteModalOpen = () => {
-    setIsDeleteModalOpen(true);
-  };
-
-  const handleAddClubModalOpen = () => {
-    setIsAddClubModalOpen(true);
-  };
-
-  const handleAddClubModalClose = () => {
-    setIsAddClubModalOpen(false);
-  };
-
-  const handleDeleteModalClose = () => {
-    setIsDeleteModalOpen(true);
-  };
-
-  const handleTokenCreation = () => {
-    const data = { username: acountDetails?.username, alive_time: 3 };
-    createSignUpToken.mutate(data, {
-      onSuccess: (data: any) => {
-        setCreatedToken(data.data.token);
-      },
-    });
-  };
+  // const handleTokenCreation = () => {
+  //   const data = { username: acountDetails?.username, alive_time: 3 };
+  //   createSignUpToken.mutate(data, {
+  //     onSuccess: (data: any) => {
+  //       setCreatedToken(data.data.token);
+  //     },
+  //   });
+  // };
 
   const handlePasswordURLCreation = () => {
     generatePasswordResetURL.mutate(
@@ -229,13 +188,13 @@ export default function MainSettingsPage() {
     );
   };
 
-  const handleAcountRejection = () => {
-    rejectAcount.mutate(acountDetails?.id, {
-      onSuccess: () => {
-        setSelectedRequestId("");
-      },
-    });
-  };
+  // const handleAcountRejection = () => {
+  //   rejectAcount.mutate(acountDetails?.id, {
+  //     onSuccess: () => {
+  //       setSelectedRequestId("");
+  //     },
+  //   });
+  // };
 
   function copyToClipboard(text: string) {
     navigator.clipboard
@@ -548,12 +507,7 @@ export default function MainSettingsPage() {
   };
 
   return (
-    <Grid
-      sx={{
-        mb: 3,
-        // px: { xs: 2, md: 6 },
-      }}
-    >
+    <Grid>
       <PageInfoCard
         description="Aqui poderá configurar esta plataforma, e da forma como é
           apresentada para as contas associadas, assim como controlo sobre essas
@@ -565,11 +519,12 @@ export default function MainSettingsPage() {
       <Paper
         elevation={0}
         sx={{
-          border: "1px solid #eeeeee",
+          border: "1px solid",
+          borderColor: "divider",
           borderRadius: 3,
-          m: 6,
-          mb: 4,
-          bgcolor: "#fff",
+          m: 4,
+          pt: 1,
+          bgcolor: "background.paper",
         }}
       >
         <Tabs
@@ -593,8 +548,8 @@ export default function MainSettingsPage() {
 
       {/* Sections */}
       {section === "accounts_manager" ? (
-        <Grid container>
-          <FormCard title="Adicionar/Remover Clubes">
+        <Grid container spacing={2}>
+          {/* <FormCard title="Adicionar/Remover Clubes">
             <Grid
               container
               justifyContent="space-between"
@@ -912,7 +867,7 @@ export default function MainSettingsPage() {
                 )}
               </Grid>
             </Grid>
-          </FormCard>
+          </FormCard> */}
 
           <FormCard title="Pedidos de Recuperação de Password">
             <Grid size={12}>
@@ -950,113 +905,96 @@ export default function MainSettingsPage() {
                 </TextField>
 
                 {passwordRequestedDetails === undefined ? null : (
-                  <Card sx={{ m: 2 }}>
-                    <CardContent>
-                      <FormControl
-                        sx={{ pb: 2, justifyContent: "center" }}
-                        component="fieldset"
-                        variant="standard"
-                      >
-                        <FormControlLabel
-                          sx={{ mr: 2 }}
-                          labelPlacement="start"
-                          label={
-                            <Typography
-                              sx={{ fontWeight: "bold", fontSize: 18, pr: 2 }}
-                            >
-                              Username:
-                            </Typography>
-                          }
-                          control={
-                            <TextField
-                              sx={{ width: "200px" }}
-                              color="warning"
-                              variant="standard"
-                              label=""
-                              value={passwordRequestedDetails.username}
-                              slotProps={{
-                                input: {
-                                  readOnly: true,
-                                  disableUnderline: true,
-                                  style: { fontSize: 18, marginRight: 10 },
+                  <Grid mt={2}>
+                    <FormControl
+                      sx={{ pb: 2, justifyContent: "center" }}
+                      component="fieldset"
+                      variant="standard"
+                    >
+                      <FormControlLabel
+                        sx={{ mr: 2 }}
+                        labelPlacement="start"
+                        label={<Typography variant="h6" mr={2}>Username:</Typography>}
+                        control={
+                          <TextField
+                            sx={{ width: "200px" }}
+                            color="warning"
+                            variant="standard"
+                            label=""
+                            value={passwordRequestedDetails?.username}
+                            slotProps={{
+                              input: {
+                                readOnly: true,
+                                disableUnderline: true,
+                                style: { fontSize: 18, marginRight: 10 },
+                              },
+                            }}
+                          />
+                        }
+                      ></FormControlLabel>
+                    </FormControl>
+                    <FormControl
+                      sx={{ pb: 2, justifyContent: "center" }}
+                      component="fieldset"
+                      variant="standard"
+                    >
+                      <FormControlLabel
+                        sx={{ mr: 2 }}
+                        labelPlacement="start"
+                        label={
+                          <Typography
+                            sx={{ fontWeight: "bold", fontSize: 18, pr: 2 }}
+                          >
+                            Email:
+                          </Typography>
+                        }
+                        control={
+                          <TextField
+                            sx={{ width: "300px" }}
+                            color={
+                              passwordRequestedDetails.email === ""
+                                ? "error"
+                                : "warning"
+                            }
+                            variant="standard"
+                            label=""
+                            value={
+                              passwordRequestedDetails.email === ""
+                                ? "N/A"
+                                : passwordRequestedDetails.email
+                            }
+                            slotProps={{
+                              input: {
+                                readOnly: true,
+                                disableUnderline: true,
+                                style: {
+                                  fontSize: 18,
+                                  marginRight: 10,
+                                  color:
+                                    passwordRequestedDetails.email === ""
+                                      ? "red"
+                                      : undefined,
                                 },
-                              }}
-                            />
-                          }
-                        ></FormControlLabel>
-                      </FormControl>
-                      <FormControl
-                        sx={{ pb: 2, justifyContent: "center" }}
-                        component="fieldset"
-                        variant="standard"
-                      >
-                        <FormControlLabel
-                          sx={{ mr: 2 }}
-                          labelPlacement="start"
-                          label={
-                            <Typography
-                              sx={{ fontWeight: "bold", fontSize: 18, pr: 2 }}
-                            >
-                              Email:
-                            </Typography>
-                          }
-                          control={
-                            <TextField
-                              sx={{ width: "300px" }}
-                              color="warning"
-                              variant="standard"
-                              label=""
-                              value={
-                                passwordRequestedDetails.email === ""
-                                  ? "N/A"
-                                  : passwordRequestedDetails.email
-                              }
-                              slotProps={{
-                                input: {
-                                  readOnly: true,
-                                  disableUnderline: true,
-                                  style: {
-                                    fontSize: 18,
-                                    marginRight: 10,
-                                    color:
-                                      passwordRequestedDetails.email === ""
-                                        ? "red"
-                                        : undefined,
-                                  },
-                                },
-                              }}
-                            />
-                          }
-                        ></FormControlLabel>
-                      </FormControl>
-                    </CardContent>
+                              },
+                            }}
+                          />
+                        }
+                      ></FormControlLabel>
+                    </FormControl>
                     <CardActions
                       sx={{
                         justifyContent: "flex-end",
                         alignContent: "center",
                       }}
                     >
-                      <Stack
-                        direction={{
-                          xs: "row-reverse",
-                          sm: "row",
-                        }}
-                        sx={{
-                          p: 2,
-                          gap: 4,
-                          flexShrink: 0,
-                          alignSelf: { xs: "flex-end", sm: "center" },
-                        }}
+                      <Button
+                        size="small"
+                        onClick={() => handlePasswordURLCreation()}
+                        variant="contained"
+                        disabled={createdPasswordURL !== ""}
                       >
-                        <Button
-                          size="small"
-                          onClick={() => handlePasswordURLCreation()}
-                          variant="contained"
-                          disabled={createdPasswordURL !== ""}
-                        >
-                          Criar Link
-                        </Button>
-                      </Stack>
+                        Criar Link
+                      </Button>
                     </CardActions>
                     {createdPasswordURL === "" ? null : (
                       <CardContent>
@@ -1064,14 +1002,14 @@ export default function MainSettingsPage() {
                           <FormLabel sx={{ mb: 2 }}>
                             Copie este link e envie para o email fornecido pelo
                             pedinte desta conta. Apenas a pessoa com acesso a
-                            este link será capaz de repor a sua prórpia
+                            este link será capaz de repor a sua própria
                             palavra-passe.
                           </FormLabel>
                           <Grid size={10} sx={{ p: 2, pb: 0 }}>
                             <TextField
                               color="warning"
                               variant={"outlined"}
-                              label="Link de Criação de Conta"
+                              label="Link para reposição de palavra-passe"
                               maxRows={8}
                               fullWidth
                               value={createdPasswordURL}
@@ -1083,7 +1021,7 @@ export default function MainSettingsPage() {
                                 },
                               }}
                             />
-                            <FormHelperText sx={{ p: 1, pt: 0 }}>
+                            <FormHelperText sx={{ p: 1, pt: 0, fontSize: 12 }}>
                               Atenção: Este token é de uso único e irá ser
                               desativado quando a conta for reposta a
                               palavra-passe por parte do utilizador ou passados
@@ -1118,7 +1056,7 @@ export default function MainSettingsPage() {
                         </Grid>
                       </CardContent>
                     )}
-                  </Card>
+                  </Grid>
                 )}
               </Grid>
             </Grid>
@@ -1132,62 +1070,61 @@ export default function MainSettingsPage() {
           todos os Clubes será pedido o mesmo valor. <p></p>
           Ao serem criadas as quotas, cada Clube é automaticamente notificado.
         </Grid>
-      ) : (
-        <Grid container direction={"column"} size={12}>
-          {isMemberValidationRequestsLoading ? null : (
-            <>
-              <FormCard title="Verificação de Membros">
-                <Grid
-                  container
-                  size={12}
-                  justifyContent={"center"}
-                  alignItems={"center"}
-                >
-                  <AllUseTable
-                    count={requestsVerifyRows?.length!}
-                    data={requestsVerifyRows}
-                    actions={false}
-                    selection={false}
-                    type="Atletas"
-                    userRole="main_admin"
-                    columnsHeaders={getColumnMapping("ola")}
-                    overideInternalPage
-                  ></AllUseTable>
-                </Grid>
-              </FormCard>
-              <FormCard title="Pedidos de Propostas a Exame">
-                <Grid
-                  container
-                  size={12}
-                  justifyContent={"center"}
-                  alignItems={"center"}
-                >
-                  <AllUseTable
-                    count={requestsExamsRows?.length!}
-                    data={requestsExamsRows}
-                    actions={false}
-                    selection={false}
-                    type="Atletas"
-                    userRole="main_admin"
-                    columnsHeaders={getColumnMapping("exams")}
-                    overideInternalPage
-                  ></AllUseTable>
-                </Grid>
-              </FormCard>
-            </>
-          )}
+      ) : isMemberValidationRequestsLoading ? null : (
+        <Grid container spacing={2}>
+          <FormCard title="Verificação de Membros">
+            <Grid
+              container
+              size={12}
+              justifyContent={"center"}
+              alignItems={"center"}
+            >
+              {requestsVerifyRows?.length === 0 ? (
+                <Typography color="textDisabled" py={2}>
+                  Não existem pedidos de verificação de membros.
+                </Typography>
+              ) : (
+                <AllUseTable
+                  count={requestsVerifyRows?.length!}
+                  data={requestsVerifyRows}
+                  actions={false}
+                  selection={false}
+                  type="Atletas"
+                  userRole="main_admin"
+                  columnsHeaders={getColumnMapping("ola")}
+                  overideInternalPage
+                ></AllUseTable>
+              )}
+            </Grid>
+          </FormCard>
+          <FormCard title="Pedidos de Propostas a Exame">
+            <Grid
+              container
+              size={12}
+              justifyContent={"center"}
+              alignItems={"center"}
+            >
+              {requestsExamsRows?.length === 0 ? (
+                <Typography color="textDisabled" py={2}>
+                  Não existem pedidos de propostas a exame.
+                </Typography>
+              ) : (
+                <AllUseTable
+                  count={requestsExamsRows?.length!}
+                  data={requestsExamsRows}
+                  actions={false}
+                  selection={false}
+                  type="Atletas"
+                  userRole="main_admin"
+                  columnsHeaders={getColumnMapping("exams")}
+                  overideInternalPage
+                ></AllUseTable>
+              )}
+            </Grid>
+          </FormCard>
         </Grid>
       )}
-      <DeleteClubModal
-        handleModalClose={handleDeleteModalClose}
-        isModalOpen={isDeleteModalOpen}
-        id={selectedUserId}
-        setSelectedUserId={setSelectedUserId}
-      ></DeleteClubModal>
-      <AddClubModal
-        handleClose={handleAddClubModalClose}
-        isOpen={isAddClubModalOpen}
-      ></AddClubModal>
+
       <ActionValidationModal
         handleClose={handleActionValidationModalClose}
         isOpen={isActionValidationModalOpen}

@@ -23,15 +23,17 @@ const FiltersBadge = styled(Badge)`
   }
 `;
 
-export default function EventsOrdering(props: {
-  isLoading: boolean;
-  control: any;
-  errors: any;
-  reset: any;
-  changedCount: number;
-  orderFields: any;
-  setOrderFields: any;
-}) {
+export default function EventsOrdering(
+  props: Readonly<{
+    isLoading: boolean;
+    control: any;
+    errors: any;
+    reset: any;
+    changedCount: number;
+    orderFields: any;
+    setOrderFields: any;
+  }>,
+) {
   const [open, setOpen] = React.useState(false);
 
   const toggleDrawer = (newOpen: boolean) => () => {
@@ -55,7 +57,7 @@ export default function EventsOrdering(props: {
   const DrawerList = (
     <Box sx={{ width: 400 }} role="presentation">
       <List sx={{ p: 1, pr: 2, mt: 2 }}>
-        <Typography variant="h4" pl={2} mb={4}>
+        <Typography variant="h6" pl={2} mb={3}>
           Ordenação
         </Typography>
         <Grid container alignContent="center" alignItems="center">
@@ -72,6 +74,13 @@ export default function EventsOrdering(props: {
                       label={item.label}
                       fullWidth
                       select
+                      slotProps={{
+                        input: {
+                          style: {
+                            fontSize: 13,
+                          },
+                        },
+                      }}
                       {...field}
                       onChange={(e) => field.onChange(e.target.value)}
                     >

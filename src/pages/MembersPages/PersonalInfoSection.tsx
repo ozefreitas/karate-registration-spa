@@ -110,6 +110,7 @@ export default function PersonalInfoSection(
           ? "N/A"
           : props.memberData?.id_number,
       gender: props.memberData?.gender,
+      club: props.memberData?.club,
       taxNumber:
         props.memberData?.taxpayer_number === null
           ? "N/A"
@@ -155,6 +156,7 @@ export default function PersonalInfoSection(
           ? "N/A"
           : props.memberData?.id_number,
       gender: props.memberData?.gender,
+      club: props.memberData?.club,
       taxNumber:
         props.memberData?.taxpayer_number === null
           ? "N/A"
@@ -353,15 +355,15 @@ export default function PersonalInfoSection(
     };
   }, []);
 
+  const memberTypes = props.memberData?.member_types ?? [];
+  const isCompetitorEligible = memberTypes.some(
+    (t: { id: string; member_type: string }) =>
+      t.member_type === "athlete" || t.member_type === "student",
+  );
+
   return (
     <Grid>
-      <Grid
-        size={12}
-        container
-        justifyContent={"space-between"}
-        mb={3}
-        spacing={2}
-      >
+      <Grid size={12} container justifyContent={"flex-end"} mb={2} spacing={1}>
         <Grid>
           {["superuser", "subed_club"].includes(userRole!) ? (
             <Grid>
@@ -377,6 +379,7 @@ export default function PersonalInfoSection(
                 <span>
                   <Button
                     variant="outlined"
+                    size="small"
                     disabled={props.memberData?.member_types.length === 2}
                     onClick={() => handleDuplicateModalOpen()}
                     startIcon={<ContentCopy />}
@@ -388,70 +391,71 @@ export default function PersonalInfoSection(
             </Grid>
           ) : null}
         </Grid>
-        <Grid container>
-          {isEditMode ? (
-            <>
-              <Button
-                id="update_button"
-                variant="contained"
-                color="success"
-                onClick={() => {
-                  handleSubmit(onSubmit)();
-                  setIsEditMode(false);
-                }}
-                startIcon={<Update />}
-              >
-                Atualizar
-              </Button>
-              <Button
-                id="escape_button"
-                variant="contained"
-                color="inherit"
-                onClick={() => {
-                  reset();
-                  setIsEditMode(false);
-                }}
-                startIcon={<Clear />}
-              >
-                Cancelar
-              </Button>
-            </>
-          ) : (
+        {isEditMode ? (
+          <>
             <Button
+              id="update_button"
+              variant="contained"
+              color="success"
+              size="small"
+              onClick={() => {
+                handleSubmit(onSubmit)();
+                setIsEditMode(false);
+              }}
+              startIcon={<Update />}
+            >
+              Atualizar
+            </Button>
+            <Button
+              id="escape_button"
               variant="contained"
               size="small"
-              color="warning"
+              color="inherit"
               onClick={() => {
-                if (isEditMode === false) {
-                  if (getValues("address") === "N/A") {
-                    setValue("address", "");
-                  }
-                  if (getValues("conditions") === "N/A") {
-                    setValue("conditions", "");
-                  }
-                  if (getValues("observations") === "N/A") {
-                    setValue("observations", "");
-                  }
-                }
-                setIsEditMode(true);
+                reset();
+                setIsEditMode(false);
               }}
-              startIcon={<Edit />}
+              startIcon={<Clear />}
             >
-              Editar
+              Cancelar
             </Button>
-          )}
-          {["main_admin", "superuser", "subed_club"].includes(userRole!) ? (
-            <Button
-              variant="contained"
-              color="error"
-              startIcon={<Delete />}
-              disabled={!isValidated}
-              onClick={handleModalOpen}
-            >
-              Remover
-            </Button>
-          ) : null}
-        </Grid>
+          </>
+        ) : (
+          <Button
+            variant="contained"
+            size="small"
+            color="warning"
+            onClick={() => {
+              if (isEditMode === false) {
+                if (getValues("address") === "N/A") {
+                  setValue("address", "");
+                }
+                if (getValues("conditions") === "N/A") {
+                  setValue("conditions", "");
+                }
+                if (getValues("observations") === "N/A") {
+                  setValue("observations", "");
+                }
+              }
+              setIsEditMode(true);
+            }}
+            startIcon={<Edit />}
+          >
+            Editar
+          </Button>
+        )}
+        {["main_admin", "superuser", "subed_club"].includes(userRole!) ? (
+          <Button
+            variant="contained"
+            color="error"
+            size="small"
+            startIcon={<Delete />}
+            disabled={!isValidated}
+            onClick={handleModalOpen}
+          >
+            Remover
+          </Button>
+        ) : null}
       </Grid>
       {/* Main Info Section */}
       <SectionBlock
@@ -461,7 +465,7 @@ export default function PersonalInfoSection(
         verified={props.memberData?.is_validated}
       >
         <FieldRow>
-          <Grid container size={6}>
+          <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
               label="Primeiro Nome"
               control={control}
@@ -472,7 +476,7 @@ export default function PersonalInfoSection(
               isValidated={isValidated}
             />
           </Grid>
-          <Grid container size={6}>
+          <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
               label="Último Nome"
               control={control}
@@ -485,7 +489,7 @@ export default function PersonalInfoSection(
           </Grid>
         </FieldRow>
         <FieldRow>
-          <Grid container size={6}>
+          <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
               label="Data de Nascimento"
               control={control}
@@ -496,7 +500,7 @@ export default function PersonalInfoSection(
               isValidated={isValidated}
             />
           </Grid>
-          <Grid container size={6}>
+          <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
               label="Idade (real)"
               control={control}
@@ -509,7 +513,7 @@ export default function PersonalInfoSection(
           </Grid>
         </FieldRow>
         <FieldRow>
-          <Grid container size={6}>
+          <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
               label={`Número ${import.meta.env.VITE_DISPLAY_BUTTON_SIGLA}`}
               control={control}
@@ -520,7 +524,7 @@ export default function PersonalInfoSection(
               isValidated={isValidated}
             />
           </Grid>
-          <Grid container size={6}>
+          <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
               label="Graduação"
               control={control}
@@ -537,19 +541,32 @@ export default function PersonalInfoSection(
           </Grid>
         </FieldRow>
         <FieldRow>
-          <Grid container size={6}>
+          <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
               label="Género"
               control={control}
               name="gender"
-              type="dropdown"
+              type="text"
               isEditMode={isEditMode}
               userRole={userRole}
               isValidated={isValidated}
             />
           </Grid>
+          {["main_admin"].includes(userRole!) ? (
+            <Grid container size={{ xs: 12, md: 6 }}>
+              <FieldBox
+                label="Clube"
+                control={control}
+                name="club"
+                type="text"
+                isEditMode={isEditMode}
+                userRole={userRole}
+                isValidated={isValidated}
+              />
+            </Grid>
+          ) : null}
           {["subed_club", "single_admin"].includes(userRole!) ? (
-            <Grid container size={6}>
+            <Grid container size={{ xs: 12, md: 6 }}>
               <FieldBox
                 label="Peso"
                 control={control}
@@ -564,7 +581,7 @@ export default function PersonalInfoSection(
         </FieldRow>
         {["subed_club", "single_admin"].includes(userRole!) ? (
           <FieldRow>
-            <Grid container size={6}>
+            <Grid container size={{ xs: 12, md: 6 }}>
               <FieldBox
                 label="Paga Quotas"
                 control={control}
@@ -575,9 +592,8 @@ export default function PersonalInfoSection(
                 isValidated={isValidated}
               />
             </Grid>
-            {props.memberData?.member_types?.includes("athlete") ||
-            props.memberData?.member_types?.includes("student") ? (
-              <Grid container size={6}>
+            {isCompetitorEligible ? (
+              <Grid container size={{ xs: 12, md: 6 }}>
                 <FieldBox
                   label="É Competidor"
                   control={control}
@@ -592,7 +608,7 @@ export default function PersonalInfoSection(
           </FieldRow>
         ) : null}
         <FieldRow>
-          <Grid container size={6}>
+          <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
               label="Data de Inscrição"
               control={control}
@@ -614,7 +630,7 @@ export default function PersonalInfoSection(
         verified={false}
       >
         <FieldRow>
-          <Grid container size={6}>
+          <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
               label="Morada"
               control={control}
@@ -625,7 +641,7 @@ export default function PersonalInfoSection(
               isValidated={isValidated}
             />
           </Grid>
-          <Grid container size={6}>
+          <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
               label="NIF"
               control={control}
@@ -638,7 +654,7 @@ export default function PersonalInfoSection(
           </Grid>
         </FieldRow>
         <FieldRow>
-          <Grid container size={6}>
+          <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
               label="Número C.C./B.I."
               control={control}

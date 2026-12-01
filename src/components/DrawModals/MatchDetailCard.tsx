@@ -1,10 +1,12 @@
-import { Box, Typography, Paper, Grid, Chip } from "@mui/material";
+import { Typography, Paper, Grid, Chip, Box } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import {
   Person,
   SportsMartialArts,
   Flag,
   Group,
   ModeStandby,
+  PersonOff,
 } from "@mui/icons-material";
 import { KataOptions } from "../../config";
 
@@ -16,30 +18,6 @@ interface MatchDetailCardProps {
   reverse?: boolean;
   scoring?: boolean;
   team?: boolean;
-}
-
-function IconBox({
-  icon,
-  color,
-}: Readonly<{ icon: React.ReactNode; color: string }>) {
-  return (
-    <Box
-      sx={{
-        width: 48,
-        height: 48,
-        borderRadius: 2,
-        bgcolor: color === "Aka" ? "red" : "transparent",
-        border: color === "Aka" ? "1px solid red" : "1px solid black",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        flexShrink: 0,
-        color: color === "Aka" ? "#fff" : "black",
-      }}
-    >
-      {icon}
-    </Box>
-  );
 }
 
 function InfoRow({
@@ -63,18 +41,57 @@ function InfoRow({
         gap: 2,
         p: 2,
         borderRadius: 3,
-        border: "1px solid #eeeeee",
-        bgcolor: "#fff",
+        border: "1px solid",
+        borderColor: "divider",
+        bgcolor: "background.paper",
       }}
     >
       {reverse ? (
         <>
           {value}
-          <IconBox color={color} icon={icon} />
+          <Box
+            sx={(theme) => ({
+              width: 40,
+              height: 40,
+              borderRadius: 2,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+              bgcolor:
+                color === "Aka"
+                  ? "error.main"
+                  : alpha(theme.palette.text.primary, 0.06),
+              color: color === "Aka" ? "error.contrastText" : "text.primary",
+              border: "1px solid",
+              borderColor: color === "Aka" ? "error.main" : "divider",
+            })}
+          >
+            {icon}
+          </Box>
         </>
       ) : (
         <>
-          <IconBox color={color} icon={icon} />
+          <Box
+            sx={(theme) => ({
+              width: 40,
+              height: 40,
+              borderRadius: 2,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+              bgcolor:
+                color === "Aka"
+                  ? "error.main"
+                  : alpha(theme.palette.text.primary, 0.06),
+              color: color === "Aka" ? "error.contrastText" : "text.primary",
+              border: "1px solid",
+              borderColor: color === "Aka" ? "error.main" : "divider",
+            })}
+          >
+            {icon}
+          </Box>
           {value}
         </>
       )}
@@ -91,6 +108,12 @@ export default function MatchDetailCard({
   scoring,
   team,
 }: Readonly<MatchDetailCardProps>) {
+  const isPresent = scoring
+    ? matchInfo?.present
+    : color === "Aka"
+      ? matchInfo?.contender_1_present
+      : matchInfo?.contender_2_present;
+
   return (
     <Grid container direction={"column"} gap={2} width={"100%"}>
       <InfoRow
@@ -226,8 +249,9 @@ export default function MatchDetailCard({
                     fontWeight={700}
                     color={matchInfo === null ? "textDisabled" : undefined}
                   >
-                    {KataOptions.find((item) => item.value === matchInfo?.kata)
-                      ?.label ?? "N/A"}
+                    {KataOptions.find(
+                      (item) => item.value === matchInfo?.scoring_result?.kata,
+                    )?.label ?? "N/A"}
                   </Typography>
                 </>
               )}
@@ -355,6 +379,33 @@ export default function MatchDetailCard({
           reverse={reverse}
         />
       )}
+      <InfoRow
+        color={color}
+        icon={<PersonOff />}
+        value={
+          <Grid
+            container
+            columnGap={2}
+            rowGap={1}
+            size={12}
+            textAlign={"center"}
+            justifyContent={"center"}
+            alignItems={"center"}
+          >
+            {contenderInfo === null ? (
+              <Typography>Bye</Typography>
+            ) : (
+              <Typography
+                color={isPresent ? undefined : "textDisabled"}
+                fontWeight={700}
+              >
+                {isPresent ? "Presente" : "Falta de Comparência"}
+              </Typography>
+            )}
+          </Grid>
+        }
+        reverse={reverse}
+      />
     </Grid>
   );
 }

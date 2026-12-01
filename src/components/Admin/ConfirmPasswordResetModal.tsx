@@ -15,21 +15,21 @@ import {
 import React, { useState } from "react";
 import { TransitionProps } from "notistack";
 import { Close } from "@mui/icons-material";
-import { adminHooks } from "../../hooks";
+import { authHooks } from "../../hooks";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
     children: React.ReactElement<unknown>;
   },
-  ref: React.Ref<unknown>
+  ref: React.Ref<unknown>,
 ) {
   return <Slide direction="up" ref={ref} {...props} />;
 });
 
 export default function ConfirmPasswordResetModal(
-  props: Readonly<{ isOpen: boolean; handleClose: any }>
+  props: Readonly<{ isOpen: boolean; handleClose: any }>,
 ) {
-  const createPasswordResetRequest = adminHooks.useCreatePasswordResetRequest();
+  const createPasswordResetRequest = authHooks.useCreatePasswordResetRequest();
   const [usernameOrEmail, setUsernameOrEmail] = useState<string>("");
 
   return (

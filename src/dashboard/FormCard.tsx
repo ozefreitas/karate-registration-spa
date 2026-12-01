@@ -19,22 +19,26 @@ export default function FormCard(
   }>,
 ) {
   return (
-    <Grid m={6} my={2} size={12}>
+    <Grid size={12}>
       <Card
         elevation={1}
         sx={{
-          // backgroundColor: "transparent",
-          border: "2px solid white",
+          // backgroundColor: "transparent",z
+          border: "2px solid",
+          borderColor: (theme) =>
+            theme.palette.mode === "light" ? "white" : theme.palette.divider,
         }}
       >
         <CardHeader
           title={props.title}
           subheader={props.subheader}
           sx={{
-            borderBottom: "1px solid lightgrey",
+            borderBottom: "1px solid",
+            borderColor: (theme) =>
+              theme.palette.mode === "light" ? "white" : theme.palette.divider,
             "& .MuiCardHeader-title": {
               fontWeight: "bold",
-              fontSize: 18,
+              fontSize: 16,
             },
           }}
         ></CardHeader>
@@ -45,24 +49,25 @@ export default function FormCard(
             },
           }}
         >
-          <Grid container >{props.children}</Grid>
+          <Grid container>{props.children}</Grid>
         </CardContent>
         {props.actions !== undefined || props.actions ? (
           <CardActions
             sx={{
               display: "flex",
               justifyContent: "flex-end",
-              borderTop: "1px solid lightgrey",
+              borderTop: "1px solid",
+              borderColor: (theme) =>
+                theme.palette.mode === "light"
+                  ? "white"
+                  : theme.palette.divider,
             }}
           >
             <Stack
-              direction={{
-                xs: "row-reverse",
-                sm: "row",
-              }}
+              direction={"row-reverse"}
               sx={{
                 p: 1,
-                gap: 3,
+                gap: 2,
                 flexShrink: 0,
                 alignSelf: { xs: "flex-end", sm: "center" },
               }}

@@ -13,6 +13,7 @@ const SingleTeamContenderCard = (props: {
   ongoing: boolean;
   isFirstRound?: boolean;
   rank?: number;
+  actions?: any;
 }) => {
   const athletes = Object.entries(props.teamData ?? {})
     .filter(([key, value]) => key.startsWith("athlete") && value !== null)
@@ -174,6 +175,9 @@ const SingleTeamContenderCard = (props: {
           >
             {props.points === 99 ? "-" : props.points}
           </Typography>
+        </Grid>
+        <Grid container alignItems="center" size={4} pl={2}>
+          {props.actions}
         </Grid>
       </Grid>
     </Card>

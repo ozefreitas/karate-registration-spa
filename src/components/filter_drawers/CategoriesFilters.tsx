@@ -1,9 +1,6 @@
-import * as React from "react";
 import {
-  Box,
   List,
   Button,
-  Drawer,
   Grid,
   FormControl,
   Stack,
@@ -14,17 +11,9 @@ import {
 } from "@mui/material";
 import { Controller } from "react-hook-form";
 import { Tune } from "@mui/icons-material";
-import { styled } from "@mui/material/styles";
-import Badge, { badgeClasses } from "@mui/material/Badge";
 import { GenderOptions } from "../../config";
 import { categoryFilteringAgeOptions } from "../../dashboard/filters";
-
-const FiltersBadge = styled(Badge)`
-  & .${badgeClasses.badge} {
-    top: -20px;
-    right: -55px;
-  }
-`;
+import FilterDrawer from "./FilterDrawer";
 
 export default function CategoriesFilters(
   props: Readonly<{
@@ -37,16 +26,10 @@ export default function CategoriesFilters(
     changedCount: number;
   }>
 ) {
-  const [open, setOpen] = React.useState(false);
-
-  const toggleDrawer = (newOpen: boolean) => () => {
-    setOpen(newOpen);
-  };
-
-  const DrawerList = (
-    <Box sx={{ width: 400 }} role="presentation">
+  const drawerContent = (
+    <>
       <List sx={{ p: 1, mt: 2 }}>
-        <Typography variant="h4" pl={2} mb={4}>
+        <Typography variant="h6" pl={2} mb={3}>
           Filtragem
         </Typography>
         <Grid sx={{ p: 3, pt: 1, pb: 1 }} container size={6}>
@@ -239,8 +222,8 @@ export default function CategoriesFilters(
               ))}
           </Grid>
         ) : null}
-        <Grid sx={{ p: 3, py: 1 }} alignItems={"center"} container spacing={2}>
-          <Typography fontSize={"1.05rem"}>Género</Typography>
+        <Grid px={3} py={2} alignItems={"center"} container spacing={2}>
+          <Typography >Género</Typography>
           {GenderOptions.filter(
             (item: any) => item.label !== "Ambos" && item.label !== "Misto"
           ).map((item: any, index: any) => (
@@ -255,6 +238,7 @@ export default function CategoriesFilters(
                   variant={field.value ? "filled" : "outlined"}
                   color={field.value ? "success" : "default"}
                   clickable
+                  size="small"
                   onClick={() => field.onChange(!field.value)}
                   label={item.label}
                 ></Chip>
@@ -273,33 +257,17 @@ export default function CategoriesFilters(
           Limpar
         </Button>
       </Grid>
-    </Box>
+    </>
   );
 
   return (
-    <Grid
-      container
-      spacing={2}
-      justifyContent={"flex-end"}
-      alignItems={"center"}
+    <FilterDrawer
+      label="Filtros"
+      changedCount={props.changedCount}
+      isLoading={props.isLoading}
+      icon={<Tune />}
     >
-      <Button
-        endIcon={<Tune sx={{ ml: 1 }}></Tune>}
-        size="large"
-        variant="outlined"
-        disabled={props.isLoading}
-        onClick={toggleDrawer(true)}
-      >
-        Filtros
-        <FiltersBadge
-          badgeContent={props.changedCount}
-          color="primary"
-          overlap="circular"
-        />
-      </Button>
-      <Drawer anchor="right" open={open} onClose={toggleDrawer(false)}>
-        {DrawerList}
-      </Drawer>
-    </Grid>
+      {drawerContent}
+    </FilterDrawer>
   );
 }

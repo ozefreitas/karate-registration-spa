@@ -42,6 +42,8 @@ import {
   DeveloperBoard,
   EmojiEvents,
   Clear,
+  OpenInNew,
+  Add,
 } from "@mui/icons-material";
 import CompInfoToolTip from "../../dashboard/CompInfoToolTip";
 import { useEffect, useState } from "react";
@@ -53,6 +55,7 @@ import { EncounterOptions } from "../../config";
 import { useAuth } from "../../access/GlobalAuthProvider";
 import { callNotiStack, getFullDate } from "../../utils/utils";
 import { useSnackbar } from "notistack";
+import FormCard from "../../dashboard/FormCard";
 
 export default function EventCard(props: Readonly<{ userRole: string }>) {
   const { user: meData } = useAuth();
@@ -94,6 +97,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
   const rateEvent = eventsHooks.useRateEvent();
 
   const patchEvent = eventsHooks.usePatchEventData();
+  const uploadEventFile = eventsHooks.useUploadEventFile();
 
   const [selected, setSelected] = useState<number>(-1);
 
@@ -178,9 +182,9 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
           inscrever os seus Atletas, Equipas e Treinadores."
         title={isSingleEventLoading ? "" : `Evento - ${singleEventData?.name}`}
       ></PageInfoCard>
-      <Grid container columnSpacing={3}>
-        <Grid container size={12} m={2}>
-          <Grid size={props.userRole === undefined ? 12 : 6}>
+      <Grid container spacing={3} mx={4} mt={4}>
+        <Grid container size={12}>
+          <Grid size={props.userRole === undefined ? 12 : { xs: 12, md: 6 }}>
             <Card elevation={4}>
               <CardHeader
                 title="Informação Geral"
@@ -279,7 +283,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                     </Stack>
                   </>
                 )}
-                {props.userRole === undefined ? (
+                {props.userRole === undefined && (
                   <Grid
                     container
                     size={12}
@@ -287,43 +291,125 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                     alignItems={"center"}
                   >
                     <GenerateButton
+                      disabled={!singleEventData?.has_draw}
                       label="Consultar Sorteios"
                       to="draw/dynamic_view/"
                     ></GenerateButton>
                   </Grid>
-                ) : null}
+                )}
               </CardContent>
             </Card>
           </Grid>
           {props.userRole === undefined ? null : (
-            <Grid size={6} container alignContent={"space-between"}>
+            <Grid
+              size={{ xs: 12, md: 6 }}
+              container
+              alignContent={"space-between"}
+            >
               <Grid size={12}>
                 <Card>
                   <CardHeader
                     title="Ficheiros"
+                    subheader={
+                      <Grid mt={1} container spacing={2}>
+                        {[
+                          "main_admin",
+                          "single_admin",
+                          "superuser",
+                          "subed_club",
+                        ].includes(props.userRole) && (
+                          <Button
+                            component="label"
+                            color={singleEventData?.file ? "info" : "success"}
+                            variant="contained"
+                            size="small"
+                            disabled={
+                              uploadEventFile.isPending || patchEvent.isPending
+                            }
+                            startIcon={
+                              singleEventData?.file ? <OpenInNew /> : <Add />
+                            }
+                          >
+                            {uploadEventFile.isPending
+                              ? "A enviar..."
+                              : singleEventData?.file
+                                ? "Substituir"
+                                : "Adicionar"}
+                            <input
+                              hidden
+                              type="file"
+                              onChange={(event) => {
+                                const file = event.target.files?.[0];
+                                event.target.value = "";
+                                if (!file || !eventId) return;
+                                uploadEventFile.mutate({ eventId, file });
+                              }}
+                            />
+                          </Button>
+                        )}
+                        {singleEventData?.file &&
+                          [
+                            "main_admin",
+                            "single_admin",
+                            "superuser",
+                            "subed_club",
+                          ].includes(props.userRole) && (
+                            <Button
+                              variant="contained"
+                              size="small"
+                              color="error"
+                              disabled={
+                                uploadEventFile.isPending ||
+                                patchEvent.isPending
+                              }
+                              onClick={() => {
+                                if (!eventId) return;
+                                patchEvent.mutate({
+                                  eventId,
+                                  data: { file: null },
+                                });
+                              }}
+                              startIcon={<Delete />}
+                            >
+                              Remover ficheiro
+                            </Button>
+                          )}
+                      </Grid>
+                    }
                     sx={{
                       "& .MuiCardHeader-title": {
                         fontWeight: "bold",
                       },
                     }}
                   ></CardHeader>
-                  <CardContent sx={{ ml: 2 }}>
-                    <ListItemText
-                      primary={"Não existem ficheiros para este Evento."}
-                      sx={{ color: "GrayText" }}
-                    />
+                  <CardContent sx={{ ml: 2, display: "flex" }}>
+                    {singleEventData?.file ? (
+                      <Button
+                        component="a"
+                        href={singleEventData.file}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        startIcon={<FileDownload />}
+                      >
+                        Abrir ficheiro do Evento
+                      </Button>
+                    ) : (
+                      <Typography variant="body2" color="textDisabled">
+                        Não existem ficheiros para este Evento.
+                      </Typography>
+                    )}
                   </CardContent>
                 </Card>
               </Grid>
               {props.userRole === "technician" ? null : (
                 <Grid size={12}>
-                  <Card sx={{ mt: 2, mb: 2 }}>
+                  <Card>
                     <CardHeader
                       title="Notas Importantes"
                       subheader={
                         props.userRole === "main_admin" ? (
                           <Button
-                            sx={{ m: 2, ml: 0 }}
+                            sx={{ mt: 1 }}
                             variant="contained"
                             size="small"
                             color={isDescriptionEdit ? "inherit" : "warning"}
@@ -357,12 +443,9 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                           }}
                         />
                       ) : singleEventData?.description === "" ? (
-                        <ListItemText
-                          primary={
-                            "Não existem informações adicionais para este Evento."
-                          }
-                          sx={{ color: "GrayText" }}
-                        />
+                        <Typography variant="body2" color="textDisabled">
+                          Não existem informações adicionais para este Evento.
+                        </Typography>
                       ) : (
                         <Typography paddingLeft={1}>
                           {singleEventData?.description}
@@ -422,13 +505,13 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                           </ListItemButton>
                         </ListItem>
                       ) : eventRateData?.code === "event_not_ended" ? (
-                        <li style={{ color: "grey", marginLeft: 30 }}>
+                        <Typography variant="body2" color="textDisabled">
                           {eventRateData?.message}
-                        </li>
+                        </Typography>
                       ) : eventRateData?.code === "already_rated" ? (
-                        <li style={{ color: "grey", marginLeft: 30 }}>
+                        <Typography variant="body2" color="textDisabled">
                           {eventRateData?.message}
-                        </li>
+                        </Typography>
                       ) : (
                         <Grid justifyContent="center" container spacing={2}>
                           <ListItemButton
@@ -476,16 +559,12 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                     {props.userRole === "main_admin" ? null : (
                       <CardActions sx={{ justifyContent: "flex-end" }}>
                         <Stack
-                          direction={{
-                            xs: "row-reverse",
-                            sm: "row",
-                          }}
+                          direction={"row-reverse"}
                           sx={{
-                            p: 2,
-                            pt: 1,
-                            gap: 4,
+                            p: 1,
+                            pt: 2,
+                            gap: 1,
                             flexShrink: 0,
-                            alignSelf: { xs: "flex-end", sm: "center" },
                           }}
                         >
                           <Button
@@ -515,7 +594,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
         {singleEventData?.has_registrations &&
         props.userRole !== undefined &&
         singleEventData?.event_date > getFullDate() ? (
-          <Grid container size={12} sx={{ mx: 2 }}>
+          <Grid container size={12}>
             <Card
               sx={{
                 width: "100%",
@@ -545,6 +624,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                   <Typography
                     variant="h5"
                     sx={{
+                      textAlign: "center",
                       fontWeight: "bold",
                       color: singleEventData?.is_retification
                         ? "grey"
@@ -558,170 +638,158 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
             </Card>
           </Grid>
         ) : null}
-        <Grid size={12}>
-          {props.userRole === undefined ? null : (
-            <Card sx={{ m: 2 }}>
-              <CardHeader
-                title="Ações"
-                sx={{
-                  "& .MuiCardHeader-title": {
-                    fontWeight: "bold",
-                  },
-                }}
-              ></CardHeader>
-              <CardContent>
-                {isSingleEventLoading ? (
-                  <Box sx={{ display: "flex", justifyContent: "center" }}>
-                    <CircularProgress />
-                  </Box>
-                ) : (
-                  singleEventData !== undefined && (
-                    <Grid
-                      container
-                      direction="row"
-                      px={5}
-                      gap={5}
-                      rowGap={2}
-                      justifyContent={"space-evenly"}
-                      alignItems={"center"}
-                    >
-                      {["main_admin", "superuser"].includes(props.userRole) ||
-                      meData?.id === singleEventData?.created_by ? (
-                        <>
-                          <Button
-                            sx={{ m: 1 }}
-                            variant="contained"
-                            size="medium"
-                            color="error"
-                            onClick={handleDeleteModalOpen}
-                            startIcon={<Delete />}
-                          >
-                            Eliminar Evento
-                          </Button>
-                          <SettingsButton
-                            size="medium"
-                            label="Editar Evento"
-                            handleOpen={handleEditModalOpen}
-                          ></SettingsButton>
-                        </>
-                      ) : null}
-                      {["main_admin", "superuser", "technician"].includes(
-                        props.userRole,
-                      ) ||
-                      singleEventData?.event_date < getFullDate() ||
-                      !singleEventData?.has_registrations ? null : singleEventData?.has_any_indiv ? (
-                        <AddButton
-                          label="Adicionar/Consultar Inscrições"
-                          to="individuals/"
-                        ></AddButton>
-                      ) : null}
-                      {["main_admin", "superuser", "technician"].includes(
-                        props.userRole,
-                      ) ? null : singleEventData?.has_coach ? (
-                        <AddButton
-                          label="Adicionar/Consultar Treinadores"
-                          to="coaches/"
-                          disabled={
-                            singleEventData.event_date < getFullDate() ||
-                            !singleEventData?.has_registrations
-                          }
-                        ></AddButton>
-                      ) : null}
-                      {["main_admin", "superuser", "technician"].includes(
-                        props.userRole,
-                      ) ? null : singleEventData?.has_any_team ? (
-                        <AddButton
-                          label="Adicionar/Consultar Equipas"
-                          to="teams/"
-                          disabled={
-                            isSingleEventLoading ||
-                            singleEventData.event_date < getFullDate() ||
-                            !singleEventData?.has_registrations
-                          }
-                        ></AddButton>
-                      ) : null}
-                      {props.userRole === "main_admin" ? (
-                        <InfoButton
-                          label="Consultar Inscrições"
-                          to="individuals/"
-                        ></InfoButton>
-                      ) : null}
-                      {singleEventData?.has_registrations &&
-                      !["technician", "main_admin"].includes(props.userRole) ? (
-                        <InfoButton
-                          label="Inscrições completas"
-                          to="all_registry/"
-                        ></InfoButton>
-                      ) : null}
-                      {singleEventData?.has_categories &&
-                      props.userRole !== "technician" ? (
-                        <SettingsButton
-                          size="medium"
-                          label="Consultar Escalões"
-                          to={`/events/${eventId!}/categories/`}
-                        ></SettingsButton>
-                      ) : null}
-                      {singleEventData?.encounter_type === "comp" ? (
-                        <GenerateButton
-                          label="Sorteios"
-                          to="draw/"
-                        ></GenerateButton>
-                      ) : null}
-                      <Tooltip
-                        title={"Este Evento ainda não foi realizado"}
-                        disableHoverListener={
-                          singleEventData?.event_date < getFullDate()
-                        }
+        {props.userRole === undefined ? null : (
+          <FormCard title="Ações">
+            {isSingleEventLoading ? (
+              <Box sx={{ display: "flex", justifyContent: "center" }}>
+                <CircularProgress />
+              </Box>
+            ) : (
+              singleEventData !== undefined && (
+                <Grid
+                  container
+                  direction="row"
+                  px={5}
+                  gap={5}
+                  rowGap={2}
+                  mb={1}
+                  justifyContent={"space-evenly"}
+                  alignItems={"center"}
+                >
+                  {["main_admin", "superuser"].includes(props.userRole) ||
+                  meData?.id === singleEventData?.created_by ? (
+                    <>
+                      <Button
+                        variant="contained"
+                        size="medium"
+                        color="error"
+                        onClick={handleDeleteModalOpen}
+                        startIcon={<Delete />}
                       >
-                        <span>
-                          <Button
-                            disabled={
-                              singleEventData?.event_date >= getFullDate()
-                            }
-                            startIcon={<EmojiEvents></EmojiEvents>}
-                            variant="contained"
-                            color="info"
-                            onClick={() =>
-                              navigate(`/classifications/${eventId}/`)
-                            }
-                          >
-                            Classificações
-                          </Button>
-                        </span>
-                      </Tooltip>
-                      {["main_admin", "superuser"].includes(props.userRole) &&
-                      singleEventData?.has_registrations ? (
-                        <Button
-                          sx={{ m: 1 }}
-                          variant="contained"
-                          color="success"
-                          onClick={handleDownloadRegistrationsFile}
-                          startIcon={<FileDownload />}
-                        >
-                          Descarregar Inscrições
-                        </Button>
-                      ) : null}
-                      {["main_admin", "superuser", "technician"].includes(
-                        props.userRole,
-                      ) && singleEventData?.encounter_type === "comp" ? (
-                        <Button
-                          onClick={() => {
-                            navigate("results_display/");
-                          }}
-                          disabled={singleEventData?.event_date < getFullDate()}
-                          variant="contained"
-                          startIcon={<DeveloperBoard />}
-                        >
-                          Ecrã de resultados e Monitorização
-                        </Button>
-                      ) : null}
-                    </Grid>
-                  )
-                )}
-              </CardContent>
-            </Card>
-          )}
-        </Grid>
+                        Eliminar Evento
+                      </Button>
+                      <SettingsButton
+                        size="medium"
+                        label="Editar Evento"
+                        handleOpen={handleEditModalOpen}
+                      ></SettingsButton>
+                    </>
+                  ) : null}
+                  {["main_admin", "superuser", "technician"].includes(
+                    props.userRole,
+                  ) ||
+                  singleEventData?.event_date < getFullDate() ||
+                  !singleEventData?.has_registrations ? null : singleEventData?.has_any_indiv ? (
+                    <AddButton
+                      label="Adicionar/Consultar Inscrições"
+                      to="individuals/"
+                      borderless
+                    ></AddButton>
+                  ) : null}
+                  {["main_admin", "superuser", "technician"].includes(
+                    props.userRole,
+                  ) ? null : singleEventData?.has_coach ? (
+                    <AddButton
+                      label="Adicionar/Consultar Treinadores"
+                      to="coaches/"
+                      borderless
+                      disabled={
+                        singleEventData.event_date < getFullDate() ||
+                        !singleEventData?.has_registrations
+                      }
+                    ></AddButton>
+                  ) : null}
+                  {["main_admin", "superuser", "technician"].includes(
+                    props.userRole,
+                  ) ? null : singleEventData?.has_any_team ? (
+                    <AddButton
+                      label="Adicionar/Consultar Equipas"
+                      to="teams/"
+                      borderless
+                      disabled={
+                        isSingleEventLoading ||
+                        singleEventData.event_date < getFullDate() ||
+                        !singleEventData?.has_registrations
+                      }
+                    ></AddButton>
+                  ) : null}
+                  {props.userRole === "main_admin" ? (
+                    <InfoButton
+                      label="Consultar Inscrições"
+                      to="individuals/"
+                      borderless
+                    ></InfoButton>
+                  ) : null}
+                  {singleEventData?.has_registrations &&
+                  !["technician", "main_admin"].includes(props.userRole) ? (
+                    <InfoButton
+                      label="Inscrições completas"
+                      to="all_registry/"
+                      borderless
+                    ></InfoButton>
+                  ) : null}
+                  {singleEventData?.has_categories &&
+                  props.userRole !== "technician" ? (
+                    <SettingsButton
+                      size="medium"
+                      label="Consultar Escalões"
+                      to={`/events/${eventId!}/categories/`}
+                    ></SettingsButton>
+                  ) : null}
+                  {singleEventData?.encounter_type === "comp" ? (
+                    <GenerateButton
+                      label="Sorteios"
+                      to="draw/"
+                    ></GenerateButton>
+                  ) : null}
+                  <Tooltip
+                    title={"Este Evento ainda não foi realizado"}
+                    disableHoverListener={
+                      singleEventData?.event_date < getFullDate()
+                    }
+                  >
+                    <span>
+                      <Button
+                        disabled={singleEventData?.event_date >= getFullDate()}
+                        startIcon={<EmojiEvents></EmojiEvents>}
+                        variant="contained"
+                        color="info"
+                        onClick={() => navigate(`/classifications/${eventId}/`)}
+                      >
+                        Classificações
+                      </Button>
+                    </span>
+                  </Tooltip>
+                  {["main_admin", "superuser"].includes(props.userRole) &&
+                  singleEventData?.has_registrations ? (
+                    <Button
+                      variant="contained"
+                      color="success"
+                      onClick={handleDownloadRegistrationsFile}
+                      startIcon={<FileDownload />}
+                    >
+                      Descarregar Inscrições
+                    </Button>
+                  ) : null}
+                  {["main_admin", "superuser", "technician"].includes(
+                    props.userRole,
+                  ) && singleEventData?.encounter_type === "comp" ? (
+                    <Button
+                      onClick={() => {
+                        navigate("results_display/");
+                      }}
+                      disabled={singleEventData?.event_date < getFullDate()}
+                      variant="contained"
+                      startIcon={<DeveloperBoard />}
+                    >
+                      Ecrã de resultados e Monitorização
+                    </Button>
+                  ) : null}
+                </Grid>
+              )
+            )}
+          </FormCard>
+        )}
       </Grid>
       <DeleteEventModal
         isModalOpen={isDeleteModalOpen}

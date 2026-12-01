@@ -9,9 +9,8 @@ import {
   CardContent,
   CircularProgress,
 } from "@mui/material";
-import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import { membersHooks } from "../../hooks";
-import { Groups, Payments } from "@mui/icons-material";
+import { Groups, Payments, WarningAmber } from "@mui/icons-material";
 
 interface MissingMemberQuotasCardProps {
   userRole: string;
@@ -32,12 +31,13 @@ function StatRow({
       container
       alignItems={"center"}
       justifyContent={"space-between"}
-      p={2}
+      px={2}
+      py={1}
     >
       <Grid container alignItems={"center"} spacing={3}>
         <Grid
-          width={45}
-          height={45}
+          width={40}
+          height={40}
           borderRadius={2}
           bgcolor={"#fdecea"}
           container
@@ -46,7 +46,7 @@ function StatRow({
         >
           {icon}
         </Grid>
-        <Typography variant="h6" sx={{ color: "#555", fontWeight: 500 }}>
+        <Typography color="text.secondary" sx={{ fontWeight: 500 }}>
           {label}
         </Typography>
       </Grid>
@@ -72,16 +72,15 @@ export default function MissingMemberQuotasCard({
     error: memberPaymentStatusError,
   } = membersHooks.useFetchMemberPaymentsStatusData();
 
-  console.log(memberPaymentStatusError?.message);
-
   return (
     <Card
       sx={{
         overflow: "hidden",
-        m: 2,
+        width: "100%",
       }}
     >
       <CardHeader
+        sx={{ p: 2 }}
         title={
           <Grid container alignItems={"center"} gap={2}>
             <Grid
@@ -91,14 +90,14 @@ export default function MissingMemberQuotasCard({
               color={"#fff"}
               bgcolor={"#d32f2f"}
               sx={{
-                width: 50,
-                height: 50,
+                width: 40,
+                height: 40,
                 borderRadius: 1.5,
               }}
             >
-              <WarningAmberIcon sx={{ fontSize: 28 }} />
+              <WarningAmber sx={{ fontSize: 18 }} />
             </Grid>
-            <Typography variant="h5" fontWeight={"bold"}>
+            <Typography variant="h6" fontWeight={"bold"}>
               Resumo de pagamentos mensais
             </Typography>
           </Grid>
@@ -107,9 +106,11 @@ export default function MissingMemberQuotasCard({
 
       {/* Stats */}
       {userRole === undefined ? (
-        <Typography color="textDisabled" p={5} pt={2}>
-          Sem sessão iniciada. Faça Login.
-        </Typography>
+        <Grid container size={12} justifyContent={"center"} my={1}>
+          <Typography variant="body2" color="textDisabled">
+            Sem sessão iniciada. Faça Login
+          </Typography>
+        </Grid>
       ) : memberPaymentStatusError &&
         memberPaymentStatusError?.message === "Forbidden" ? (
         <Typography color="textDisabled" p={5} pt={2}>
@@ -128,15 +129,15 @@ export default function MissingMemberQuotasCard({
               <CircularProgress />
             </Grid>
           ) : (
-            <Grid px={2} >
+            <Grid px={2}>
               <StatRow
-                icon={<Groups sx={{ fontSize: 22 }} color="error" />}
+                icon={<Groups sx={{ fontSize: 18 }} color="error" />}
                 label="Número Total de Membros"
                 value={memberPaymentStatusData?.number!}
               />
               <Divider sx={{ borderColor: "#f5f5f5" }} />
               <StatRow
-                icon={<Payments sx={{ fontSize: 22 }} color="error" />}
+                icon={<Payments sx={{ fontSize: 18 }} color="error" />}
                 label="Pagamentos por efetuar"
                 value={memberPaymentStatusData?.unpaid_members!}
               />
@@ -149,8 +150,9 @@ export default function MissingMemberQuotasCard({
         sx={{ p: 2, pt: 0, display: "flex", justifyContent: "flex-end" }}
       >
         <Button
+          size="small"
           variant="contained"
-          startIcon={<WarningAmberIcon />}
+          startIcon={<WarningAmber />}
           onClick={onResolve}
           disableElevation
           color="error"

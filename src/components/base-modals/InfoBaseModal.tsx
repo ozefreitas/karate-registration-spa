@@ -9,6 +9,7 @@ import {
   Chip,
   Grid,
   IconButton,
+  type ButtonProps,
 } from "@mui/material";
 import * as React from "react";
 import Slide from "@mui/material/Slide";
@@ -30,10 +31,13 @@ export default function InfoBaseModal(
     handleModalClose: any;
     chipName?: string;
     title: string;
+    subheader?: string;
     children: any;
     onSubmit: any;
     size?: "sm" | "md" | "lg" | "xl";
     disableConfirm?: boolean;
+    hideConfirm?: boolean;
+    confirmColor?: ButtonProps["color"];
   }>,
 ) {
   return (
@@ -41,6 +45,12 @@ export default function InfoBaseModal(
       fullWidth
       maxWidth={props.size ?? "md"}
       open={props.isModalOpen}
+      sx={{
+        "& .MuiDialog-paper": {
+          bgcolor: "background.paper",
+          color: "text.primary",
+        },
+      }}
       onClose={() => {
         props.handleModalClose();
       }}
@@ -48,28 +58,48 @@ export default function InfoBaseModal(
         transition: Transition,
       }}
     >
-      <DialogTitle sx={{ borderTop: "4px solid red", width: "100%" }}>
+      <DialogTitle
+        sx={{
+          borderTop: "4px solid",
+          borderColor: "error.main",
+          width: "100%",
+        }}
+      >
         <Grid
           container
           justifyContent={"space-between"}
           alignItems={"start"}
           my={1}
         >
-          <Grid>
-            {props.chipName && <Chip label={props.chipName}></Chip>}
+          <Grid
+            container
+            direction={"column"}
+            alignItems={"flex-start"}
+            spacing={1}
+            wrap="nowrap"
+          >
+            {props.chipName && (
+              <Chip size="small" label={props.chipName}></Chip>
+            )}
             <Typography fontWeight={"bold"} ml={1} variant="h5">
               {props.title}
+            </Typography>
+            <Typography ml={1} variant="subtitle1">
+              {props.subheader}
             </Typography>
           </Grid>
           <IconButton
             onClick={props.handleModalClose}
-            sx={{ bgcolor: "#f0f0f0", "&:hover": { bgcolor: "#e0e0e0" } }}
+            sx={{
+              bgcolor: "background.default",
+              "&:hover": { bgcolor: "action.hover" },
+            }}
           >
-            <Close />
+            <Close fontSize="small" />
           </IconButton>
         </Grid>
       </DialogTitle>
-      <DialogContent>{props.children}</DialogContent>
+      <DialogContent sx={{ mx: 1 }}>{props.children}</DialogContent>
       <DialogActions>
         <Stack
           direction={{
@@ -78,27 +108,44 @@ export default function InfoBaseModal(
           }}
           sx={{
             p: 2,
-            pt: 0,
+            pt: 1,
             gap: 2,
             flexShrink: 0,
             alignSelf: { xs: "flex-end", sm: "center" },
           }}
         >
           <Button
+            variant="text"
             onClick={() => {
               props.handleModalClose();
+            }}
+            sx={{
+              color: "text.secondary",
+              "&:hover": {
+                bgcolor: "action.hover",
+                boxShadow: "none",
+                transform: "none",
+              },
             }}
           >
             Voltar
           </Button>
-          <Button
-            color="info"
-            variant="contained"
-            disabled={props.disableConfirm}
-            onClick={() => props.onSubmit()}
-          >
-            Confirmar
-          </Button>
+          {!props.hideConfirm && (
+            <Button
+              color={props.confirmColor ?? "info"}
+              variant="contained"
+              disabled={props.disableConfirm}
+              onClick={() => props.onSubmit()}
+              sx={{
+                "&:hover": {
+                  boxShadow: "none",
+                  transform: "none",
+                },
+              }}
+            >
+              Confirmar
+            </Button>
+          )}
         </Stack>
       </DialogActions>
     </Dialog>

@@ -7,18 +7,18 @@ import {
 } from "@mui/material";
 import AllUseTable from "../Table/AllUseTable";
 import { disciplinesHooks, eventsHooks } from "../../hooks";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import PageInfoCard from "../info-cards/PageInfoCard";
 import { formatDateTime, getFullDate } from "../../utils/utils";
 import { ContentCopy } from "@mui/icons-material";
 import { useState } from "react";
 import DuplicateRegistrationsModal from "../Modals/DuplicateRegistrationsModal";
+import { FEATURE_COPY_INSCRICOES } from "../../config/featureFlasgs";
 
 export default function EventAllRegistryPage(
   props: Readonly<{ userRole: string }>,
 ) {
   const { id: eventId } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const [disciplineToDuplicate, setDisciplineToDuplicate] =
     useState<string>("");
   const [isDuplicateModalOpen, setIsDuplicateModalOpen] =
@@ -138,12 +138,12 @@ export default function EventAllRegistryPage(
                     personInfo.category.name +
                     " +" +
                     personInfo.category.min_weight +
-                    "Kg"
+                    "kg"
                   ) : (
                     personInfo.category.name +
                     " -" +
                     personInfo.category.max_weight +
-                    "Kg"
+                    "kg"
                   ),
                 added_at: formatDateTime(personInfo.added_at, "both"),
               }),
@@ -189,7 +189,8 @@ export default function EventAllRegistryPage(
                   ml={3}
                 >
                   <Typography variant="h5">{discipline.name}</Typography>
-                  {singleEventData !== undefined &&
+                  {FEATURE_COPY_INSCRICOES &&
+                  singleEventData !== undefined &&
                   singleEventData.event_date < getFullDate() &&
                   ["superuser", "subed_club"].includes(props.userRole) &&
                   disciplineIndividuals.length !== 0 ? (
@@ -210,61 +211,45 @@ export default function EventAllRegistryPage(
                     </Grid>
                   ) : null}
                 </Grid>
-                {discipline.is_team ? (
-                  <AllUseTable
-                    count={discipline.teams.length}
-                    type="Modalidades"
-                    discipline={discipline.id}
-                    data={disciplineTeams}
-                    columnsHeaders={getColumnMapping(
-                      discipline.is_team,
-                      discipline.is_coach,
-                    )}
-                    actions={["main_admin", "superuser"].includes(
-                      props.userRole,
-                    )}
-                    selection={false}
-                    userRole={props.userRole}
-                  ></AllUseTable>
-                ) : (
-                  <AllUseTable
-                    count={discipline.individuals.length}
-                    type="Modalidades"
-                    discipline={discipline.id}
-                    data={disciplineIndividuals}
-                    columnsHeaders={getColumnMapping(
-                      discipline.is_team,
-                      discipline.is_coach,
-                    )}
-                    actions={["main_admin", "superuser"].includes(
-                      props.userRole,
-                    )}
-                    selection={false}
-                    userRole={props.userRole}
-                  ></AllUseTable>
-                )}
+                <Grid mx={{ xs: 2, md: 4 }}>
+                  {discipline.is_team ? (
+                    <AllUseTable
+                      count={discipline.teams.length}
+                      type="Modalidades"
+                      discipline={discipline.id}
+                      data={disciplineTeams}
+                      columnsHeaders={getColumnMapping(
+                        discipline.is_team,
+                        discipline.is_coach,
+                      )}
+                      actions={["main_admin", "superuser"].includes(
+                        props.userRole,
+                      )}
+                      selection={false}
+                      userRole={props.userRole}
+                    ></AllUseTable>
+                  ) : (
+                    <AllUseTable
+                      count={discipline.individuals.length}
+                      type="Modalidades"
+                      discipline={discipline.id}
+                      data={disciplineIndividuals}
+                      columnsHeaders={getColumnMapping(
+                        discipline.is_team,
+                        discipline.is_coach,
+                      )}
+                      actions={["main_admin", "superuser"].includes(
+                        props.userRole,
+                      )}
+                      selection={false}
+                      userRole={props.userRole}
+                    ></AllUseTable>
+                  )}
+                </Grid>
               </>
             );
           })
         )}
-        <Grid
-          mr={2}
-          mt={4}
-          container
-          size={12}
-          justifyContent={"flex-end"}
-          spacing={2}
-        >
-          <Button
-            size={"medium"}
-            type={"submit"}
-            onClick={() => {
-              navigate(`/events/${eventId}/`);
-            }}
-          >
-            Voltar
-          </Button>
-        </Grid>
       </Grid>
       {disciplineToDuplicate === "" ? null : (
         <DuplicateRegistrationsModal

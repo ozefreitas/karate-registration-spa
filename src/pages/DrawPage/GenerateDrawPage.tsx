@@ -165,7 +165,7 @@ export default function GenerateDrawPage() {
   };
 
   return (
-    <Grid container>
+    <Grid container spacing={2}>
       <PageInfoCard
         title="Gerar Novo Sorteio"
         description="Altere as definições relativas aos Sorteios a ser gerados. Pode atribuir a cada Modalidade um tipo de Sorteio específico de forma a satisfazer as regras de cada prova."
@@ -498,7 +498,7 @@ export default function GenerateDrawPage() {
             />
           </Grid>
         </Grid>
-        <Grid sx={{ p: 2 }} container size={12}>
+        <Grid p={2} container size={12}>
           <Controller
             name="splitClubs"
             control={control}
@@ -535,7 +535,7 @@ export default function GenerateDrawPage() {
             )}
           />
         </Grid>
-        <Grid sx={{ p: 2 }} container size={12}>
+        <Grid p={2} container size={12}>
           <Controller
             name="splitFavourites"
             control={control}
@@ -579,9 +579,7 @@ export default function GenerateDrawPage() {
           justifyContent={"flex-end"}
         >
           <Button
-            sx={{ m: 1 }}
             variant="contained"
-            size="large"
             color="success"
             disabled={watch("discipline") === "" || watch("format") === ""}
             onClick={() => handleOk()}
@@ -592,7 +590,7 @@ export default function GenerateDrawPage() {
       </FormCard>
       <FormCard title="Resumo">
         <Grid
-          borderRadius={5}
+          borderRadius={3}
           bgcolor={"#bad7ff63"}
           spacing={5}
           p={2}
@@ -648,7 +646,7 @@ export default function GenerateDrawPage() {
             </Typography>
           )}
         </Grid>
-        <Grid sx={{ p: 2 }} container size={12}>
+        <Grid p={2} container size={12}>
           <Controller
             name="notificate"
             control={control}
@@ -692,9 +690,7 @@ export default function GenerateDrawPage() {
         </Grid>
         <Grid container size={12} justifyContent={"center"}>
           <Button
-            sx={{ m: 1 }}
             variant="contained"
-            size="large"
             disabled={selections.length === 0}
             color="secondary"
             loading={loading}

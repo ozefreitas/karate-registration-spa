@@ -33,8 +33,9 @@ export default function LastCompQualiHomeComponent(
 
   return (
     <Grid size={12}>
-      <Card sx={{ m: 2 }}>
+      <Card>
         <CardHeader
+          sx={{ p: 2 }}
           title={
             <Grid container alignItems={"center"} gap={2} size={12}>
               <Grid
@@ -45,15 +46,15 @@ export default function LastCompQualiHomeComponent(
                 color={"#fff"}
                 bgcolor={"#1976d2"}
                 sx={{
-                  width: 50,
-                  height: 50,
+                  width: 40,
+                  height: 40,
                   borderRadius: 1.5,
                 }}
               >
-                <EmojiEvents sx={{ fontSize: 28 }} />
+                <EmojiEvents sx={{ fontSize: 18 }} />
               </Grid>
               <Grid size={10} container direction={"column"}>
-                <Typography variant="h5" fontWeight={"bold"}>
+                <Typography variant="h6" fontWeight={"bold"}>
                   Últimas classificações
                 </Typography>
                 <Typography>{lastCompData?.name}</Typography>
@@ -61,7 +62,7 @@ export default function LastCompQualiHomeComponent(
             </Grid>
           }
         ></CardHeader>
-        <CardContent sx={{ pt: 0, pb: 0 }}>
+        <CardContent sx={{ pt: 0 }}>
           {isLastCompQualiLoading ? (
             <Grid
               container
@@ -72,11 +73,11 @@ export default function LastCompQualiHomeComponent(
               <CircularProgress />
             </Grid>
           ) : lastCompQualiData?.length === 0 ? (
-            <ListItem sx={{ m: 0 }}>
-              <ListItemButton disabled sx={{ m: 0, pb: 0 }}>
-                <ListItemText primary={"Classificações não disponíveis."} />
-              </ListItemButton>
-            </ListItem>
+            <Grid container size={12} justifyContent={"center"} my={1}>
+              <Typography variant="body2" color="textDisabled">
+                Classificações não disponíveis
+              </Typography>
+            </Grid>
           ) : (
             lastCompQualiData?.map((bracket, index: any) => (
               <Accordion
@@ -144,7 +145,12 @@ export default function LastCompQualiHomeComponent(
         </CardContent>
         <CardActions sx={{ justifyContent: "flex-end" }}>
           {props.userRole === "free_club" ? null : (
-            <InfoButton label="Ver Todas" to="classifications/"></InfoButton>
+            <InfoButton
+              label="Ver Todas"
+              to="classifications/"
+              size="small"
+              borderless
+            ></InfoButton>
           )}
         </CardActions>
       </Card>

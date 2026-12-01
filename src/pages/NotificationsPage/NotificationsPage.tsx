@@ -7,18 +7,31 @@ import {
   CardContent,
   IconButton,
   Tooltip,
-  Box,
 } from "@mui/material";
 import { notificationsHooks } from "../../hooks";
 import { useState } from "react";
-import { getNotificationTypeIcon } from "../../dashboard/config";
+import {
+  getNotificationTypeIcon,
+  NotificationTypeOptions,
+} from "../../dashboard/config";
 import { formatDateTime, formatTimeDifference } from "../../utils/utils";
-import { Delete, KeyboardArrowRight } from "@mui/icons-material";
+import {
+  Delete,
+  KeyboardArrowRight,
+  NotificationsOff,
+} from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import NotificationsFilters from "../../components/filter_drawers/NotificationsFilters";
 import NotificationsOrdering from "../../components/filter_drawers/NotificationsOrdering";
 import { useForm } from "react-hook-form";
+import { ColoredIconBox } from "../../components/icon-utils/boxes";
+
+const notificationFilterDefaults: Record<string, boolean | undefined> =
+  Object.fromEntries([
+    ...NotificationTypeOptions.map((option) => [option.value, false]),
+    ["canRemove", undefined],
+  ]);
 
 const NotificationsPage = (props: { me: any }) => {
   const [page, setPage] = useState<number>(1);
@@ -68,20 +81,17 @@ const NotificationsPage = (props: { me: any }) => {
   const {
     control: filtersControl,
     watch: filtersWatch,
-    setValue: filtersSetValue,
     reset: filtersReset,
-    formState: { errors: filtersErrors, dirtyFields: filtersDirtyFields },
-  } = useForm({
-    defaultValues: {
-      canRemove: undefined,
-    },
+    formState: { dirtyFields: filtersDirtyFields },
+  } = useForm<Record<string, boolean | undefined>>({
+    defaultValues: notificationFilterDefaults,
   });
 
   const {
     control: orderControl,
     watch: orderWatch,
     reset: orderReset,
-    formState: { errors: orderErrors, dirtyFields: orderDirtyFields },
+    formState: { dirtyFields: orderDirtyFields },
   } = useForm({
     defaultValues: {
       notification: "",
@@ -128,26 +138,6 @@ const NotificationsPage = (props: { me: any }) => {
         : undefined,
     );
 
-  function IconBox({ icon }: Readonly<{ icon: React.ReactNode }>) {
-    return (
-      <Box
-        sx={{
-          width: 54,
-          height: 54,
-          borderRadius: 2,
-          bgcolor: "red",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flexShrink: 0,
-          color: "#fff",
-        }}
-      >
-        {icon}
-      </Box>
-    );
-  }
-
   return (
     <>
       <PageInfoCard
@@ -162,34 +152,46 @@ const NotificationsPage = (props: { me: any }) => {
         }
         title="Notificações"
       ></PageInfoCard>
-      <Grid size={12} container m={2} spacing={2}>
+      <Grid
+        size={12}
+        container
+        spacing={2}
+        sx={{ width: "100%", mx: 0, px: { xs: 2, sm: 3 } }}
+      >
         <Grid
-          m={1}
-          container
-          justifyContent={"space-between"}
-          alignItems={"center"}
           size={12}
+          container
+          alignItems="center"
+          justifyContent="space-between"
+          rowGap={1}
+          columnGap={2}
         >
           {isNotificationsLoading ? (
             <Grid
-              height={100}
               container
               justifyContent={"center"}
               alignItems={"center"}
+              sx={{ minHeight: 40 }}
             >
               <CircularProgress />
             </Grid>
           ) : notificationsData?.count === 0 ? null : (
-            <Typography variant="h6" sx={{ color: "gray", ml: 1 }}>
+            <Typography color="text.secondary">
               {notificationsData?.count} Notificação(ões).
             </Typography>
           )}
-          <Grid container spacing={2}>
+          <Grid
+            container
+            spacing={1}
+            alignItems="center"
+            justifyContent={{ xs: "space-between", sm: "flex-end" }}
+            mx={1}
+            size={12}
+          >
             <NotificationsOrdering
               isLoading={isNotificationsLoading}
               control={orderControl}
               reset={orderReset}
-              errors={orderErrors}
               changedCount={orderChangedCount}
               orderFields={orderFields}
               setOrderFields={setOrderFields}
@@ -197,9 +199,7 @@ const NotificationsPage = (props: { me: any }) => {
             <NotificationsFilters
               isLoading={isNotificationsLoading}
               control={filtersControl}
-              setValue={filtersSetValue}
               reset={filtersReset}
-              errors={filtersErrors}
               changedCount={filtersChangedCount}
               setSelectedTypes={setSelectedTypes}
               userRole={props.me.role}
@@ -216,11 +216,26 @@ const NotificationsPage = (props: { me: any }) => {
             <CircularProgress />
           </Grid>
         ) : notificationsData?.count === 0 ? (
-          <Grid mt={1} mb={3} container justifyContent="center" size={12}>
-            <Typography variant="h6" sx={{ color: "gray", mt: 2 }}>
-              Não foram encontrados registos.
-            </Typography>
-          </Grid>
+          <Card
+            variant="outlined"
+            sx={{ borderColor: "divider", width: "100%", mt: 2, mx: 1 }}
+          >
+            <CardContent
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                textAlign: "center",
+                gap: 1,
+                py: 3,
+              }}
+            >
+              <NotificationsOff color="disabled" />
+              <Typography variant="body2" color="textDisabled">
+                Não foram encontradas Notificações.
+              </Typography>
+            </CardContent>
+          </Card>
         ) : (
           <Grid container m={1}>
             {notificationsData?.results.map((item: any, index: any) => (
@@ -238,21 +253,34 @@ const NotificationsPage = (props: { me: any }) => {
                 }}
                 key={index}
               >
-                <CardContent sx={{ pt: 3, pl: 5, pr: 0, display: "flex" }}>
+                <CardContent
+                  sx={{
+                    py: 2,
+                    pl: { xs: 2, md: 4 },
+                    pr: 0,
+                    display: "flex",
+                    "&:last-child": {
+                      paddingBottom: 2,
+                    },
+                  }}
+                >
                   <Grid container alignItems={"center"} pr={1}>
-                    <IconBox
+                    <ColoredIconBox
                       icon={getNotificationTypeIcon(item.type)}
-                    ></IconBox>
+                      bgColor={"red"}
+                      color={"#fff"}
+                      border={"none"}
+                    ></ColoredIconBox>
                   </Grid>
                   <Grid container alignItems={"center"} size={12} px={4}>
                     <Typography width={"100%"}>{item.notification}</Typography>
                     <Typography variant="body2" color="textDisabled">
                       {formatDateTime(item.created_at, "day")} às{" "}
-                      {formatDateTime(item.created_at, "hour")} | (
+                      {formatDateTime(item.created_at, "hour")} (
                       {formatTimeDifference(item.created_at)})
                     </Typography>
                   </Grid>
-                  <Grid borderRadius={5}>
+                  <Grid container alignContent={"space-around"}>
                     <Tooltip title="Remover Notificação" placement="top-start">
                       <span>
                         <IconButton

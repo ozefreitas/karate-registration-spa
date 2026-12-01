@@ -1,5 +1,4 @@
 import {
-  Box,
   Paper,
   Grid,
   TextField,
@@ -7,13 +6,18 @@ import {
   CircularProgress,
   Chip,
   Typography,
+  Checkbox,
+  FormControlLabel,
+  Box,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import {
   Person,
   SportsMartialArts,
   Flag,
   Group,
   ModeStandby,
+  PersonOff,
 } from "@mui/icons-material";
 import { Controller } from "react-hook-form";
 import { KataOptions } from "../../config";
@@ -27,30 +31,7 @@ interface MatchDetailEditCardProps {
   bracketId: number;
   scoring?: boolean;
   team?: boolean;
-}
-
-function IconBox({
-  icon,
-  color,
-}: Readonly<{ icon: React.ReactNode; color: string }>) {
-  return (
-    <Box
-      sx={{
-        width: 48,
-        height: 48,
-        borderRadius: 2,
-        bgcolor: color === "Aka" ? "red" : "transparent",
-        border: color === "Aka" ? "1px solid red" : "1px solid black",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        flexShrink: 0,
-        color: color === "Aka" ? "#fff" : "black",
-      }}
-    >
-      {icon}
-    </Box>
-  );
+  watch?: any;
 }
 
 function InfoRow({
@@ -74,18 +55,57 @@ function InfoRow({
         gap: 2,
         p: 2,
         borderRadius: 3,
-        border: "1px solid #eeeeee",
-        bgcolor: "#fff",
+        border: "1px solid",
+        borderColor: "divider",
+        bgcolor: "background.paper",
       }}
     >
       {reverse ? (
         <>
           {value}
-          <IconBox color={color} icon={icon} />
+          <Box
+            sx={(theme) => ({
+              width: 40,
+              height: 40,
+              borderRadius: 2,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+              bgcolor:
+                color === "Aka"
+                  ? "error.main"
+                  : alpha(theme.palette.text.primary, 0.06),
+              color: color === "Aka" ? "error.contrastText" : "text.primary",
+              border: "1px solid",
+              borderColor: color === "Aka" ? "error.main" : "divider",
+            })}
+          >
+            {icon}
+          </Box>
         </>
       ) : (
         <>
-          <IconBox color={color} icon={icon} />
+          <Box
+            sx={(theme) => ({
+              width: 40,
+              height: 40,
+              borderRadius: 2,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+              bgcolor:
+                color === "Aka"
+                  ? "error.main"
+                  : alpha(theme.palette.text.primary, 0.06),
+              color: color === "Aka" ? "error.contrastText" : "text.primary",
+              border: "1px solid",
+              borderColor: color === "Aka" ? "error.main" : "divider",
+            })}
+          >
+            {icon}
+          </Box>
           {value}
         </>
       )}
@@ -101,6 +121,7 @@ export default function MatchDetailEditCard({
   bracketId,
   scoring,
   team,
+  watch,
 }: Readonly<MatchDetailEditCardProps>) {
   // Retrieve all members inside a given bracked
   const { data: bracketMembersData, isLoading: isBracketMembersLoading } =
@@ -135,8 +156,14 @@ export default function MatchDetailEditCard({
                       : `contender_${color === "Shiro" ? 1 : 2}`
                 }
                 control={control}
+                disabled={watch(
+                  `contender_${color === "Shiro" ? 1 : 2}_present`,
+                )}
                 render={({ field }) => (
                   <TextField
+                    disabled={watch(
+                      `contender_${color === "Shiro" ? 1 : 2}_present`,
+                    )}
                     color="warning"
                     type="text"
                     variant="outlined"
@@ -210,7 +237,7 @@ export default function MatchDetailEditCard({
                           ) : (
                             <MenuItem
                               key="placeholder"
-                              sx={{ color: "lightgrey" }}
+                              sx={{ color: "text.disabled" }}
                               value=""
                             >
                               -- Selecionar --
@@ -261,7 +288,7 @@ export default function MatchDetailEditCard({
                         ) : (
                           <MenuItem
                             key="placeholder"
-                            sx={{ color: "lightgrey" }}
+                            sx={{ color: "text.disabled" }}
                             value=""
                           >
                             -- Selecionar --
@@ -307,9 +334,15 @@ export default function MatchDetailEditCard({
                       ? "kata"
                       : `kata_contender_${color === "Shiro" ? 1 : 2}`
                   }
+                  disabled={watch(
+                    `contender_${color === "Shiro" ? 1 : 2}_present`,
+                  )}
                   control={control}
                   render={({ field }) => (
                     <TextField
+                      disabled={watch(
+                        `contender_${color === "Shiro" ? 1 : 2}_present`,
+                      )}
                       color="warning"
                       type="text"
                       variant={"outlined"}
@@ -322,7 +355,7 @@ export default function MatchDetailEditCard({
                       }}
                       // error={!!errors.kata_contender}
                     >
-                      <MenuItem sx={{ px: 2, color: "lightgrey" }} value="">
+                      <MenuItem sx={{ px: 2, color: "text.disabled" }} value="">
                         -- Selecionar --
                       </MenuItem>
                       {KataOptions.filter((item) => item.value !== "none").map(
@@ -373,10 +406,16 @@ export default function MatchDetailEditCard({
             >
               <Grid container size={10}>
                 <Controller
+                  disabled={watch(
+                    `contender_${color === "Shiro" ? 1 : 2}_present`,
+                  )}
                   name={`flags_contender_${color === "Shiro" ? 1 : 2}`}
                   control={control}
                   render={({ field }) => (
                     <TextField
+                      disabled={watch(
+                        `contender_${color === "Shiro" ? 1 : 2}_present`,
+                      )}
                       color="warning"
                       type="number"
                       variant={"outlined"}
@@ -409,10 +448,16 @@ export default function MatchDetailEditCard({
             >
               <Grid container size={10}>
                 <Controller
+                  disabled={watch(
+                    `contender_${color === "Shiro" ? 1 : 2}_present`,
+                  )}
                   name={`points_contender_${color === "Shiro" ? 1 : 2}`}
                   control={control}
                   render={({ field }) => (
                     <TextField
+                      disabled={watch(
+                        `contender_${color === "Shiro" ? 1 : 2}_present`,
+                      )}
                       color="warning"
                       type="number"
                       variant={"outlined"}
@@ -431,6 +476,49 @@ export default function MatchDetailEditCard({
           reverse={reverse}
         />
       ) : null}
+      <InfoRow
+        color={color}
+        icon={<PersonOff />}
+        value={
+          <Grid
+            container
+            rowGap={1}
+            size={12}
+            justifyContent={"center"}
+            alignItems={"center"}
+          >
+            <Grid container size={10}>
+              <Controller
+                name={
+                  scoring
+                    ? "present"
+                    : `contender_${color === "Shiro" ? 1 : 2}_present`
+                }
+                control={control}
+                render={({ field }) => (
+                  <FormControlLabel
+                    labelPlacement="start"
+                    control={
+                      <Checkbox
+                        sx={{ ml: 2 }}
+                        checked={field.value}
+                        onChange={(e) => field.onChange(e.target.checked)}
+                      />
+                    }
+                    label="Faltou: "
+                    sx={{
+                      justifyContent: "center",
+                      width: "100%",
+                      alignItems: "center",
+                    }}
+                  />
+                )}
+              />
+            </Grid>
+          </Grid>
+        }
+        reverse={reverse}
+      />
     </Grid>
   );
 }

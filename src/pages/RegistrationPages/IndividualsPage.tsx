@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import {
   Card,
   CardContent,
@@ -33,11 +33,12 @@ import {
 
 export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
   const { id: eventId } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [isCategoriesListModalOpen, setIsCategoriesListModalOpen] =
     useState<boolean>(false);
   const [currentDiscipline, setCurrentDiscipline] = useState<string>("");
+  const [currentRegistrationType, setCurrentRegistrationType] =
+    useState<string>("indiv");
   const handleModalClose = () => {
     setIsModalOpen(false);
   };
@@ -57,10 +58,18 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
       props.userRole,
     );
 
-  const chartData = categoryStats?.map((row: any) => ({
-    name: row.discipline_name + " - " + row.category_name,
-    number_registrations: row.member_count,
-  }));
+  const chartData = categoryStats
+    ?.filter((row: any) => {
+      if (currentRegistrationType === "indiv") {
+        return !row.is_team;
+      } else {
+        return row.is_team;
+      }
+    })
+    .map((row: any) => ({
+      name: row.discipline_name + " - " + row.category_name,
+      number_registrations: row.count,
+    }));
 
   const { data: singleEventData, isLoading: isSingleEventLoading } =
     eventsHooks.useFetchSingleEventData(eventId!);
@@ -256,15 +265,15 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
                           color="#fff"
                           bgcolor="#004d1f"
                           sx={{
-                            width: 50,
-                            height: 50,
+                            width: 40,
+                            height: 40,
                             borderRadius: 1.5,
                           }}
                         >
-                          <HowToReg sx={{ fontSize: 28 }} />
+                          <HowToReg sx={{ fontSize: 18 }} />
                         </Grid>
 
-                        <Typography variant="h5" fontWeight="bold">
+                        <Typography variant="h6" fontWeight="bold">
                           Inscrições por Escalão
                         </Typography>
                       </Grid>
@@ -272,11 +281,75 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
                   />
 
                   <CardContent sx={{ width: "100%" }}>
-                    <ResponsiveContainer width="100%" height={400}>
-                      <BarChart data={chartData}>
+                    <Grid size={12} mb={2} container justifyContent={"center"}>
+                      <Box
+                        height={60}
+                        p={2}
+                        gap={2}
+                        bgcolor={"action.hover"}
+                        borderRadius={12}
+                        display={"flex"}
+                        alignItems={"center"}
+                        justifyContent={"space-evenly"}
+                      >
+                        <Button
+                          sx={{ borderRadius: 10 }}
+                          variant="contained"
+                          color={
+                            currentRegistrationType === "indiv"
+                              ? "primary"
+                              : "inherit"
+                          }
+                          onClick={() => {
+                            setCurrentRegistrationType("indiv");
+                          }}
+                        >
+                          Individual
+                        </Button>
+                        <Button
+                          sx={{ borderRadius: 10 }}
+                          variant="contained"
+                          color={
+                            currentRegistrationType === "teams"
+                              ? "primary"
+                              : "inherit"
+                          }
+                          onClick={() => {
+                            setCurrentRegistrationType("teams");
+                          }}
+                        >
+                          Equipas
+                        </Button>
+                      </Box>
+                    </Grid>
+                    <ResponsiveContainer width="100%" height={500}>
+                      <BarChart
+                        data={chartData}
+                        margin={{ top: 5, right: 20, left: 20, bottom: 100 }}
+                      >
                         <CartesianGrid strokeDasharray="1 1" />
-                        <XAxis dataKey="name" />
-                        <YAxis allowDecimals={false} />
+                        <XAxis
+                          dataKey="name"
+                          interval={0}
+                          tick={{ fontSize: 12 }}
+                          angle={-45}
+                          textAnchor="end"
+                          height={70}
+                          label={{
+                            position: "insideBottom",
+                            value: "Escalão",
+                            dy: 100,
+                          }}
+                        />
+                        <YAxis
+                          allowDecimals={false}
+                          label={{
+                            position: "insideTopLeft",
+                            value: "Nº Inscrições",
+                            angle: -90,
+                            dy: 210,
+                          }}
+                        />
                         <RechartToolTip content={CustomTooltip} />
                         <Bar dataKey="number_registrations">
                           {chartData?.map((entry, i) => (
@@ -375,22 +448,22 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
               );
 
               return (
-                <span key={index}>
+                <Grid m={2} key={index}>
                   <Grid
                     size={12}
-                    pr={2}
                     mt={3}
                     container
                     alignItems="center"
                     justifyContent="space-between"
                   >
-                    <Typography p={3} variant="h5" fontWeight="bold">
+                    <Typography my={2} variant="h5" fontWeight="bold">
                       {discipline.name}
                     </Typography>
 
                     <Grid container spacing={2}>
                       {singleEventData?.has_categories && (
                         <Button
+                          size="small"
                           startIcon={<Visibility />}
                           variant="contained"
                           onClick={() =>
@@ -440,34 +513,24 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
                       userRole={props.userRole}
                     />
                   )}
-                </span>
+                </Grid>
               );
             })}
           </>
         )}
       </Grid>
-      <Grid container spacing={2} justifyContent="flex-end" m={4}>
-        {singleEventData?.is_open ? (
+      {singleEventData?.is_open ? (
+        <Grid container spacing={2} justifyContent="flex-end" m={4}>
           <Button
             variant="contained"
-            size="large"
             color="success"
             onClick={() => setIsModalOpen(true)}
             startIcon={<Add />}
           >
             Inscrever
           </Button>
-        ) : null}
-        <Button
-          size={"medium"}
-          type={"submit"}
-          onClick={() => {
-            navigate(`/events/${eventId}/`);
-          }}
-        >
-          Voltar
-        </Button>
-      </Grid>
+        </Grid>
+      ) : null}
       <MembersModal
         isModalOpen={isModalOpen}
         handleModalClose={handleModalClose}

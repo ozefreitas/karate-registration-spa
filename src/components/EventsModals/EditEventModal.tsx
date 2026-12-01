@@ -85,7 +85,7 @@ export default function EditEventModal(
       keepMounted
       open={props.isOpen}
       onClose={props.handleClose}
-      maxWidth="md"
+      maxWidth="sm"
       fullWidth
       slots={{
         transition: Transition,

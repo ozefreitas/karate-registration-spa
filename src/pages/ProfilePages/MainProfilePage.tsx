@@ -22,11 +22,31 @@ import { Controller, useForm } from "react-hook-form";
 import { useEffect, useRef, useState } from "react";
 import stringAvatar from "../../dashboard/utils/avatarColor";
 import { useNavigate } from "react-router-dom";
+import { authHooks, profileHooks } from "../../hooks";
+
+type ProfileFormData = {
+  first_name: string;
+  last_name: string;
+  email_contact: string;
+  contact: string;
+  cellphone_number: string;
+  username: string;
+  location: string;
+  old_password: string;
+  new_password: string;
+  new_password2: string;
+  bio: string;
+};
 
 const MainProfilePage = (props: { user: any }) => {
   const navigate = useNavigate();
+  const [showOldPassword, setShowOldPassword] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [showPassword2, setShowPassword2] = useState<boolean>(false);
+
+  const handleClickShowOldPassword = () => {
+    setShowOldPassword((prev) => !prev);
+  };
 
   const handleClickShowPassword = () => {
     setShowPassword((prev) => !prev);
@@ -41,9 +61,12 @@ const MainProfilePage = (props: { user: any }) => {
   const {
     control,
     watch,
+    handleSubmit,
     setValue,
+    setError,
+    reset,
     formState: { errors },
-  } = useForm({
+  } = useForm<ProfileFormData>({
     defaultValues: {
       first_name: "",
       last_name: "",
@@ -52,15 +75,31 @@ const MainProfilePage = (props: { user: any }) => {
       cellphone_number: "",
       username: "",
       location: "",
-      password: "",
-      password2: "",
+      old_password: "",
+      new_password: "",
+      new_password2: "",
       bio: "",
     },
   });
 
-  useEffect(() => {}, []);
+  const updatePassword = authHooks.useCreateNewPasswordRequest();
+  const updateProfile = profileHooks.useUpdateProfile();
 
-  //   const uploadPersonProfilePicture = membersHooks.usePatchMemberData();
+  useEffect(() => {
+    reset({
+      first_name: props.user?.first_name ?? "",
+      last_name: props.user?.last_name ?? "",
+      email_contact: props.user?.email_contact ?? "",
+      contact: props.user?.contact?.toString() ?? "",
+      cellphone_number: props.user?.cellphone_number?.toString() ?? "",
+      username: props.user?.username ?? "",
+      location: props.user?.address ?? "",
+      old_password: "",
+      new_password: "",
+      new_password2: "",
+      bio: props.user?.bio ?? "",
+    });
+  }, [props.user, reset]);
 
   const avatarData = stringAvatar(props.user?.username, 174, "any");
 
@@ -75,24 +114,66 @@ const MainProfilePage = (props: { user: any }) => {
     setSelectedFile(file);
   };
 
-  const onSubmit = () => {
+  const onSubmit = (data: ProfileFormData) => {
     const formData = new FormData();
+    formData.append("first_name", data.first_name);
+    formData.append("last_name", data.last_name);
+    formData.append("email_contact", data.email_contact);
+    formData.append("contact", data.contact);
+    formData.append("cellphone_number", data.cellphone_number);
+    formData.append("address", data.location);
+    formData.append("bio", data.bio);
     if (selectedFile) {
       formData.append("profile_image", selectedFile);
     }
-    // uploadPersonProfilePicture.mutate({
-    //   personId: memberId!,
-    //   data: formData,
-    // });
+    updateProfile.mutate(formData, {
+      onSuccess: () => setSelectedFile(undefined),
+    });
+  };
+
+  const onPasswordSubmit = (data: {
+    old_password: string;
+    new_password: string;
+    new_password2: string;
+  }) => {
+    if (watch("old_password") === "") {
+      setError("old_password", { message: "Este campo é obrigatório." });
+      return;
+    }
+    if (watch("new_password") === "") {
+      setError("new_password", { message: "Este campo é obrigatório." });
+      return;
+    }
+    if (watch("new_password2") === "") {
+      setError("new_password2", { message: "Este campo é obrigatório." });
+      return;
+    }
+    updatePassword.mutate(
+      { data: data },
+      {
+        onSuccess: () => {
+          setValue("old_password", "");
+          setValue("new_password", "");
+          setValue("new_password2", "");
+        },
+      },
+    );
   };
 
   const previewUrl = selectedFile ? URL.createObjectURL(selectedFile) : null;
   return (
     <Grid>
-      <PageInfoCard description="" title="Meu Perfil"></PageInfoCard>
-      <Grid container justifyContent={"flex-end"}>
+      <PageInfoCard
+        description="Aqui poderá alterar algumas das definições do seu perfil, assim como alterar a sua palavra-passe e ver as suas notificações."
+        title="Meu Perfil"
+      ></PageInfoCard>
+      <Grid
+        container
+        mr={{ xs: 1, sm: 2, md: 4 }}
+        mb={2}
+        justifyContent={"flex-end"}
+      >
         <Button
-          sx={{ mr: 6 }}
           size="large"
           variant="contained"
           color="info"
@@ -101,477 +182,553 @@ const MainProfilePage = (props: { user: any }) => {
           Notificações
         </Button>
       </Grid>
-      <FormCard
-        title="Informações do Clube"
-        subheader="Modifique as credênciais do seu Clube"
-        actions={true}
-      >
-        <Grid
-          p={2}
-          size={2}
-          height={"100%"}
-          container
-          justifyContent={"center"}
+      <Grid container spacing={2} mx={{ xs: 1, sm: 2, md: 4 }}>
+        <FormCard
+          title="Informações do Clube"
+          subheader="Modifique as credênciais do seu Clube"
+          actions={true}
+          handleSubmit={handleSubmit(onSubmit)}
         >
-          <Tooltip
-            placement="top"
-            disableHoverListener={props.user?.role === "main_admin"}
-            title={
-              props.user?.profile_image || previewUrl
-                ? "Alterar Foto"
-                : "Adicionar Foto"
-            }
+          <Grid
+            p={2}
+            size={{ xs: 12, lg: 2 }}
+            height={"100%"}
+            container
+            spacing={2}
+            justifyContent={"center"}
           >
-            <Avatar
-              src={previewUrl || props.user?.profile_image || undefined}
-              {...avatarData}
-              onMouseEnter={() => {
-                if (props.user.role !== "main_admin") {
-                  setIsHovered(true);
-                }
-              }}
-              onMouseLeave={() => {
-                if (props.user.role !== "main_admin") {
-                  setIsHovered(false);
-                }
-              }}
-              onClick={() => {
-                if (props.user.role !== "main_admin") {
-                  handleAvatarClick();
-                }
-              }}
+            <Tooltip
+              placement="top"
+              disableHoverListener={props.user?.role === "main_admin"}
+              title={
+                props.user?.profile_image || previewUrl
+                  ? "Alterar Foto"
+                  : "Adicionar Foto"
+              }
             >
-              {isHovered ? (
-                <PhotoCamera sx={{ color: "white" }} />
-              ) : (
-                !previewUrl && !props.user?.profile_image && avatarData.children
-              )}
-            </Avatar>
-          </Tooltip>
-          {previewUrl !== null && props.user.role !== "main_admin" ? (
-            <Grid container justifyContent={"center"} spacing={1} mt={2}>
-              <Chip
-                color="success"
-                sx={{ p: 1 }}
-                onClick={() => {
-                  onSubmit();
+              <Avatar
+                src={previewUrl || props.user?.profile_image || undefined}
+                {...avatarData}
+                onMouseEnter={() => {
+                  if (props.user.role !== "main_admin") {
+                    setIsHovered(true);
+                  }
                 }}
-                clickable
-                icon={<Check />}
-                size="small"
-                label="Confirmar"
-              ></Chip>
-              <Chip
-                color="error"
-                sx={{ p: 1 }}
-                onClick={() => {
-                  setSelectedFile(undefined);
+                onMouseLeave={() => {
+                  if (props.user.role !== "main_admin") {
+                    setIsHovered(false);
+                  }
                 }}
-                clickable
-                icon={<Cancel />}
-                size="small"
-                label="Cancelar"
-              ></Chip>
+                onClick={() => {
+                  if (props.user.role !== "main_admin") {
+                    handleAvatarClick();
+                  }
+                }}
+              >
+                {isHovered ? (
+                  <PhotoCamera sx={{ color: "white" }} />
+                ) : (
+                  !previewUrl &&
+                  !props.user?.profile_image &&
+                  avatarData.children
+                )}
+              </Avatar>
+            </Tooltip>
+            {previewUrl !== null && props.user.role !== "main_admin" ? (
+              <Grid
+                container
+                justifyContent={"center"}
+                alignItems={"center"}
+                spacing={1}
+              >
+                <Chip
+                  color="success"
+                  onClick={() => {
+                    handleSubmit(onSubmit)();
+                  }}
+                  clickable
+                  icon={<Check />}
+                  label="Confirmar"
+                ></Chip>
+                <Chip
+                  color="error"
+                  onClick={() => {
+                    setSelectedFile(undefined);
+                  }}
+                  clickable
+                  icon={<Cancel />}
+                  label="Cancelar"
+                ></Chip>
+              </Grid>
+            ) : null}
+          </Grid>
+          <Grid
+            p={1}
+            mt={{ xs: 2, lg: 0 }}
+            size={{ xs: 12, lg: 10 }}
+            container
+            spacing={3}
+          >
+            <Grid size={12}>
+              <Controller
+                name="username"
+                disabled
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    disabled
+                    color="warning"
+                    variant={"outlined"}
+                    label="Nome de Utilizador (Nome do Clube)"
+                    fullWidth
+                    {...field}
+                    onChange={(e) => {
+                      field.onChange(e);
+                    }}
+                    error={!!errors.username}
+                  />
+                )}
+              />
             </Grid>
-          ) : null}
-        </Grid>
-        <Grid p={2} size={10} container spacing={4}>
-          <Grid size={12}>
-            <Controller
-              name="username"
-              disabled
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  disabled
-                  color="warning"
-                  variant={"outlined"}
-                  label="Nome de Utilizador (Nome do Clube)"
-                  fullWidth
-                  {...field}
-                  onChange={(e) => {
-                    field.onChange(e);
-                  }}
-                  error={!!errors.username}
-                />
-              )}
-            />
-          </Grid>
-          <Grid size={6}>
-            <Controller
-              name="first_name"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  color="warning"
-                  variant={"outlined"}
-                  label="Primeiro Nome"
-                  fullWidth
-                  required
-                  {...field}
-                  slotProps={{
-                    input: {
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            disabled={watch("first_name") === ""}
-                            onClick={() => setValue("first_name", "")}
-                            edge="end"
-                            aria-label="toggle password visibility"
-                          >
-                            <Clear
-                              color={
-                                watch("first_name") === ""
-                                  ? "disabled"
-                                  : "error"
-                              }
-                            ></Clear>
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                  onChange={(e) => {
-                    field.onChange(e);
-                  }}
-                  error={!!errors.first_name}
-                  helperText={errors.first_name?.message}
-                />
-              )}
-            />
-          </Grid>
-          <Grid size={6}>
-            <Controller
-              name="last_name"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  color="warning"
-                  variant={"outlined"}
-                  label="Último Nome"
-                  fullWidth
-                  required
-                  {...field}
-                  slotProps={{
-                    input: {
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            disabled={watch("last_name") === ""}
-                            onClick={() => setValue("last_name", "")}
-                            edge="end"
-                            aria-label="toggle password visibility"
-                          >
-                            <Clear
-                              color={
-                                watch("last_name") === "" ? "disabled" : "error"
-                              }
-                            ></Clear>
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                  onChange={(e) => {
-                    field.onChange(e);
-                  }}
-                  error={!!errors.last_name}
-                  helperText={errors.last_name?.message}
-                />
-              )}
-            />
-          </Grid>
-          <Grid size={6}>
-            <Controller
-              name="email_contact"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  color="warning"
-                  variant={"outlined"}
-                  label="Email de contacto"
-                  fullWidth
-                  {...field}
-                  slotProps={{
-                    input: {
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            disabled={watch("email_contact") === ""}
-                            onClick={() => setValue("email_contact", "")}
-                            edge="end"
-                            aria-label="toggle password visibility"
-                          >
-                            <Clear
-                              color={
-                                watch("email_contact") === ""
-                                  ? "disabled"
-                                  : "error"
-                              }
-                            ></Clear>
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                  onChange={(e) => {
-                    field.onChange(e);
-                  }}
-                  error={!!errors.email_contact}
-                  helperText={errors.email_contact?.message}
-                />
-              )}
-            />
-          </Grid>
-          <Grid size={6}>
-            <Controller
-              name="contact"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  color="warning"
-                  variant={"outlined"}
-                  type="number"
-                  label="Contacto telefónico"
-                  fullWidth
-                  {...field}
-                  slotProps={{
-                    input: {
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            disabled={watch("contact") === ""}
-                            onClick={() => setValue("contact", "")}
-                            edge="end"
-                            aria-label="toggle password visibility"
-                          >
-                            <Clear
-                              color={
-                                watch("contact") === "" ? "disabled" : "error"
-                              }
-                            ></Clear>
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                  onChange={(e) => {
-                    field.onChange(e);
-                  }}
-                  error={!!errors.contact}
-                  helperText={errors.contact?.message}
-                />
-              )}
-            />
-          </Grid>
-          <Grid size={6}>
-            <Controller
-              name="cellphone_number"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  color="warning"
-                  variant={"outlined"}
-                  type="number"
-                  label="Contacto Pessoal"
-                  fullWidth
-                  {...field}
-                  slotProps={{
-                    input: {
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            disabled={watch("cellphone_number") === ""}
-                            onClick={() => setValue("cellphone_number", "")}
-                            edge="end"
-                            aria-label="toggle password visibility"
-                          >
-                            <Clear
-                              color={
-                                watch("cellphone_number") === ""
-                                  ? "disabled"
-                                  : "error"
-                              }
-                            ></Clear>
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                  onChange={(e) => {
-                    field.onChange(e);
-                  }}
-                  error={!!errors.cellphone_number}
-                  helperText={errors.cellphone_number?.message}
-                />
-              )}
-            />
-          </Grid>
-          <Grid size={6}>
-            <Controller
-              name="location"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  color="warning"
-                  variant={"outlined"}
-                  label="Morada"
-                  fullWidth
-                  required
-                  {...field}
-                  slotProps={{
-                    input: {
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            disabled={watch("location") === ""}
-                            onClick={() => setValue("location", "")}
-                            edge="end"
-                            aria-label="toggle password visibility"
-                          >
-                            <Clear
-                              color={
-                                watch("location") === "" ? "disabled" : "error"
-                              }
-                            ></Clear>
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                  onChange={(e) => {
-                    field.onChange(e);
-                  }}
-                  error={!!errors.location}
-                  helperText={errors.location?.message}
-                />
-              )}
-            />
-          </Grid>
-        </Grid>
-      </FormCard>
-      <FormCard title="Bio" subheader="Escreva algo sobre o seu Clube" actions>
-        <Grid size={12}>
-          <Controller
-            name="bio"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                color="warning"
-                variant={"outlined"}
-                label="Bio"
-                placeholder="Primeiro Clube de Karate em ... fundado em ..."
-                fullWidth
-                multiline
-                minRows={4}
-                maxRows={8}
-                {...field}
-                slotProps={{
-                  input: {
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          disabled={watch("bio") === ""}
-                          onClick={() => setValue("bio", "")}
-                          edge="end"
-                          aria-label="toggle password visibility"
-                        >
-                          <Clear
-                            color={watch("bio") === "" ? "disabled" : "error"}
-                          ></Clear>
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-                onChange={(e) => {
-                  field.onChange(e);
-                }}
-                error={!!errors.bio}
-                helperText={errors.bio?.message}
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Controller
+                name="first_name"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    color="warning"
+                    variant={"outlined"}
+                    label="Primeiro Nome"
+                    fullWidth
+                    required
+                    {...field}
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              disabled={watch("first_name") === ""}
+                              onClick={() => setValue("first_name", "")}
+                              edge="end"
+                              aria-label="toggle password visibility"
+                            >
+                              <Clear
+                                color={
+                                  watch("first_name") === ""
+                                    ? "disabled"
+                                    : "error"
+                                }
+                              ></Clear>
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                    onChange={(e) => {
+                      field.onChange(e);
+                    }}
+                    error={!!errors.first_name}
+                    helperText={errors.first_name?.message}
+                  />
+                )}
               />
-            )}
-          />
-        </Grid>
-      </FormCard>
-      <FormCard
-        title="Definições de Autenticação"
-        subheader="Escreva algo sobre o seu Clube"
-        actions
-      >
-        <Grid p={2} size={6}>
-          <Controller
-            name="password"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                label="Palavra-Passe"
-                color="warning"
-                variant={"outlined"}
-                type={showPassword ? "text" : "password"}
-                fullWidth
-                {...field}
-                onChange={(e) => {
-                  field.onChange(e);
-                }}
-                slotProps={{
-                  input: {
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          onClick={handleClickShowPassword}
-                          edge="end"
-                          aria-label="toggle password visibility"
-                        >
-                          {showPassword ? <VisibilityOff /> : <Visibility />}
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-                error={!!errors.password}
-                helperText={errors.password?.message}
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Controller
+                name="last_name"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    color="warning"
+                    variant={"outlined"}
+                    label="Último Nome"
+                    fullWidth
+                    required
+                    {...field}
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              disabled={watch("last_name") === ""}
+                              onClick={() => setValue("last_name", "")}
+                              edge="end"
+                              aria-label="toggle password visibility"
+                            >
+                              <Clear
+                                color={
+                                  watch("last_name") === ""
+                                    ? "disabled"
+                                    : "error"
+                                }
+                              ></Clear>
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                    onChange={(e) => {
+                      field.onChange(e);
+                    }}
+                    error={!!errors.last_name}
+                    helperText={errors.last_name?.message}
+                  />
+                )}
               />
-            )}
-          />
-        </Grid>
-        <Grid p={2} size={6}>
-          <Controller
-            name="password2"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                label="Confirmar Palavra-Passe"
-                color="warning"
-                variant={"outlined"}
-                type={showPassword2 ? "text" : "password"}
-                fullWidth
-                {...field}
-                onChange={(e) => {
-                  field.onChange(e);
-                }}
-                slotProps={{
-                  input: {
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          onClick={handleClickShowPassword2}
-                          edge="end"
-                          aria-label="toggle password visibility"
-                        >
-                          {showPassword2 ? <VisibilityOff /> : <Visibility />}
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-                error={!!errors.password2}
-                helperText={errors.password2?.message}
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Controller
+                name="email_contact"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    color="warning"
+                    variant={"outlined"}
+                    label="Email de contacto"
+                    fullWidth
+                    {...field}
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              disabled={watch("email_contact") === ""}
+                              onClick={() => setValue("email_contact", "")}
+                              edge="end"
+                              aria-label="toggle password visibility"
+                            >
+                              <Clear
+                                color={
+                                  watch("email_contact") === ""
+                                    ? "disabled"
+                                    : "error"
+                                }
+                              ></Clear>
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                    onChange={(e) => {
+                      field.onChange(e);
+                    }}
+                    error={!!errors.email_contact}
+                    helperText={errors.email_contact?.message}
+                  />
+                )}
               />
-            )}
-          />
-        </Grid>
-      </FormCard>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Controller
+                name="contact"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    color="warning"
+                    variant={"outlined"}
+                    type="number"
+                    label="Contacto telefónico"
+                    fullWidth
+                    {...field}
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              disabled={watch("contact") === ""}
+                              onClick={() => setValue("contact", "")}
+                              edge="end"
+                              aria-label="toggle password visibility"
+                            >
+                              <Clear
+                                color={
+                                  watch("contact") === "" ? "disabled" : "error"
+                                }
+                              ></Clear>
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                    onChange={(e) => {
+                      field.onChange(e);
+                    }}
+                    error={!!errors.contact}
+                    helperText={errors.contact?.message}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Controller
+                name="cellphone_number"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    color="warning"
+                    variant={"outlined"}
+                    type="number"
+                    label="Contacto Pessoal"
+                    fullWidth
+                    {...field}
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              disabled={watch("cellphone_number") === ""}
+                              onClick={() => setValue("cellphone_number", "")}
+                              edge="end"
+                              aria-label="toggle password visibility"
+                            >
+                              <Clear
+                                color={
+                                  watch("cellphone_number") === ""
+                                    ? "disabled"
+                                    : "error"
+                                }
+                              ></Clear>
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                    onChange={(e) => {
+                      field.onChange(e);
+                    }}
+                    error={!!errors.cellphone_number}
+                    helperText={errors.cellphone_number?.message}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Controller
+                name="location"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    color="warning"
+                    variant={"outlined"}
+                    label="Morada"
+                    fullWidth
+                    required
+                    {...field}
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              disabled={watch("location") === ""}
+                              onClick={() => setValue("location", "")}
+                              edge="end"
+                              aria-label="toggle password visibility"
+                            >
+                              <Clear
+                                color={
+                                  watch("location") === ""
+                                    ? "disabled"
+                                    : "error"
+                                }
+                              ></Clear>
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                    onChange={(e) => {
+                      field.onChange(e);
+                    }}
+                    error={!!errors.location}
+                    helperText={errors.location?.message}
+                  />
+                )}
+              />
+            </Grid>
+          </Grid>
+        </FormCard>
+        <FormCard
+          title="Bio"
+          subheader="Escreva algo sobre o seu Clube"
+          actions
+          handleSubmit={handleSubmit(onSubmit)}
+        >
+          <Grid size={12} m={1}>
+            <Controller
+              name="bio"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  color="warning"
+                  variant={"outlined"}
+                  label="Bio"
+                  placeholder="Primeiro Clube de Karate em ... fundado em ..."
+                  fullWidth
+                  multiline
+                  minRows={4}
+                  maxRows={8}
+                  {...field}
+                  slotProps={{
+                    input: {
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <IconButton
+                            disabled={watch("bio") === ""}
+                            onClick={() => setValue("bio", "")}
+                            edge="end"
+                            aria-label="toggle password visibility"
+                          >
+                            <Clear
+                              color={watch("bio") === "" ? "disabled" : "error"}
+                            ></Clear>
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                    },
+                  }}
+                  onChange={(e) => {
+                    field.onChange(e);
+                  }}
+                  error={!!errors.bio}
+                  helperText={errors.bio?.message}
+                />
+              )}
+            />
+          </Grid>
+        </FormCard>
+        <FormCard
+          title="Definições de Autenticação"
+          subheader="Altere a sua palavra passe"
+          actions
+          handleSubmit={handleSubmit(onPasswordSubmit)}
+        >
+          <Grid container spacing={3} m={1} size={12}>
+            <Grid size={12}>
+              <Controller
+                name="old_password"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    label="Palavra-Passe Atual"
+                    color="warning"
+                    required
+                    variant={"outlined"}
+                    type={showOldPassword ? "text" : "password"}
+                    fullWidth
+                    {...field}
+                    onChange={(e) => {
+                      field.onChange(e);
+                    }}
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              onClick={handleClickShowOldPassword}
+                              edge="end"
+                              aria-label="toggle password visibility"
+                            >
+                              {showPassword ? (
+                                <VisibilityOff />
+                              ) : (
+                                <Visibility />
+                              )}
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                    error={!!errors.old_password}
+                    helperText={errors.old_password?.message}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid size={6}>
+              <Controller
+                name="new_password"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    label="Nova Palavra-Passe"
+                    color="warning"
+                    required
+                    variant={"outlined"}
+                    type={showPassword ? "text" : "password"}
+                    fullWidth
+                    {...field}
+                    onChange={(e) => {
+                      field.onChange(e);
+                    }}
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              onClick={handleClickShowPassword}
+                              edge="end"
+                              aria-label="toggle password visibility"
+                            >
+                              {showPassword ? (
+                                <VisibilityOff />
+                              ) : (
+                                <Visibility />
+                              )}
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                    error={!!errors.new_password}
+                    helperText={errors.new_password?.message}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid size={6}>
+              <Controller
+                name="new_password2"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    label="Confirmar Palavra-Passe"
+                    color="warning"
+                    required
+                    variant={"outlined"}
+                    type={showPassword2 ? "text" : "password"}
+                    fullWidth
+                    {...field}
+                    onChange={(e) => {
+                      field.onChange(e);
+                    }}
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              onClick={handleClickShowPassword2}
+                              edge="end"
+                              aria-label="toggle password visibility"
+                            >
+                              {showPassword2 ? (
+                                <VisibilityOff />
+                              ) : (
+                                <Visibility />
+                              )}
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                    error={!!errors.new_password2}
+                    helperText={errors.new_password2?.message}
+                  />
+                )}
+              />
+            </Grid>
+          </Grid>
+        </FormCard>
+      </Grid>
       {/* hidden file input */}
       <input
         ref={fileInputRef}

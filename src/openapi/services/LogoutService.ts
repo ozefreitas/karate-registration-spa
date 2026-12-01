@@ -8,7 +8,7 @@ import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class LogoutService {
     /**
-     * Logs out the authenticated user by deleting their auth token.
+     * Revokes the current JWT refresh token.
      * @returns LogoutResponse
      * @throws ApiError
      */

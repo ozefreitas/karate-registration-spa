@@ -55,7 +55,7 @@ export default function RulesPage(props: Readonly<{ userRole: string }>) {
   };
 
   return (
-    <div>
+    <Grid>
       <PageInfoCard
         description={
           ["main_admin", "superuser", "single_admin"].includes(
@@ -78,7 +78,7 @@ export default function RulesPage(props: Readonly<{ userRole: string }>) {
         }
         title="Sorteios"
       ></PageInfoCard>
-      <Grid container size={12}>
+      <Grid container size={12} spacing={2}>
         <FormCard title="Ficheiro">
           <Grid
             container
@@ -136,8 +136,9 @@ export default function RulesPage(props: Readonly<{ userRole: string }>) {
                   handleModalOpen={handleDeleteModalOpen}
                 ></DeleteButton>
                 <AddButton
-                  label="Gerar novo documento"
+                  label="Gerar novo documento PDF"
                   size="medium"
+                  borderless
                   disabled={bracketsData?.length === 0}
                   action={handleDownloadPdf}
                 ></AddButton>
@@ -166,6 +167,6 @@ export default function RulesPage(props: Readonly<{ userRole: string }>) {
         isModalOpen={isProblemModalOpen}
         location="draw"
       ></ComunicateProblemModal>
-    </div>
+    </Grid>
   );
 }

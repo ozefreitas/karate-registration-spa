@@ -31,8 +31,11 @@ import {
   Logout,
   Refresh,
   Home,
+  OpenInNew,
+  DarkMode,
+  LightMode,
 } from "@mui/icons-material";
-import { useNavigate, Link } from "react-router-dom";
+import { useLocation, useNavigate, Link } from "react-router-dom";
 import {
   breadcrumbsConvertion,
   getNotificationTypeIcon,
@@ -42,10 +45,15 @@ import stringAvatar from "../../dashboard/utils/avatarColor";
 import { useAuth } from "../../access/GlobalAuthProvider";
 import { adminHooks, notificationsHooks, authHooks } from "../../hooks";
 import { formatTimeDifference } from "../../utils/utils";
+import { ColoredIconBox } from "../icon-utils/boxes";
+import { useThemeMode } from "../../theme/useThemeMode";
 
 export default function Header(props: Readonly<{ me: any }>) {
   const navigate = useNavigate();
+  const routeLocation = useLocation();
+  const { mode, toggleColorMode } = useThemeMode();
   const [currentSeason, setCurrentSeason] = useState<string>("");
+  const isLoginPage = routeLocation.pathname.replace(/\/+$/, "") === "/login";
 
   const { user, isAuthenticated } = useAuth();
 
@@ -123,26 +131,6 @@ export default function Header(props: Readonly<{ me: any }>) {
     (item) => item.title === "Não permitido" && item.link === "unauthorized/",
   );
 
-  function IconBox({ icon }: Readonly<{ icon: React.ReactNode }>) {
-    return (
-      <Box
-        sx={{
-          width: 40,
-          height: 40,
-          borderRadius: 2,
-          bgcolor: "red",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flexShrink: 0,
-          color: "#fff",
-        }}
-      >
-        {icon}
-      </Box>
-    );
-  }
-
   return (
     <>
       <Box sx={{ flexGrow: 1 }}>
@@ -150,88 +138,88 @@ export default function Header(props: Readonly<{ me: any }>) {
           sx={{
             borderRadius: 4,
             width: "99%",
-            margin: "auto",
-            backgroundColor: "#5a5a5a",
+            backgroundColor: (theme) =>
+              theme.palette.mode === "dark" ? "#242424" : "#5a5a5a",
           }}
           position="static"
         >
-          <Toolbar>
-            <a href="/">
-              <Grid
-                sx={{
-                  transition: "transform 0.3s ease-in-out",
-                  "&:hover": {
-                    transform: "scale(1.1)",
-                  },
-                }}
-              >
+          <Toolbar
+            sx={{
+              width: { xs: "100%", sm: "auto" },
+              flexWrap: { xs: "wrap", sm: "nowrap" },
+              gap: { xs: 1, sm: 2 },
+              p: { xs: 1, sm: 2 },
+              justifyContent: { xs: "center", sm: "space-between" },
+            }}
+          >
+            <Grid
+              sx={{
+                transition: "transform 0.3s ease-in-out",
+                "&:hover": {
+                  transform: "scale(1.1)",
+                },
+                flexShrink: 1,
+              }}
+            >
+              <a href="/">
                 <img
                   style={{
-                    width: "250px",
-                    margin: "10px",
-                    marginTop: 30,
+                    width: "clamp(150px, 18vw, 250px)",
+                    margin: "10px 20px 10px 0",
+                    marginTop: 10,
                     marginLeft: 0,
                     marginRight: 20,
-                    marginBottom: 30,
+                    marginBottom: 10,
                   }}
                   src={fighttecLogo}
                   alt=""
                 />
-              </Grid>
-            </a>
-            <img src={skipLogo} style={{ width: 80 }} alt="" />
-            <Typography
-              pl={1}
-              variant="h6"
-              component="div"
-              sx={{ flexGrow: 1 }}
-            ></Typography>
-            <Stack alignItems="center" direction="row" spacing={3}>
+              </a>
+              <img
+                src={skipLogo}
+                style={{ width: "clamp(50px, 6vw, 80px)", flexShrink: 1 }}
+                alt=""
+              />
+            </Grid>
+            <Stack
+              alignItems="center"
+              direction="row"
+              rowGap={2}
+              spacing={{ xs: 1, sm: 2 }}
+              sx={{
+                flexWrap: "wrap",
+                justifyContent: { xs: "center", sm: "flex-end" },
+                minWidth: 0,
+                width: { xs: "100%", sm: "auto" },
+                px: { xs: 1, sm: 0 },
+                pb: { xs: 1, sm: 0 },
+                boxSizing: "border-box",
+              }}
+            >
+              <Tooltip
+                title={
+                  mode === "dark" ? "Ativar modo claro" : "Ativar modo escuro"
+                }
+              >
+                <IconButton
+                  onClick={toggleColorMode}
+                  color="inherit"
+                  aria-label={
+                    mode === "dark" ? "Ativar modo claro" : "Ativar modo escuro"
+                  }
+                >
+                  {mode === "dark" ? <LightMode /> : <DarkMode />}
+                </IconButton>
+              </Tooltip>
               {currentSeason === "" ? null : (
                 <Chip
-                  sx={{ p: 2 }}
+                  sx={{ p: 1 }}
                   color="info"
+                  size="small"
                   label={`Época: ${currentSeason}`}
                 ></Chip>
               )}
-              {props.me?.role === undefined ? null : (
-                <Tooltip
-                  title={"Consultar planos"}
-                  disableHoverListener={["superuser", "main_admin"].includes(
-                    props.me?.role,
-                  )}
-                >
-                  <span>
-                    <Button
-                      onClick={() => {
-                        if (
-                          !["superuser", "main_admin"].includes(props.me?.role)
-                        ) {
-                          navigate("/pricing/");
-                        }
-                      }}
-                      color="warning"
-                      variant="contained"
-                      disableRipple
-                      disableFocusRipple
-                      disableElevation
-                      size="large"
-                    >
-                      {props.me?.role === "main_admin" ||
-                      props.me?.role === "single_admin"
-                        ? `ADMIN - ${import.meta.env.VITE_DISPLAY_BUTTON_SIGLA}`
-                        : props.me?.role === "superuser"
-                          ? "SUPER ADMIN"
-                          : props.me?.role === "free_club"
-                            ? "CLUBE - GRÁTIS"
-                            : props.me?.role === "subed_club"
-                              ? `CLUBE - PREMIUM - ${props.me.tier}`
-                              : "TÉCNICO"}
-                    </Button>
-                  </span>
-                </Tooltip>
-              )}
-              <Grid container>
+              <Grid container spacing={1}>
                 {location.pathname.startsWith("/profile/list") ? null : (
                   <IconButton
                     onClick={(event) => {
@@ -240,7 +228,6 @@ export default function Header(props: Readonly<{ me: any }>) {
                       }
                     }}
                     size="small"
-                    sx={{ ml: 2 }}
                     aria-controls={
                       openNotifications ? "notification-menu" : undefined
                     }
@@ -254,19 +241,19 @@ export default function Header(props: Readonly<{ me: any }>) {
                             color="error"
                             badgeContent={notificationData?.total}
                             max={9}
+                            sx={{
+                              "& .MuiBadge-badge": {
+                                minWidth: 16,
+                                height: 16,
+                                padding: "0 3px",
+                                fontSize: "0.65rem",
+                              },
+                            }}
                           >
                             <Avatar
                               sx={{
-                                height:
-                                  notificationData?.total === 0 ||
-                                  notificationData === null
-                                    ? null
-                                    : 50,
-                                width:
-                                  notificationData?.total === 0 ||
-                                  notificationData === null
-                                    ? null
-                                    : 50,
+                                height: 32,
+                                width: 32,
                                 bgcolor: notificationError
                                   ? "red"
                                   : notificationData?.total === 0 ||
@@ -280,13 +267,13 @@ export default function Header(props: Readonly<{ me: any }>) {
                                   height:
                                     notificationData?.total === 0 ||
                                     notificationData === null
-                                      ? 20
-                                      : 25,
+                                      ? 14
+                                      : 16,
                                   width:
                                     notificationData?.total === 0 ||
                                     notificationData === null
-                                      ? 20
-                                      : 25,
+                                      ? 14
+                                      : 16,
                                 }}
                               />
                             </Avatar>
@@ -296,7 +283,7 @@ export default function Header(props: Readonly<{ me: any }>) {
                     ) : null}
                   </IconButton>
                 )}
-                {isAuthenticated ? (
+                {isAuthenticated && !isLoginPage ? (
                   <IconButton
                     onClick={(event) => {
                       if (isAuthenticated) {
@@ -304,45 +291,46 @@ export default function Header(props: Readonly<{ me: any }>) {
                       }
                     }}
                     size="small"
-                    sx={{ ml: 2 }}
                     aria-controls={open ? "account-menu" : undefined}
                     aria-haspopup="true"
                     aria-expanded={open ? "true" : undefined}
                   >
-                    <Grid container gap={3}>
-                      <Tooltip title="Conta" placement="top">
+                    <Grid container>
+                      <Tooltip title="A sua Conta" placement="top">
                         <span>
                           <Avatar
-                            {...stringAvatar(
-                              user?.username!,
-                              undefined,
-                              "allow",
-                            )}
+                            {...stringAvatar(user?.username!, 32, "allow")}
                           ></Avatar>
                         </span>
                       </Tooltip>
                     </Grid>
                   </IconButton>
-                ) : (
-                  <Grid container spacing={2}>
+                ) : !isLoginPage ? (
+                  <Grid
+                    container
+                    spacing={1}
+                    sx={{ justifyContent: "flex-end", flexWrap: "wrap" }}
+                  >
                     <Button
                       variant="contained"
                       color="error"
+                      size="large"
                       onClick={() => navigate("/login/")}
+                      sx={{
+                        borderRadius: 2,
+                        boxShadow: "none",
+                        fontWeight: 700,
+                        textTransform: "none",
+                        "&:hover": {
+                          boxShadow: 2,
+                          bgcolor: "error.dark",
+                        },
+                      }}
                     >
-                      Login
+                      Iniciar sessão
                     </Button>
-                    {props.me?.data.role === "single_admin" ? null : (
-                      <Button
-                        variant="contained"
-                        color="secondary"
-                        onClick={() => navigate("/request_account/")}
-                      >
-                        Pedir Conta
-                      </Button>
-                    )}
                   </Grid>
-                )}
+                ) : null}
               </Grid>
             </Stack>
           </Toolbar>
@@ -385,10 +373,39 @@ export default function Header(props: Readonly<{ me: any }>) {
         transformOrigin={{ horizontal: "right", vertical: "top" }}
         anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
       >
-        <MenuItem divider sx={{ p: 2 }}>
-          Bem-vindo&nbsp;
-          <Typography style={{ fontWeight: 1000 }}>{user?.username}</Typography>
+        <MenuItem
+          divider
+          // disabled={["superuser", "main_admin"].includes(props.me?.role)}
+          sx={{ p: 2 }}
+          onClick={() => {
+            if (!["superuser", "main_admin"].includes(props.me?.role)) {
+              navigate("/pricing/");
+            }
+          }}
+        >
+          <Grid container spacing={1}>
+            <Grid container spacing={0}>
+              <Typography>Bem-vindo&nbsp;</Typography>
+              <Typography style={{ fontWeight: 1000 }}>
+                {user?.username}
+              </Typography>
+            </Grid>
+            <Typography>.</Typography>
+            <Typography color="textDisabled">
+              {props.me?.role === "main_admin" ||
+              props.me?.role === "single_admin"
+                ? `ADMIN - ${import.meta.env.VITE_DISPLAY_BUTTON_SIGLA}`
+                : props.me?.role === "superuser"
+                  ? "SUPER ADMIN"
+                  : props.me?.role === "free_club"
+                    ? "CLUBE - GRÁTIS"
+                    : props.me?.role === "subed_club"
+                      ? `CLUBE - PREMIUM - ${props.me.tier}`
+                      : "TÉCNICO"}
+            </Typography>
+          </Grid>
         </MenuItem>
+
         <MenuItem
           selected={location.pathname.startsWith("/profile")}
           sx={{ p: 2 }}
@@ -400,7 +417,7 @@ export default function Header(props: Readonly<{ me: any }>) {
           <Avatar /> Perfil
         </MenuItem>
         <MenuItem sx={{ p: 2 }} onClick={handleLogOut}>
-          <Logout sx={{ m: 0, mr: 1 }} /> Logout
+          <Logout sx={{ m: 0, mr: 1 }} /> Terminar Sessão
         </MenuItem>
       </Menu>
       <Menu
@@ -413,7 +430,11 @@ export default function Header(props: Readonly<{ me: any }>) {
           paper: {
             elevation: 0,
             sx: {
-              overflow: "visible",
+              width: { xs: "calc(100vw - 32px)", sm: 420 },
+              maxWidth: "calc(100vw - 16px)",
+              maxHeight: "calc(100vh - 96px)",
+              overflowX: "hidden",
+              overflowY: "auto",
               filter: "drop-shadow(0px 2px 8px rgba(0,0,0,0.32))",
               mt: 1.5,
               "& .MuiAvatar-root": {
@@ -450,6 +471,7 @@ export default function Header(props: Readonly<{ me: any }>) {
             display: "flex",
             gap: 1,
             justifyContent: "space-between",
+            flexWrap: "wrap",
           }}
         >
           Notificações Recentes
@@ -472,11 +494,7 @@ export default function Header(props: Readonly<{ me: any }>) {
         ) : notificationError ? (
           axios.isAxiosError(notificationError) &&
           notificationError.response?.status === 401 ? (
-            <ListItem disablePadding sx={{ m: 0 }}>
-              <ListItemButton disabled sx={{ m: 0, pb: 0, pl: 5 }}>
-                <ListItemText primary={"Sem sessão iniciada. Faça Login."} />
-              </ListItemButton>
-            </ListItem>
+            <Typography>Sem sessão iniciada. Faça Login</Typography>
           ) : axios.isAxiosError(notificationError) &&
             notificationError.response?.status === 403 ? (
             <MenuItem divider>
@@ -498,13 +516,20 @@ export default function Header(props: Readonly<{ me: any }>) {
             </MenuItem>
           )
         ) : notificationData?.total === 0 ? (
-          <MenuItem divider>
-            <ListItemButton disabled sx={{ m: 0, p: 3 }}>
-              <ListItemText primary={"De momento não tem notificações."} />
-            </ListItemButton>
+          <MenuItem disabled divider>
+            <Typography color="textDisabled" p={1} variant="subtitle1">
+              De momento não tem notificações
+            </Typography>
           </MenuItem>
         ) : (
-          <List sx={{ display: "flex", flexDirection: "column", p: 0 }}>
+          <List
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              p: 0,
+              width: "100%",
+            }}
+          >
             {notificationData?.response.map((noti, index: number) => (
               <MenuItem
                 divider={
@@ -514,11 +539,16 @@ export default function Header(props: Readonly<{ me: any }>) {
                 onClick={(e) => e.stopPropagation()}
                 key={index}
               >
-                <ListItem disablePadding sx={{ width: 700, mb: 0 }}>
+                <ListItem
+                  disablePadding
+                  sx={{ width: "100%", minWidth: 0, mb: 0 }}
+                >
                   <ListItemIcon sx={{ px: 1 }}>
-                    <IconBox
+                    <ColoredIconBox
+                      bgColor={"red"}
+                      color={"#fff"}
                       icon={getNotificationTypeIcon(noti.type!)}
-                    ></IconBox>
+                    ></ColoredIconBox>
                   </ListItemIcon>
                   <ListItemText
                     sx={{
@@ -526,6 +556,7 @@ export default function Header(props: Readonly<{ me: any }>) {
                       pl: 3,
                       pr: 3,
                       "& .MuiListItemText-secondary": {
+                        fontSize: "0.65rem",
                         whiteSpace: "normal",
                         overflowWrap: "break-word",
                         wordBreak: "break-word",
@@ -560,16 +591,13 @@ export default function Header(props: Readonly<{ me: any }>) {
         <MenuItem
           disabled={notificationData?.total === 0 || notificationError !== null}
           onClick={() => navigate("/profile/list_notifications/")}
-          sx={{ p: 2, display: "flex", justifyContent: "center", gap: 3 }}
+          sx={{ p: 1.5, display: "flex", justifyContent: "center", gap: 2 }}
         >
           <Typography>Abrir todas as Notificações </Typography>
+          <OpenInNew fontSize="small"></OpenInNew>
           {notificationData?.total! > 5 ? (
             <Typography color="textDisabled">
-              (+ {notificationData?.total! - 5}{" "}
-              {notificationData?.total! - 5 === 1
-                ? "notificação"
-                : "notificações"}
-              )
+              (+ {notificationData?.total! - 5})
             </Typography>
           ) : null}
         </MenuItem>
@@ -578,28 +606,35 @@ export default function Header(props: Readonly<{ me: any }>) {
         <Breadcrumbs
           sx={{
             p: 3,
-            pb: 1,
+            pb: 0,
             display: "flex",
             alignItems: "stretch",
-            height: 80,
+            position: "sticky",
+            top: 0,
+            zIndex: (theme) => theme.zIndex.appBar - 1,
+            backgroundColor: "background.default",
           }}
         >
           {breadcrumbs.length === 0 ? (
             ""
           ) : (
-            <Link to={"/"}>
-              <Home color="error"></Home>
+            <Link to={"/"} style={{ display: "flex", alignItems: "center" }}>
+              <Home
+                color="error"
+                fontSize="small"
+                sx={{ m: 0, display: "block" }}
+              ></Home>
             </Link>
           )}
           {breadcrumbs.map((b, index) =>
             index === breadcrumbs.length - 1 ? (
-              <Typography key={index}>
+              <Typography key={index} variant="caption">
                 {b.title.charAt(0).toUpperCase() + b.title.slice(1)}
               </Typography>
             ) : (
               <Box key={index}>
                 <Link to={b.link}>
-                  <Typography color="red">
+                  <Typography color="red" variant="caption">
                     {b.title.charAt(0).toUpperCase() + b.title.slice(1)}
                   </Typography>
                 </Link>

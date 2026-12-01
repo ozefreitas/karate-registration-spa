@@ -1,22 +1,23 @@
 import { useParams, useSearchParams } from "react-router-dom";
 import { drawsHooks } from "../../hooks";
 import {
+  Alert,
   Box,
   Button,
+  Card,
+  CardContent,
   Chip,
   CircularProgress,
   Grid,
   IconButton,
   InputAdornment,
-  ListItem,
-  ListItemText,
   MenuItem,
   Tab,
   Tabs,
   TextField,
-  Tooltip,
   Typography,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import {
   AccountTree,
@@ -26,13 +27,13 @@ import {
   East,
   FileDownload,
   FormatListNumbered,
-  LiveTv,
   Merge,
-  Settings,
   SettingsBackupRestore,
   Sports,
   SportsScore,
+  ViewAgenda,
   Visibility,
+  VisibilityOff,
 } from "@mui/icons-material";
 import FormCard from "../../dashboard/FormCard";
 import { Controller, useForm } from "react-hook-form";
@@ -43,10 +44,15 @@ import SingleTeamContenderCard from "../../components/DynamicView/SingleTeamCont
 import { RoundsOptions } from "../../config";
 import SectionHeader from "../../components/Header/SectionHeader";
 import { useQueryClient } from "@tanstack/react-query";
-import ScoringEntryInfoModal from "../../components/DrawModals/ScoringEntryInfoModal";
+import ScoringEntryModal from "../../components/DrawModals/ScoringEntryModal";
 import { callNotiStack } from "../../utils/utils";
 import { useSnackbar } from "notistack";
 import MergeBracketModal from "../../components/DrawModals/MergeBracketModal";
+import ReGenBracketDrawModal from "../../components/DrawModals/ReGenBracketDrawModal";
+import GroupsListing from "./GroupsListing";
+import MatchCard from "../../components/DynamicView/MatchCard";
+import BracketRegistrationsModal from "../../components/DrawModals/BracketRegistrationsModal";
+import MatchActions from "./MatchActions";
 
 export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
   const [tab, setTab] = useState(0);
@@ -74,9 +80,12 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
   const { enqueueSnackbar } = useSnackbar();
   const [isMatchInfoModalOpen, setIsMatchInfoModalOpen] =
     useState<boolean>(false);
-  const [isScoringEntryInfoModalOpen, setIsScoringEntryInfoModalOpen] =
+  const [isScoringEntryModalOpen, setIsScoringEntryModalOpen] =
     useState<boolean>(false);
   const [isMergeModalOpen, setIsMergeModalOpen] = useState<boolean>(false);
+  const [isReGenModalOpen, setIsReGenModalOpen] = useState<boolean>(false);
+  const [isRegistrationsModalOpen, setIsRegistrationsModalOpen] =
+    useState<boolean>(false);
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
   const [isTeam, setIsTeam] = useState<boolean>(false);
   const [selectedForInfo, setSelectedForInfo] = useState<number | undefined>(
@@ -104,7 +113,9 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
   const {
     control: eventMetadataControl,
     setValue,
+    setError,
     watch,
+    clearErrors,
     formState: { errors },
   } = useForm({
     defaultValues: {
@@ -119,7 +130,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
       newParams.delete("bracket");
       setSearchParams(newParams);
     } else {
-      setValue("bracket", paramBracket);
+      setValue("bracket", String(paramBracket));
     }
     if (paramTab === "") {
       newParams.delete("tab");
@@ -147,26 +158,43 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
     setSelectedForInfo(scoringEntryId);
     setIsEditMode(isEdit);
     setIsTeam(isTeam);
-    setIsScoringEntryInfoModalOpen(true);
+    setIsScoringEntryModalOpen(true);
   };
 
   const handleScoringModalClose = () => {
-    setIsScoringEntryInfoModalOpen(false);
+    setIsScoringEntryModalOpen(false);
   };
 
   const { data: bracketsData } = drawsHooks.useBracketsData(eventId!);
+  const selectedBracket = bracketsData?.find(
+    (item) => watch("bracket") === String(item.id),
+  );
+  const isClubUser = ["free_club", "subed_club"].includes(props.userRole);
+  const isPrivateBracketForClub =
+    (isClubUser || props.userRole === undefined) &&
+    selectedBracket?.public === false;
+  const visibleBracketId =
+    isClubUser && selectedBracket?.public !== true ? "" : watch("bracket");
   const {
     data: matchesData,
     isLoading: isMatchesLoading,
     error: matchesError,
     refetch: matchesRefetch,
-  } = drawsHooks.useEventMatchesData(watch("bracket"), eventId!);
+  } = drawsHooks.useEventMatchesData(visibleBracketId, eventId!);
+
+  const isLiga =
+    bracketsData?.find((item) => watch("bracket") === String(item.id))
+      ?.draw_type === "Liga";
+
   const {
     data: scoringEntriesData,
     isLoading: isScoringEntriesLoading,
     error: scoringEntriesError,
-    refetch: scoringEntriesRefetch,
-  } = drawsHooks.useEventScoringEntriesData(watch("bracket"), eventId!);
+  } = drawsHooks.useEventScoringEntriesData(
+    visibleBracketId,
+    eventId!,
+    !isLiga,
+  );
 
   const rounds = [...new Set(matchesData?.map((m) => m.round_number))].sort(
     (a, b) => b - a,
@@ -175,7 +203,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
   const has_finals = scoringEntriesData?.length !== 0;
 
   const endBracket = drawsHooks.useOfficializeBracket();
-  const generateBracketDraw = drawsHooks.useGenerateBracketDraw();
+  const patchBracketPublic = drawsHooks.usePatchBracketPublic();
 
   const patchOngoingMatch = drawsHooks.usePatchMatch(props.userRole);
   const patchOngoingScoringEntry = drawsHooks.usePatchScoringEntry(
@@ -238,6 +266,58 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
     setIsMergeModalOpen(false);
   };
 
+  const handleReGenModalOpen = () => {
+    setIsReGenModalOpen(true);
+  };
+
+  const handleReGenModalClose = () => {
+    setIsReGenModalOpen(false);
+  };
+
+  const canEdit = !["subed_club", "free_club", undefined].includes(
+    props.userRole,
+  );
+
+  const renderMatchActions = (match: any) => (
+    <MatchActions
+      canEdit={canEdit}
+      ongoing={Boolean(match.ongoing)}
+      liveDisabled={
+        !match.ongoing &&
+        match.winner !== null &&
+        (match.kataresult === null || match.kumiteresult === null)
+      }
+      onEdit={() => handleModalOpen(match.id, true)}
+      onToggleLive={() =>
+        patchOngoingMatch.mutate({
+          matchId: Number(match.id),
+          data: { ongoing: !match.ongoing },
+        })
+      }
+      onView={() => handleModalOpen(match.id, false)}
+    />
+  );
+
+  const isTeamBracket = Boolean(selectedBracket?.is_team);
+
+  const renderScoringActions = (
+    entry: NonNullable<typeof scoringEntriesData>[number],
+  ) => (
+    <MatchActions
+      canEdit={canEdit}
+      ongoing={Boolean(entry.ongoing)}
+      viewDisabled={isTeamBracket ? entry.team == null : entry.person == null}
+      onEdit={() => handleScoringModalOpen(entry.id, true, isTeamBracket)}
+      onToggleLive={() =>
+        patchOngoingScoringEntry.mutate({
+          scoringEntryId: Number(entry.id),
+          data: { ongoing: !entry.ongoing },
+        })
+      }
+      onView={() => handleScoringModalOpen(entry.id, false, isTeamBracket)}
+    />
+  );
+
   return (
     <>
       <PageInfoCard
@@ -289,6 +369,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                 {...field}
                 onChange={(e) => {
                   field.onChange(e);
+                  clearErrors("bracket");
                   changeBracket(e.target.value);
                 }}
                 error={!!errors.bracket}
@@ -301,22 +382,46 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                     -- Selecionar --
                   </MenuItem>
                 )}
-                {bracketsData?.map((item, index) => (
-                  <MenuItem key={index} value={item.id}>
-                    <Grid px={1} container spacing={2} alignItems={"center"}>
-                      <Typography>{item.name}</Typography>
-                      {item.officialized_at === null ? null : (
+                {bracketsData?.map((item) => (
+                  <MenuItem key={item.id} value={String(item.id)}>
+                    <Grid p={1} container spacing={1} alignItems={"center"}>
+                      <Typography mr={1}>{item.name}</Typography>
+                      <Chip
+                        color="secondary"
+                        size="small"
+                        label={`Tipo de Sorteio: ${item.draw_type}`}
+                        variant="outlined"
+                      ></Chip>
+                      {item.is_team && (
                         <Chip
+                          color="info"
                           size="small"
-                          color="success"
-                          label="Realizado"
+                          variant="outlined"
+                          label="Equipas"
                         ></Chip>
                       )}
                       {item.has_only_scoring_rounds && (
                         <Chip
                           color="warning"
                           size="small"
+                          variant="outlined"
                           label="Final Direta"
+                        ></Chip>
+                      )}
+                      {item.officialized_at === null ? null : (
+                        <Chip
+                          size="small"
+                          variant="outlined"
+                          color="success"
+                          label="Realizado"
+                        ></Chip>
+                      )}
+                      {!item.public && (
+                        <Chip
+                          size="small"
+                          variant="outlined"
+                          color="error"
+                          label="Privado"
                         ></Chip>
                       )}
                     </Grid>
@@ -334,7 +439,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
             container
             justifyContent={"flex-end"}
             m={2}
-            spacing={2}
+            spacing={1}
           >
             {["superuser", "main_admin"].includes(props.userRole) ? (
               <>
@@ -342,13 +447,10 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                   startIcon={<SettingsBackupRestore> </SettingsBackupRestore>}
                   variant="contained"
                   color="warning"
+                  size="small"
                   disabled={watch("bracket") === ""}
                   onClick={() => {
-                    generateBracketDraw.mutate({
-                      bracketId: Number(watch("bracket")),
-                      data: {},
-                    });
-                    setValue("bracket", "");
+                    handleReGenModalOpen();
                   }}
                 >
                   Regenerar Escalão
@@ -356,6 +458,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                 <Button
                   startIcon={<Merge> </Merge>}
                   variant="contained"
+                  size="small"
                   color="secondary"
                   disabled={watch("bracket") === ""}
                   onClick={() => {
@@ -366,9 +469,36 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                 </Button>
               </>
             ) : null}
+            {["main_admin", "single_admin", "superuser"].includes(
+              props.userRole,
+            ) && (
+              <Button
+                startIcon={
+                  selectedBracket?.public ? <VisibilityOff /> : <Visibility />
+                }
+                variant="contained"
+                size="small"
+                color={selectedBracket?.public ? "error" : "success"}
+                disabled={!selectedBracket || patchBracketPublic.isPending}
+                onClick={() => {
+                  if (!selectedBracket) return;
+                  patchBracketPublic.mutate({
+                    bracketId: selectedBracket.id,
+                    isPublic: !selectedBracket.public,
+                  });
+                }}
+              >
+                {patchBracketPublic.isPending
+                  ? "A atualizar..."
+                  : selectedBracket?.public
+                    ? "Tornar privado"
+                    : "Tornar público"}
+              </Button>
+            )}
             <Button
               startIcon={<FileDownload> </FileDownload>}
               variant="contained"
+              size="small"
               color="success"
               disabled={watch("bracket") === ""}
               onClick={handleDownloadRegistrationsFile}
@@ -376,8 +506,19 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
               Exportar Escalão
             </Button>
             <Button
+              startIcon={<ViewAgenda> </ViewAgenda>}
+              variant="contained"
+              size="small"
+              color="info"
+              disabled={watch("bracket") === "" || !selectedBracket}
+              onClick={() => setIsRegistrationsModalOpen(true)}
+            >
+              Ver inscritos
+            </Button>
+            <Button
               startIcon={<SportsScore> </SportsScore>}
               variant="contained"
+              size="small"
               disabled={watch("bracket") === ""}
               onClick={() => {
                 endBracket.mutate({
@@ -391,15 +532,93 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
           </Grid>
         )}
       </FormCard>
-      {isMatchesLoading ? (
+
+      {watch("bracket") === "" ? (
+        <Card
+          variant="outlined"
+          sx={{ borderColor: "divider", borderRadius: 3, m: 4 }}
+        >
+          <CardContent
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              textAlign: "center",
+              py: 4,
+            }}
+          >
+            <Typography color="textDisabled">
+              Comece por selecionar um Escalão no campo de cima.
+            </Typography>
+          </CardContent>
+        </Card>
+      ) : isPrivateBracketForClub ? (
+        <Card
+          variant="outlined"
+          sx={{ borderColor: "divider", borderRadius: 3, m: 4 }}
+        >
+          <CardContent sx={{ textAlign: "center", py: 4 }}>
+            <Typography color="text.secondary">
+              Este escalão está restrito e as partidas não estão disponíveis de
+              momento.
+            </Typography>
+          </CardContent>
+        </Card>
+      ) : isLiga ? (
+        isMatchesLoading ? (
+          <Grid mt={5} container size={12} justifyContent={"center"}>
+            <CircularProgress />
+          </Grid>
+        ) : matchesError ? (
+          <Grid
+            my={3}
+            container
+            justifyContent="center"
+            direction="column"
+            size={12}
+          >
+            <Typography variant="body2" color="textDisabled">
+              Ocorreu um erro ao encontrar as Partidas disponíveis para o
+              Escalão selecionado, tente mais tarde ou contacte um
+              administrador.
+            </Typography>
+            <Button onClick={() => matchesRefetch()}>Refrescar</Button>
+          </Grid>
+        ) : (
+          <GroupsListing
+            matches={matchesData?.map((match) => ({
+              ...match,
+              group: match.group ?? null,
+              group_number:
+                match.group_number == null ? null : Number(match.group_number),
+              contender_1: match.contender_1 ?? null,
+              contender_2: match.contender_2 ?? null,
+              contender_1_dorsal: match.contender_1_dorsal ?? null,
+              contender_2_dorsal: match.contender_2_dorsal ?? null,
+            }))}
+            canEdit={
+              !["subed_club", "free_club", undefined].includes(props.userRole)
+            }
+            onOpenMatch={handleModalOpen}
+            userRole={props.userRole}
+          />
+        )
+      ) : isMatchesLoading || isScoringEntriesLoading ? (
         <Grid mt={5} container size={12} justifyContent={"center"}>
           <CircularProgress />
         </Grid>
-      ) : matchesError ? (
-        <Grid my={3} container justifyContent="center" size={12}>
-          <ListItem sx={{ textAlign: "center" }}>
-            <ListItemText primary="Ocorreu um erro ao encontrar as Partidas disponíveis para o Escalão selecionado, tente mais tarde ou contacte um administrador."></ListItemText>
-          </ListItem>
+      ) : matchesError || scoringEntriesError ? (
+        <Grid
+          my={3}
+          container
+          justifyContent="center"
+          direction="column"
+          size={12}
+        >
+          <Typography variant="body2" color="textDisabled">
+            Ocorreu um erro ao encontrar as Partidas disponíveis para o Escalão
+            selecionado, tente mais tarde ou contacte um administrador.
+          </Typography>
           <Button onClick={() => matchesRefetch()}>Refrescar</Button>
         </Grid>
       ) : rounds.length === 0 && !has_finals ? null : (
@@ -423,264 +642,283 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
             <Tab
               icon={<AccountTree />}
               label="Eliminatórias"
-              sx={{ fontSize: 15, mx: 2 }}
+              sx={{ fontSize: 13 }}
             />
             <Tab
               icon={<FormatListNumbered />}
               label="Finais"
-              sx={{ fontSize: 15 }}
+              sx={{ fontSize: 13 }}
             />
           </Tabs>
-          {rounds.length !== 0 && tab === 0 && matchesData?.length !== 0 ? (
-            <Grid
-              ref={gridRef}
-              overflow={"auto"}
-              onScroll={handleScroll}
-              m={6}
-              px={6}
-              py={3}
-              sx={{
-                maskImage:
-                  "linear-gradient(to left, transparent 0%, black 5%, black 95%, transparent 100%)",
-                "&::-webkit-scrollbar": {
-                  height: 5,
-                },
-                "&::-webkit-scrollbar-track": {
-                  background: "#f1f1f1",
-                },
-                "&::-webkit-scrollbar-thumb": {
-                  background: "#888",
-                  borderRadius: 10,
-                },
-              }}
+          {tab === 0 && (scoringEntriesData?.length ?? 0) > 0 && (
+            <Alert
+              severity="info"
+              icon={<FormatListNumbered />}
+              sx={{ mx: 3, mt: 2, alignItems: "center" }}
+              action={
+                <Button
+                  color="inherit"
+                  size="small"
+                  endIcon={<East />}
+                  onClick={() => {
+                    setTab(1);
+                    changeTab("1");
+                    window.scrollTo(0, 600);
+                  }}
+                  sx={{
+                    px: 1,
+                    textTransform: "none",
+                    fontWeight: 700,
+                    boxShadow: "none",
+                  }}
+                >
+                  Ver Finais
+                </Button>
+              }
             >
-              <Box sx={{ width: "80%", position: "absolute" }}>
-                <Box
-                  onClick={() =>
-                    gridRef.current?.scrollBy({
-                      left: -300,
-                      behavior: "smooth",
-                    })
-                  }
-                  sx={{
-                    position: "fixed",
-                    left: 200,
-                    top: 300,
-                    zIndex: 1,
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    background:
-                      "linear-gradient(to right, rgba(255,255,255,0.9) 45%, transparent 100%)",
-                  }}
-                >
-                  {canScrollLeft && (
-                    <Box
-                      sx={{
-                        position: "absolute",
-                        zIndex: 1,
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        width: 38,
-                        height: 38,
-                        borderRadius: "50%",
-                        bgcolor: "error.main",
-                        boxShadow: 3,
-                        color: "white",
-                        transition: "0.2s",
-                        "&:hover": {
-                          bgcolor: "error.dark",
-                          boxShadow: 6,
-                          transform: "scale(1.1)",
-                        },
-                      }}
-                    >
-                      <ArrowBackIos
-                        fontSize="small"
-                        sx={{ color: "text.secondary", ml: 0.8 }}
-                      />
-                    </Box>
-                  )}
-                </Box>
-
-                <Box
-                  onClick={() =>
-                    gridRef.current?.scrollBy({ left: 300, behavior: "smooth" })
-                  }
-                  sx={{
-                    position: "fixed",
-                    top: 300,
-                    right: 150,
-                    zIndex: 1,
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    background:
-                      "linear-gradient(to left, rgba(255,255,255,0.9) 45%, transparent 100%)",
-                  }}
-                >
-                  {canScrollRight && (
-                    <Box
-                      sx={{
-                        position: "absolute",
-                        zIndex: 1,
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        width: 38,
-                        height: 38,
-                        borderRadius: "50%",
-                        bgcolor: "error.main",
-                        boxShadow: 3,
-                        color: "white",
-                        transition: "0.2s",
-                        "&:hover": {
-                          bgcolor: "error.dark",
-                          boxShadow: 6,
-                          transform: "scale(1.1)",
-                        },
-                      }}
-                    >
-                      <ArrowForwardIos
-                        fontSize="small"
-                        sx={{ color: "text.secondary" }}
-                      />
-                    </Box>
-                  )}
-                </Box>
-              </Box>
-
+              Os vencedores seguem para as Finais, no separador "Finais".
+            </Alert>
+          )}
+          <Card sx={{ m: { xs: 2, sm: 3, md: 4 } }}>
+            {rounds.length !== 0 && tab === 0 && matchesData?.length !== 0 ? (
               <Grid
-                container
-                alignItems={"center"}
-                size={12}
-                spacing={15}
-                width={"fit-content"}
-                wrap="nowrap"
+                ref={gridRef}
+                overflow={"auto"}
+                onScroll={handleScroll}
+                m={2}
+                px={6}
+                py={3}
+                sx={{
+                  maskImage:
+                    "linear-gradient(to left, transparent 0%, black 5%, black 95%, transparent 100%)",
+                  "&::-webkit-scrollbar": {
+                    height: 5,
+                  },
+                  "&::-webkit-scrollbar-track": {
+                    background: "#f1f1f1",
+                  },
+                  "&::-webkit-scrollbar-thumb": {
+                    background: "#888",
+                    borderRadius: 10,
+                  },
+                }}
               >
-                {rounds.map((roundNumber, index: number) => (
-                  <Fragment key={index}>
-                    <Grid size={5} container pb={5} sx={{ minWidth: 550 }}>
-                      <Grid
-                        size={12}
-                        sx={{ minWidth: 300 }}
-                        container
-                        spacing={8}
-                        direction={"column"}
+                <Box sx={{ width: "80%", position: "absolute" }}>
+                  <Box
+                    onClick={() =>
+                      gridRef.current?.scrollBy({
+                        left: -300,
+                        behavior: "smooth",
+                      })
+                    }
+                    sx={{
+                      position: "fixed",
+                      left: 200,
+                      top: 300,
+                      zIndex: 1,
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      background: (theme) =>
+                        `linear-gradient(to right, ${alpha(theme.palette.background.paper, 0.45)} 45%, transparent 100%)`,
+                    }}
+                  >
+                    {canScrollLeft && (
+                      <Box
+                        sx={{
+                          position: "absolute",
+                          zIndex: 1,
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: 36,
+                          height: 36,
+                          borderRadius: "50%",
+                          bgcolor: (theme) =>
+                            alpha(theme.palette.background.paper, 0.16),
+                          backdropFilter: "blur(5px)",
+                          WebkitBackdropFilter: "blur(5px)",
+                          boxShadow:
+                            "0 4px 12px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.16)",
+                          transition: "0.2s",
+                          "&:hover": {
+                            bgcolor: (theme) =>
+                              alpha(theme.palette.background.paper, 0.25),
+                            boxShadow:
+                              "0 6px 16px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.2)",
+                            transform: "scale(1.1)",
+                          },
+                        }}
                       >
-                        <Grid px={2} size={12} container alignItems={"center"}>
-                          <SectionHeader
-                            title={
-                              RoundsOptions.find(
-                                (item) => Number(item.value) === roundNumber,
-                              )?.label!
-                            }
-                            icon={<Sports sx={{ fontSize: 22 }} />}
-                          ></SectionHeader>
-                        </Grid>
-                        {matchesData
-                          ?.filter((item) => item.round_number === roundNumber)
-                          .map((match, index: number) => {
-                            const is2Winner = isKata
-                              ? match.winner?.id === match.contender_2?.id &&
-                                match.kataresult?.flags_contender_2! >
-                                  match.kataresult?.flags_contender_1!
-                              : match.winner?.id === match.contender_2?.id &&
-                                match.kumiteresult?.points_contender_2! >
-                                  match.kumiteresult?.points_contender_1!;
-                            const is2WinnerTeam = isKata
-                              ? match.team_winner?.id ===
+                        <ArrowBackIos
+                          fontSize="small"
+                          sx={{ color: "text.secondary", ml: 0.8 }}
+                        />
+                      </Box>
+                    )}
+                  </Box>
+
+                  <Box
+                    onClick={() =>
+                      gridRef.current?.scrollBy({
+                        left: 300,
+                        behavior: "smooth",
+                      })
+                    }
+                    sx={{
+                      position: "fixed",
+                      top: 300,
+                      right: 150,
+                      zIndex: 1,
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      background: (theme) =>
+                        `linear-gradient(to left, ${alpha(theme.palette.background.paper, 0.45)} 45%, transparent 100%)`,
+                    }}
+                  >
+                    {canScrollRight && (
+                      <Box
+                        sx={{
+                          position: "absolute",
+                          zIndex: 1,
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: 36,
+                          height: 36,
+                          borderRadius: "50%",
+                          bgcolor: (theme) =>
+                            alpha(theme.palette.background.paper, 0.16),
+                          backdropFilter: "blur(5px)",
+                          WebkitBackdropFilter: "blur(5px)",
+                          boxShadow:
+                            "0 4px 12px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.16)",
+                          transition: "0.2s",
+                          "&:hover": {
+                            bgcolor: (theme) =>
+                              alpha(theme.palette.background.paper, 0.25),
+                            boxShadow:
+                              "0 6px 16px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.2)",
+                            transform: "scale(1.1)",
+                          },
+                        }}
+                      >
+                        <ArrowForwardIos
+                          fontSize="small"
+                          sx={{ color: "text.secondary" }}
+                        />
+                      </Box>
+                    )}
+                  </Box>
+                </Box>
+
+                <Grid
+                  container
+                  alignItems={"center"}
+                  size={12}
+                  spacing={5}
+                  width={"fit-content"}
+                  wrap="nowrap"
+                >
+                  {rounds.map((roundNumber, index: number) => (
+                    <Fragment key={index}>
+                      <Grid container pb={5} sx={{ minWidth: 350 }}>
+                        <Grid
+                          size={12}
+                          sx={{ minWidth: 200 }}
+                          container
+                          spacing={5}
+                          direction={"column"}
+                        >
+                          <Grid px={2} container alignItems={"center"}>
+                            <SectionHeader
+                              title={
+                                RoundsOptions.find(
+                                  (item) => Number(item.value) === roundNumber,
+                                )?.label ?? ""
+                              }
+                              icon={<Sports sx={{ fontSize: 22 }} />}
+                            ></SectionHeader>
+                          </Grid>
+                          {matchesData
+                            ?.filter(
+                              (item) => item.round_number === roundNumber,
+                            )
+                            .map((match, index: number) => {
+                              const flagsOrPoints = isKata
+                                ? {
+                                    c1: match.kataresult?.flags_contender_1,
+                                    c2: match.kataresult?.flags_contender_2,
+                                  }
+                                : {
+                                    c1: match.kumiteresult?.points_contender_1,
+                                    c2: match.kumiteresult?.points_contender_2,
+                                  };
+
+                              const is2WinnerTeam =
+                                match.team_winner?.id ===
                                   match.team_contender_2?.id &&
-                                match.kataresult?.flags_contender_2! >
-                                  match.kataresult?.flags_contender_1!
-                              : match.team_winner?.id ===
-                                  match.team_contender_2?.id &&
-                                match.kumiteresult?.points_contender_2! >
-                                  match.kumiteresult?.points_contender_1!;
-                            const isOngoing = match.ongoing;
-                            const matchFinished = isKata
-                              ? (!match.ongoing &&
-                                  match.kataresult?.flags_contender_2 != null &&
-                                  match.kataresult?.flags_contender_1 != null &&
-                                  match.winner !== null) ||
-                                (!match.ongoing &&
-                                  match.kataresult === null &&
-                                  match.winner !== null)
-                              : (!match.ongoing &&
-                                  match.kumiteresult?.points_contender_2 !=
-                                    null &&
-                                  match.kumiteresult?.points_contender_1 !=
-                                    null &&
-                                  match.winner !== null) ||
-                                (!match.ongoing &&
-                                  match.kumiteresult === null &&
-                                  match.winner !== null);
-                            const teamMatchFinished = isKata
-                              ? (!match.ongoing &&
-                                  match.kataresult?.flags_contender_2 != null &&
-                                  match.kataresult?.flags_contender_1 != null &&
-                                  match.team_winner !== null) ||
-                                (!match.ongoing &&
-                                  match.kataresult === null &&
-                                  match.team_winner !== null)
-                              : (!match.ongoing &&
-                                  match.kumiteresult?.points_contender_2 !=
-                                    null &&
-                                  match.kumiteresult?.points_contender_1 !=
-                                    null &&
-                                  match.team_winner !== null) ||
-                                (!match.ongoing &&
-                                  match.kumiteresult === null &&
-                                  match.team_winner !== null);
-                            const isFirstRound = roundNumber === rounds[0];
-                            return (
-                              <Grid container size={12} spacing={2} key={index}>
-                                {roundNumber === 0 && (
-                                  <Grid
-                                    container
-                                    size={12}
-                                    justifyContent={"flex-end"}
-                                  >
-                                    <Box
-                                      sx={{
-                                        width: "fit-content",
-                                        border: "1px solid #1976d2",
-                                        fontSize: 14,
-                                        px: 1,
-                                        py: 0.5,
-                                        borderRadius: 3,
-                                      }}
+                                flagsOrPoints.c1 != null &&
+                                flagsOrPoints.c2 != null &&
+                                flagsOrPoints.c2 > flagsOrPoints.c1;
+
+                              const { c1, c2 } = flagsOrPoints;
+                              const points =
+                                c1 == null || (c1 === 0 && c2 === 0) ? 99 : c1;
+
+                              const teamMatchFinished = isKata
+                                ? (!match.ongoing &&
+                                    match.kataresult?.flags_contender_2 !=
+                                      null &&
+                                    match.kataresult?.flags_contender_1 !=
+                                      null &&
+                                    match.team_winner !== null) ||
+                                  (!match.ongoing &&
+                                    match.kataresult === null &&
+                                    match.team_winner !== null)
+                                : (!match.ongoing &&
+                                    match.kumiteresult?.points_contender_2 !=
+                                      null &&
+                                    match.kumiteresult?.points_contender_1 !=
+                                      null &&
+                                    match.team_winner !== null) ||
+                                  (!match.ongoing &&
+                                    match.kumiteresult === null &&
+                                    match.team_winner !== null);
+                              return (
+                                <Grid
+                                  container
+                                  size={12}
+                                  spacing={2}
+                                  key={index}
+                                >
+                                  {roundNumber === 0 && (
+                                    <Grid
+                                      container
+                                      size={12}
+                                      justifyContent={"flex-end"}
                                     >
-                                      {match.match_number === 1
-                                        ? "1º e 2º Lugares"
-                                        : "3º e 4º Lugares"}
-                                    </Box>
-                                  </Grid>
-                                )}
-                                {isOngoing && (
-                                  <Box
-                                    sx={{
-                                      mt: 1,
-                                      width: "fit-content",
-                                      bgcolor: "#f59e0b",
-                                      color: "white",
-                                      fontSize: 12,
-                                      fontWeight: 700,
-                                      px: 1,
-                                      py: 0.5,
-                                      borderRadius: 1,
-                                      letterSpacing: 1,
-                                    }}
-                                  >
-                                    LIVE
-                                  </Box>
-                                )}
-                                <Grid size={12} spacing={1} container>
+                                      <Box
+                                        sx={{
+                                          width: "fit-content",
+                                          border: "1px solid #1976d2",
+                                          fontSize: 12,
+                                          px: 1,
+                                          py: 0.5,
+                                          borderRadius: 3,
+                                        }}
+                                      >
+                                        {match.match_number === 1
+                                          ? "1º e 2º Lugares"
+                                          : "3º e 4º Lugares"}
+                                      </Box>
+                                    </Grid>
+                                  )}
                                   <Grid
-                                    size={10}
+                                    size={12}
                                     container
                                     direction={"column"}
                                     spacing={2}
@@ -696,27 +934,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                                           isWinner={!is2WinnerTeam}
                                           matchNumber={match.match_number}
                                           ongoing={match.ongoing ?? false}
-                                          points={
-                                            isKata
-                                              ? match.kataresult === null ||
-                                                (match.kataresult
-                                                  ?.flags_contender_1 === 0 &&
-                                                  match.kataresult
-                                                    ?.flags_contender_2 === 0)
-                                                ? 99
-                                                : match.kataresult
-                                                    ?.flags_contender_1
-                                              : match.kumiteresult === null ||
-                                                  (match.kumiteresult
-                                                    ?.points_contender_1 ===
-                                                    0 &&
-                                                    match.kumiteresult
-                                                      ?.points_contender_2 ===
-                                                      0)
-                                                ? 99
-                                                : match.kumiteresult
-                                                    ?.points_contender_1!
-                                          }
+                                          points={points}
                                           roundNumber={0}
                                           teamData={match.team_contender_1}
                                           dorsalData={
@@ -729,27 +947,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                                           isWinner={is2WinnerTeam}
                                           matchNumber={match.match_number}
                                           ongoing={match.ongoing ?? false}
-                                          points={
-                                            isKata
-                                              ? match.kataresult === null ||
-                                                (match.kataresult
-                                                  ?.flags_contender_1 === 0 &&
-                                                  match.kataresult
-                                                    ?.flags_contender_2 === 0)
-                                                ? 99
-                                                : match.kataresult
-                                                    ?.flags_contender_2
-                                              : match.kumiteresult === null ||
-                                                  (match.kumiteresult
-                                                    ?.points_contender_1 ===
-                                                    0 &&
-                                                    match.kumiteresult
-                                                      ?.points_contender_2 ===
-                                                      0)
-                                                ? 99
-                                                : match.kumiteresult
-                                                    ?.points_contender_2!
-                                          }
+                                          points={points}
                                           roundNumber={0}
                                           teamData={match.team_contender_2}
                                           dorsalData={
@@ -758,318 +956,85 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                                         ></SingleTeamContenderCard>
                                       </>
                                     ) : (
-                                      <>
-                                        <SingleContenderCard
-                                          roundNumber={roundNumber}
-                                          matchNumber={match.match_number}
-                                          contenderNumber={1}
-                                          isWinner={!is2Winner}
-                                          points={
-                                            isKata
-                                              ? match.kataresult === null ||
-                                                (match.kataresult
-                                                  ?.flags_contender_1 === 0 &&
-                                                  match.kataresult
-                                                    ?.flags_contender_2 === 0)
-                                                ? 99
-                                                : match.kataresult
-                                                    ?.flags_contender_1
-                                              : match.kumiteresult === null ||
-                                                  (match.kumiteresult
-                                                    ?.points_contender_1 ===
-                                                    0 &&
-                                                    match.kumiteresult
-                                                      ?.points_contender_2 ===
-                                                      0)
-                                                ? 99
-                                                : match.kumiteresult
-                                                    ?.points_contender_1!
-                                          }
-                                          contenderInfo={match.contender_1}
-                                          isMatchFinished={matchFinished}
-                                          ongoing={isOngoing!}
-                                          isFirstRound={isFirstRound}
-                                          dorsal={match.contender_1_dorsal}
-                                        ></SingleContenderCard>
-                                        <SingleContenderCard
-                                          roundNumber={roundNumber}
-                                          matchNumber={match.match_number}
-                                          contenderNumber={2}
-                                          isWinner={is2Winner}
-                                          points={
-                                            isKata
-                                              ? match.kataresult === null ||
-                                                (match.kataresult
-                                                  ?.flags_contender_1 === 0 &&
-                                                  match.kataresult
-                                                    ?.flags_contender_2 === 0)
-                                                ? 99
-                                                : match.kataresult
-                                                    ?.flags_contender_2
-                                              : match.kumiteresult === null ||
-                                                  (match.kumiteresult
-                                                    ?.points_contender_1 ===
-                                                    0 &&
-                                                    match.kumiteresult
-                                                      ?.points_contender_2 ===
-                                                      0)
-                                                ? 99
-                                                : match.kumiteresult
-                                                    ?.points_contender_2!
-                                          }
-                                          contenderInfo={match.contender_2}
-                                          isMatchFinished={matchFinished}
-                                          ongoing={isOngoing!}
-                                          isFirstRound={isFirstRound}
-                                          dorsal={match.contender_2_dorsal}
-                                        ></SingleContenderCard>
-                                      </>
+                                      <MatchCard
+                                        match={match}
+                                        isKata={isKata}
+                                        isFirstRound={roundNumber === rounds[0]}
+                                        actions={renderMatchActions(match)}
+                                      />
                                     )}
-                                  </Grid>
-                                  <Grid
-                                    size={2}
-                                    px={2}
-                                    borderRadius={4}
-                                    bgcolor={"#fdecea"}
-                                    container
-                                    alignItems={"center"}
-                                    border={"0.2px solid red"}
-                                    justifyContent={"center"}
-                                    alignContent={"space-evenly"}
-                                    minWidth={50}
-                                  >
-                                    {[
-                                      "subed_club",
-                                      "free_club",
-                                      undefined,
-                                    ].includes(props.userRole) ? null : (
-                                      <>
-                                        <Tooltip
-                                          title="Fazer Alterações"
-                                          placement="top"
-                                        >
-                                          <span>
-                                            <IconButton
-                                              size="small"
-                                              onClick={() => {
-                                                handleModalOpen(match.id, true);
-                                              }}
-                                            >
-                                              <Settings />
-                                            </IconButton>
-                                          </span>
-                                        </Tooltip>
-                                        <Tooltip
-                                          title={
-                                            match.ongoing
-                                              ? "Remover de Direto"
-                                              : "Pôr em Direto"
-                                          }
-                                          placement="right"
-                                        >
-                                          <span>
-                                            <IconButton
-                                              size="small"
-                                              color={
-                                                match.ongoing
-                                                  ? "error"
-                                                  : "success"
-                                              }
-                                              disabled={
-                                                (!match.ongoing &&
-                                                  match.kataresult === null &&
-                                                  match.winner !== null) ||
-                                                (!match.ongoing &&
-                                                  match.kumiteresult === null &&
-                                                  match.winner !== null)
-                                              }
-                                              onClick={() => {
-                                                if (match.ongoing) {
-                                                  patchOngoingMatch.mutate({
-                                                    matchId: Number(match.id),
-                                                    data: { ongoing: false },
-                                                  });
-                                                } else {
-                                                  patchOngoingMatch.mutate({
-                                                    matchId: Number(match.id),
-                                                    data: { ongoing: true },
-                                                  });
-                                                }
-                                              }}
-                                            >
-                                              <LiveTv />
-                                            </IconButton>
-                                          </span>
-                                        </Tooltip>
-                                      </>
-                                    )}
-
-                                    <Tooltip title="Consultar">
-                                      <span>
-                                        <IconButton
-                                          size="small"
-                                          // disabled={
-                                          //   match.kataresult === null ||
-                                          //   match.winner === null
-                                          // }
-                                          onClick={() => {
-                                            handleModalOpen(match.id, false);
-                                          }}
-                                        >
-                                          <Visibility />
-                                        </IconButton>
-                                      </span>
-                                    </Tooltip>
                                   </Grid>
                                 </Grid>
-                              </Grid>
-                            );
-                          })}
+                              );
+                            })}
+                        </Grid>
                       </Grid>
+                    </Fragment>
+                  ))}
+                  {isScoringEntriesLoading ? (
+                    <Grid mt={5} container size={12} justifyContent={"center"}>
+                      <CircularProgress />
                     </Grid>
-                  </Fragment>
-                ))}
-                {isScoringEntriesLoading ? (
-                  <Grid mt={5} container size={12} justifyContent={"center"}>
-                    <CircularProgress />
-                  </Grid>
-                ) : scoringEntriesError ? (
-                  <Grid my={3} container justifyContent="center" size={12}>
-                    <ListItem sx={{ textAlign: "center" }}>
-                      <ListItemText primary="Ocorreu um erro ao encontrar as Partidas disponíveis para o Escalão selecionado, tente mais tarde ou contacte um administrador."></ListItemText>
-                    </ListItem>
-                    <Button onClick={() => scoringEntriesRefetch()}>
-                      Refrescar
-                    </Button>
-                  </Grid>
-                ) : scoringEntriesData !== undefined &&
-                  scoringEntriesData.length > 0 ? (
-                  <Grid
-                    container
-                    direction={"column"}
-                    alignItems={"center"}
-                    justifyContent={"center"}
-                    textAlign={"center"}
-                    border={"0.2px solid red"}
-                    borderRadius={4}
-                    bgcolor={"#fafafa"}
-                    p={3}
-                    pb={4}
-                    boxShadow={4}
-                    width={"1000px"}
-                    sx={{
-                      opacity: 0.85,
-                      transform: "rotate(-90deg)",
-                      transformOrigin: "center",
-                    }}
-                  >
-                    <Typography variant="h4">
-                      Vencedores seguem para Finais
-                    </Typography>
-                    <Tooltip placement="top" title="Ir para Finais">
-                      <span>
-                        <IconButton
-                          sx={{
-                            transition: "0.3s",
-                            borderRadius: 4,
-                            p: 1.5,
-                            px: 2,
-                            border: 4,
-                            borderColor: "lightgray",
-                            bgcolor: "red",
-                            transform: "rotate(90deg)",
-                            transformOrigin: "center",
-                            "&:hover": {
-                              transform: "rotate(90deg)",
-                              transformOrigin: "center",
-                              boxShadow: 6,
-                              borderColor: "red",
-                              bgcolor: "red",
-                            },
-                          }}
-                          onClick={() => {
-                            setTab(1);
-                            changeTab("1");
-                            window.scrollTo(0, 300);
-                          }}
-                        >
-                          <East sx={{ color: "white" }}></East>
-                        </IconButton>
-                      </span>
-                    </Tooltip>
-                  </Grid>
-                ) : null}
+                  ) : scoringEntriesError ? (
+                    <Grid
+                      my={3}
+                      container
+                      justifyContent="center"
+                      direction="column"
+                      size={12}
+                    >
+                      <Typography variant="body2" color="textDisabled">
+                        Ocorreu um erro ao encontrar as Partidas disponíveis
+                        para o Escalão selecionado, tente mais tarde ou contacte
+                        um administrador.
+                      </Typography>
+                      <Button onClick={() => matchesRefetch()}>
+                        Refrescar
+                      </Button>
+                    </Grid>
+                  ) : null}
+                </Grid>
               </Grid>
-            </Grid>
-          ) : tab === 0 && watch("bracket") === "" ? (
-            <Grid my={3} container justifyContent="center" size={12}>
-              <Typography color="textDisabled">
-                Comece por selecionar um Escalão no campo de cima.
-              </Typography>
-            </Grid>
-          ) : tab === 0 && matchesData?.length === 0 ? (
-            <Grid my={3} container justifyContent="center" size={12}>
-              <Typography>
-                Não existem provas de Eliminatórias para o Escalão selecionado.
-              </Typography>
-            </Grid>
-          ) : null}
-          {has_finals && tab === 1 && watch("bracket") === "" ? (
-            <Grid my={3} container justifyContent="center" size={12}>
-              <Typography color="textDisabled">
-                Comece por selecionar um Escalão no campo de cima.
-              </Typography>
-            </Grid>
-          ) : has_finals && scoringEntriesData?.length !== 0 && tab === 1 ? (
-            <Grid
-              overflow={"auto"}
-              container
-              size={12}
-              spacing={2}
-              m={4}
-              px={6}
-              pb={2}
-              sx={{
-                maskImage:
-                  "linear-gradient(to left, transparent 0%, black 5%, black 95%, transparent 100%)",
-                "&::-webkit-scrollbar": {
-                  height: 5,
-                },
-                "&::-webkit-scrollbar-track": {
-                  background: "#f1f1f1",
-                },
-                "&::-webkit-scrollbar-thumb": {
-                  background: "#888",
-                  borderRadius: 10,
-                },
-              }}
-            >
-              {scoringEntriesData?.map((entry, index) => (
-                <>
-                  <Grid size={12} key={index}>
-                    {entry.ongoing && (
-                      <Box
-                        sx={{
-                          mt: 1,
-                          width: "fit-content",
-                          bgcolor: "#f59e0b",
-                          color: "white",
-                          fontSize: 12,
-                          fontWeight: 700,
-                          px: 1,
-                          py: 0.5,
-                          borderRadius: 1,
-                          letterSpacing: 1,
-                        }}
-                      >
-                        LIVE
-                      </Box>
-                    )}
-                  </Grid>
-                  <Grid size={10}>
-                    {bracketsData?.find(
-                      (item) => watch("bracket") === String(item.id),
-                    )?.is_team ? (
+            ) : tab === 0 && matchesData?.length === 0 ? (
+              <Grid my={3} container justifyContent="center" size={12}>
+                <Typography>
+                  Não existem provas de Eliminatórias para o Escalão
+                  selecionado.
+                </Typography>
+              </Grid>
+            ) : scoringEntriesData?.length === 0 && tab === 1 ? (
+              <Grid my={3} container justifyContent="center" size={12}>
+                <Typography>
+                  Não existem provas de Finais para o Escalão selecionado.
+                </Typography>
+              </Grid>
+            ) : has_finals && scoringEntriesData?.length !== 0 && tab === 1 ? (
+              <Grid
+                overflow={"auto"}
+                container
+                size={12}
+                spacing={1}
+                m={6}
+                px={6}
+                pb={3}
+                sx={{
+                  maskImage:
+                    "linear-gradient(to left, transparent 0%, black 5%, black 95%, transparent 100%)",
+                  "&::-webkit-scrollbar": {
+                    height: 5,
+                  },
+                  "&::-webkit-scrollbar-track": {
+                    background: "#f1f1f1",
+                  },
+                  "&::-webkit-scrollbar-thumb": {
+                    background: "#888",
+                    borderRadius: 10,
+                  },
+                }}
+              >
+                {scoringEntriesData?.map((entry, index) => (
+                  <Grid size={12} key={entry.id} mt={1}>
+                    {isTeamBracket ? (
                       <SingleTeamContenderCard
                         contenderNumber={index % 2 === 0 ? 1 : 2}
                         isMatchFinished={false}
@@ -1083,10 +1048,10 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                         teamData={entry.team}
                         rank={entry.rank!}
                         dorsalData={entry.team_dorsal}
-                      ></SingleTeamContenderCard>
+                        actions={renderScoringActions(entry)}
+                      />
                     ) : (
                       <SingleContenderCard
-                        key={index}
                         roundNumber={0}
                         matchNumber={entry.entry_number}
                         contenderNumber={index % 2 === 0 ? 1 : 2}
@@ -1099,123 +1064,20 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                         ongoing={entry.ongoing ?? false}
                         rank={entry.rank!}
                         dorsal={entry.person_dorsal}
-                      ></SingleContenderCard>
+                        actions={renderScoringActions(entry)}
+                      />
                     )}
                   </Grid>
-                  <Grid
-                    size={2}
-                    borderRadius={4}
-                    bgcolor={"#fdecea"}
-                    container
-                    alignItems={"center"}
-                    border={"0.2px solid red"}
-                    justifyContent={"space-evenly"}
-                    alignContent={"space-evenly"}
-                    minWidth={50}
-                  >
-                    {["subed_club", "free_club", undefined].includes(
-                      props.userRole,
-                    ) ? null : (
-                      <>
-                        <Tooltip title="Fazer Alterações" placement="top">
-                          <span>
-                            <IconButton
-                              size="small"
-                              onClick={() => {
-                                handleScoringModalOpen(
-                                  entry.id,
-                                  true,
-                                  Boolean(
-                                    bracketsData?.find(
-                                      (item) =>
-                                        watch("bracket") === String(item.id),
-                                    )?.is_team,
-                                  ),
-                                );
-                              }}
-                            >
-                              <Settings />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                        <Tooltip
-                          title={
-                            entry.ongoing
-                              ? "Remover de Direto"
-                              : "Pôr em Direto"
-                          }
-                          placement="top"
-                        >
-                          <span>
-                            <IconButton
-                              size="small"
-                              color={entry.ongoing ? "error" : "success"}
-                              onClick={() => {
-                                if (entry.ongoing) {
-                                  patchOngoingScoringEntry.mutate({
-                                    scoringEntryId: Number(entry.id),
-                                    data: { ongoing: false },
-                                  });
-                                } else {
-                                  patchOngoingScoringEntry.mutate({
-                                    scoringEntryId: Number(entry.id),
-                                    data: { ongoing: true },
-                                  });
-                                }
-                              }}
-                            >
-                              <LiveTv />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                      </>
-                    )}
-                    <Tooltip title="Consultar" placement="top">
-                      <span>
-                        <IconButton
-                          size="small"
-                          disabled={Boolean(
-                            (bracketsData?.find(
-                              (item) => watch("bracket") === String(item.id),
-                            )?.is_team &&
-                              entry.team == null) ||
-                            (!bracketsData?.find(
-                              (item) => watch("bracket") === String(item.id),
-                            )?.is_team &&
-                              entry.person == null),
-                          )}
-                          onClick={() => {
-                            handleScoringModalOpen(
-                              entry.id,
-                              false,
-                              Boolean(
-                                bracketsData?.find(
-                                  (item) =>
-                                    watch("bracket") === String(item.id),
-                                )?.is_team,
-                              ),
-                            );
-                          }}
-                        >
-                          <Visibility />
-                        </IconButton>
-                      </span>
-                    </Tooltip>
-                  </Grid>
-                </>
-              ))}
-            </Grid>
-          ) : scoringEntriesData?.length === 0 && tab === 1 ? (
-            <Grid my={3} container justifyContent="center" size={12}>
-              <Typography>
-                Não existem provas de Finais para o Escalão selecionado.
-              </Typography>
-            </Grid>
-          ) : null}
+                ))}
+              </Grid>
+            ) : null}
+          </Card>
         </Grid>
       )}
-      {(rounds.length === 0 && tab === 0) ||
-      (scoringEntriesData?.length === 0 && tab === 1) ? null : (
+      {isLiga ||
+      (rounds.length === 0 && tab === 0) ||
+      (scoringEntriesData?.length === 0 && tab === 1) ||
+      watch("bracket") === "" ? null : (
         <Grid size={12} container spacing={3} pl={7} mt={3} gap={5}>
           <Typography variant="body2" fontWeight={500}>
             bye - Não tem registo
@@ -1227,7 +1089,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
       )}
       <MatchInfoModal
         handleModalClose={handleModalClose}
-        isModalOpen={isMatchInfoModalOpen}
+        isModalOpen={isMatchInfoModalOpen && !isPrivateBracketForClub}
         edit={isEditMode}
         matchData={matchesData?.find((item) => item.id === selectedForInfo)}
         brackedId={Number(watch("bracket"))}
@@ -1237,16 +1099,16 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
             ?.is_team,
         )}
       ></MatchInfoModal>
-      <ScoringEntryInfoModal
+      <ScoringEntryModal
         brackedId={Number(watch("bracket"))}
         edit={isEditMode}
         handleModalClose={handleScoringModalClose}
-        isModalOpen={isScoringEntryInfoModalOpen}
+        isModalOpen={isScoringEntryModalOpen && !isPrivateBracketForClub}
         scoringEntryData={scoringEntriesData?.find(
           (item) => item.id === selectedForInfo,
         )}
         team={isTeam}
-      ></ScoringEntryInfoModal>
+      ></ScoringEntryModal>
       <MergeBracketModal
         handleClose={handleMergeModalClose}
         isOpen={isMergeModalOpen}
@@ -1254,6 +1116,25 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
           (item) => watch("bracket") === String(item.id),
         )}
       ></MergeBracketModal>
+      <ReGenBracketDrawModal
+        handleClose={handleReGenModalClose}
+        isOpen={isReGenModalOpen}
+        bracketInfo={bracketsData?.find(
+          (item) => watch("bracket") === String(item.id),
+        )}
+        setValue={setValue}
+        setError={setError}
+      ></ReGenBracketDrawModal>
+      {isRegistrationsModalOpen && selectedBracket && (
+        <BracketRegistrationsModal
+          isOpen={isRegistrationsModalOpen}
+          handleClose={() => setIsRegistrationsModalOpen(false)}
+          bracketId={selectedBracket.id}
+          bracketName={selectedBracket.name}
+          isTeam={Boolean(selectedBracket.is_team)}
+          userRole={props.userRole}
+        />
+      )}
     </>
   );
 }
