@@ -11,7 +11,7 @@ export default function AdminHomePage(props: Readonly<{ userRole: string }>) {
   const currentYear = new Date().getFullYear();
 
   return (
-    <Grid container size={12} spacing={2} mx={{ xs: 1, sm: 2 }}>
+    <Grid container size={12} spacing={2} mx={{ xs: 1, sm: 2 }} mt={5}>
       <Grid size={{ xs: 12, md: 6 }}>
         <NextEventHomeComponent
           userRole={props.userRole}

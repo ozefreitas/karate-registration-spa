@@ -49,7 +49,7 @@ export default function HomePage(props: Readonly<{ userRole: string }>) {
         ) && <HomeSearch query={searchQuery} setQuery={setSearchQuery} />}
       {props.userRole === "technician" ||
       props.userRole === "superuser" ? null : (
-        <Grid container size={12} mx={{ xs: 1, sm: 2 }} mt={3} spacing={2}>
+        <Grid container size={12} mx={{ xs: 1, sm: 2 }} mt={5} spacing={2}>
           <Grid size={{ xs: 12, md: 6 }} container spacing={2}>
             <MembersHomeComponent
               userRole={props.userRole}
