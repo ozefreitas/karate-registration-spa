@@ -1,8 +1,8 @@
 import {
-  Card,
   CardContent,
   CardActions,
   Tabs,
+  Tooltip,
   Tab,
   Grid,
   TextField,
@@ -11,8 +11,6 @@ import {
   Typography,
   FormControl,
   FormControlLabel,
-  Stack,
-  Tooltip,
   FormLabel,
   FormHelperText,
   IconButton,
@@ -30,7 +28,7 @@ import {
   PictureAsPdf,
 } from "@mui/icons-material";
 import { useEffect, useState, useMemo } from "react";
-import { adminHooks, membersHooks } from "../../hooks";
+import { adminHooks, membersHooks, authHooks } from "../../hooks";
 import { useSnackbar } from "notistack";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import { useSearchParams } from "react-router-dom";
@@ -117,7 +115,7 @@ export default function MainSettingsPage() {
   const { data: requestingPasswordsData } =
     adminHooks.useFetchPasswordResetRequests();
 
-  const generatePasswordResetURL = adminHooks.useCreatePasswordRecoveryURL();
+  const generatePasswordResetURL = authHooks.useCreatePasswordRecoveryURL();
 
   // const acountDetails = useMemo(() => {
   //   return requestAccountData?.results

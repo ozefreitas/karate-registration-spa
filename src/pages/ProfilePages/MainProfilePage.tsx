@@ -148,7 +148,16 @@ const MainProfilePage = (props: { user: any }) => {
       setError("new_password2", { message: "Este campo é obrigatório." });
       return;
     }
-    updatePassword.mutate({ data: data });
+    updatePassword.mutate(
+      { data: data },
+      {
+        onSuccess: () => {
+          setValue("old_password", "");
+          setValue("new_password", "");
+          setValue("new_password2", "");
+        },
+      },
+    );
   };
 
   const previewUrl = selectedFile ? URL.createObjectURL(selectedFile) : null;

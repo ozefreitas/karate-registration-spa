@@ -15,7 +15,11 @@ import {
   NotificationTypeOptions,
 } from "../../dashboard/config";
 import { formatDateTime, formatTimeDifference } from "../../utils/utils";
-import { Delete, KeyboardArrowRight } from "@mui/icons-material";
+import {
+  Delete,
+  KeyboardArrowRight,
+  NotificationsOff,
+} from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import NotificationsFilters from "../../components/filter_drawers/NotificationsFilters";
@@ -181,8 +185,8 @@ const NotificationsPage = (props: { me: any }) => {
             spacing={1}
             alignItems="center"
             justifyContent={{ xs: "space-between", sm: "flex-end" }}
-            mx={{ md: 1 }}
-            sx={{ width: { xs: "100%", sm: "auto" }, ml: { sm: "auto" } }}
+            mx={1}
+            size={12}
           >
             <NotificationsOrdering
               isLoading={isNotificationsLoading}
@@ -212,11 +216,26 @@ const NotificationsPage = (props: { me: any }) => {
             <CircularProgress />
           </Grid>
         ) : notificationsData?.count === 0 ? (
-          <Grid my={2} container justifyContent="center" size={12}>
-            <Typography color="textDisabled">
-              Não foram encontrados registos.
-            </Typography>
-          </Grid>
+          <Card
+            variant="outlined"
+            sx={{ borderColor: "divider", width: "100%", mt: 2, mx: 1 }}
+          >
+            <CardContent
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                textAlign: "center",
+                gap: 1,
+                py: 3,
+              }}
+            >
+              <NotificationsOff color="disabled" />
+              <Typography variant="body2" color="textDisabled">
+                Não foram encontradas Notificações.
+              </Typography>
+            </CardContent>
+          </Card>
         ) : (
           <Grid container m={1}>
             {notificationsData?.results.map((item: any, index: any) => (
