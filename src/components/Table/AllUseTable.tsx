@@ -82,13 +82,13 @@ function TablePaginationActions(props: Readonly<TablePaginationActionsProps>) {
       sx={{
         display: "flex",
         justifyContent: "flex-end",
-        pr: { xs: 0.5, sm: 3 },
-        gap: { xs: 0, sm: 0.25 },
+        pr: 1.5,
+        gap: { xs: 0, sm: 0.5 },
       }}
     >
       <IconButton
         size="small"
-        sx={{ p: { xs: 0.25, sm: 0.5 } }}
+        sx={{ p: { xs: 0.25, sm: 0.5 }, ml: { xs: 1, sm: 2 } }}
         onClick={handleFirstPageButtonClick}
         disabled={page === 0}
         aria-label="first page"
@@ -923,7 +923,7 @@ export default function AllUseTable(
                     sx={{
                       "& .MuiTablePagination-toolbar": {
                         minHeight: { xs: 40, sm: 52 },
-                        px: { xs: 0.5, sm: 2 },
+                        px: 0.5,
                         py: { xs: 0.5, sm: 0 },
                         flexWrap: { xs: "wrap", sm: "nowrap" },
                         justifyContent: { xs: "center", sm: "flex-end" },
@@ -931,10 +931,10 @@ export default function AllUseTable(
                       },
                       "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows":
                         {
-                          fontSize: { xs: "0.7rem", sm: "0.8rem" },
+                          fontSize: { xs: "0.6rem", sm: "0.7rem" },
                         },
                       "& .MuiTablePagination-select": {
-                        fontSize: { xs: "0.7rem", sm: "0.8rem" },
+                        fontSize: { xs: "0.6rem", sm: "0.7rem" },
                       },
                     }}
                     rowsPerPageOptions={paginationObjToAdd}

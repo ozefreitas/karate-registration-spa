@@ -55,7 +55,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
   const [disciplineWarning, setDisciplineWarning] = useState<boolean>(false);
   const [page, setPage] = useState<number>(0);
   const [pageSize, setPageSize] = useState<number>(-1);
-  const [searchParams, _] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
   const predifinedDate = searchParams.get("date") || "";
 
@@ -385,7 +385,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
         }
         title="Novo Evento"
       ></PageInfoCard>
-      <Grid container spacing={2} mx={4}>
+      <Grid container spacing={2} mx={{ xs: 1, sm: 2, md: 4 }}>
         <FormCard title="Tipo de Evento">
           <Grid container p={2} spacing={3}>
             <Grid size={{ xs: 12, md: 6 }}>
@@ -909,6 +909,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
             justifyContent={"space-between"}
             size={12}
             spacing={2}
+            m={2}
           >
             <Grid
               container
@@ -1280,7 +1281,12 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
           expanded={isCategoriesExpanded}
           tooltipMessage='Apenas poderá abrir esta secção se selecionar "Escalões".'
         >
-          <Grid size={{ xs: 12, md: 3 }}>
+          <Grid
+            size={{ xs: 12, md: 3 }}
+            container
+            direction={"column"}
+            justifyContent={"flex-end"}
+          >
             {disciplines.length === 0 ||
             (disciplines.length === 1 &&
               disciplines[0].toLowerCase() === "treinadores") ? (
@@ -1323,16 +1329,18 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                   ))}
               </List>
             )}
-            <Button
-              variant="contained"
-              size="large"
-              color="success"
-              onClick={handleCategoriesModalOpen}
-              startIcon={<Add />}
-              disabled={selectedDisciplineForCategory === ""}
-            >
-              Adicionar
-            </Button>
+            <Grid container mx={2} justifyContent={"flex-end"}>
+              <Button
+                variant="contained"
+                size="small"
+                color="success"
+                onClick={handleCategoriesModalOpen}
+                startIcon={<Add />}
+                disabled={selectedDisciplineForCategory === ""}
+              >
+                Adicionar
+              </Button>
+            </Grid>
           </Grid>
           <Grid size={{ xs: 12, md: 9 }}>
             {isCategoriesLoading ? (
@@ -1350,7 +1358,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
               <AllUseTable
                 type="CategoriasReadOnly"
                 data={categoryRows}
-                count={categoryRows?.length!}
+                count={categoryRows?.length ?? 0}
                 columnsHeaders={columnMaping}
                 actions
                 selection={false}
@@ -1378,7 +1386,6 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
             id="add_event_button"
             variant="contained"
             color={"success"}
-
             type={"submit"}
             loading={loading}
             loadingPosition="start"

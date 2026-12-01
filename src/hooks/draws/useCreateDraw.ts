@@ -9,9 +9,18 @@ export const useGenerateBracketDraw = () => {
   return useMutation({
     mutationFn: ({ bracketId, data }: { bracketId: number; data: any }) =>
       BracketService.bracketGenerateBracketDrawCreate(bracketId, data),
-    onSuccess: (data: any) => {
+    onSuccess: async (data: any, variables) => {
       callNotiStack(enqueueSnackbar, data.message, "success", 5000);
-      queryClient.invalidateQueries({ queryKey: ["brackets"] });
+      const bracketId = String(variables.bracketId);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["brackets"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["event-matches", bracketId],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["event-scoring-entries", bracketId],
+        }),
+      ]);
     },
     onError: () => {
       callNotiStack(

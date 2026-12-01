@@ -1,16 +1,11 @@
 import {
-  Dialog,
   DialogActions,
-  DialogContent,
   IconButton,
   List,
   ListItem,
   ListItemText,
   ListItemButton,
-  Divider,
   Typography,
-  AppBar,
-  Toolbar,
   Button,
   Tooltip,
   Grid,
@@ -19,76 +14,22 @@ import {
   CircularProgress,
   ListItemIcon,
   Chip,
+  Stack,
+  Card,
+  CardContent,
 } from "@mui/material";
 import { useState } from "react";
 import * as React from "react";
-import Slide from "@mui/material/Slide";
-import { TransitionProps } from "@mui/material/transitions";
 import {
-  Close,
   KeyboardArrowRight,
   KeyboardArrowLeft,
   Category,
   Add,
 } from "@mui/icons-material";
-import InputBase from "@mui/material/InputBase";
-import { styled, alpha } from "@mui/material/styles";
-import SearchIcon from "@mui/icons-material/Search";
 import { categoriesHooks } from "../../hooks";
 import { getGraduationFromValue } from "../../config";
 import { useNavigate } from "react-router-dom";
-
-const Search = styled("div")(({ theme }) => ({
-  position: "relative",
-  borderRadius: theme.shape.borderRadius,
-  backgroundColor: alpha(theme.palette.common.white, 0.15),
-  "&:hover": {
-    backgroundColor: alpha(theme.palette.common.white, 0.25),
-  },
-  marginLeft: 0,
-  marginRight: 20,
-  width: "100%",
-  [theme.breakpoints.up("sm")]: {
-    marginLeft: theme.spacing(1),
-    width: "auto",
-  },
-}));
-
-const SearchIconWrapper = styled("div")(({ theme }) => ({
-  padding: theme.spacing(0, 2),
-  height: "100%",
-  position: "absolute",
-  pointerEvents: "none",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-}));
-
-const StyledInputBase = styled(InputBase)(({ theme }) => ({
-  color: "inherit",
-  width: "100%",
-  "& .MuiInputBase-input": {
-    padding: theme.spacing(1, 1, 1, 0),
-    // vertical padding + font size from searchIcon
-    paddingLeft: `calc(1em + ${theme.spacing(4)})`,
-    transition: theme.transitions.create("width"),
-    [theme.breakpoints.up("sm")]: {
-      width: "12ch",
-      "&:focus": {
-        width: "20ch",
-      },
-    },
-  },
-}));
-
-const Transition = React.forwardRef(function Transition(
-  props: TransitionProps & {
-    children: React.ReactElement<unknown>;
-  },
-  ref: React.Ref<unknown>,
-) {
-  return <Slide direction="up" ref={ref} {...props} />;
-});
+import AddBaseModal from "../base-modals/AddBaseModal";
 
 export default function CategoriesModal(
   props: Readonly<{
@@ -103,7 +44,6 @@ export default function CategoriesModal(
   const navigate = useNavigate();
   const [page, setPage] = useState<number>(1);
   const [checked, setChecked] = useState<string[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
   const {
     data: categoriesData,
     isLoading: isCategoriesLoading,
@@ -123,11 +63,11 @@ export default function CategoriesModal(
   );
 
   const handleBackButtonClick = () => {
-    setPage(page - 1);
+    setPage((currentPage) => currentPage - 1);
   };
 
   const handleNextButtonClick = () => {
-    setPage(page + 1);
+    setPage((currentPage) => currentPage + 1);
   };
 
   React.useEffect(() => {
@@ -136,40 +76,31 @@ export default function CategoriesModal(
     }
   }, [props.isModalOpen]);
 
-  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(event.target.value);
-  };
-
   const handleToggle = (value: string) => {
-    const currentIndex = checked.indexOf(value);
-    const newChecked = [...checked];
-
-    if (currentIndex === -1) {
-      newChecked.push(value);
-    } else {
-      newChecked.splice(currentIndex, 1);
-    }
-
-    setChecked(newChecked);
+    setChecked((currentChecked) =>
+      currentChecked.includes(value)
+        ? currentChecked.filter((checkedId) => checkedId !== value)
+        : [...currentChecked, value],
+    );
   };
 
-  const categoryMembers = React.useMemo(() => {
+  const getAvailableCategories = (searchQuery: string) => {
     const query = searchQuery.trim().toLowerCase();
+    const categories = categoriesData?.results ?? [];
+    const existingDiscipline = props.disciplineCategories?.find(
+      (item: any) => item.discipline === props.disciplineData,
+    );
+    const addedCategories: string[] = existingDiscipline?.categories ?? [];
 
-    if (!query) return categoriesData?.results ?? [];
-
-    return categoriesData?.results.filter((category) => {
-      return category.name.toLowerCase().includes(query);
+    return categories.filter((category) => {
+      return (
+        (!query || category.name.toLowerCase().includes(query)) &&
+        !addedCategories.includes(String(category.id))
+      );
     });
-  }, [searchQuery, categoriesData]);
+  };
 
   const itemsPerPage = 10;
-
-  const paginatedCategories = React.useMemo(() => {
-    const start = (page - 1) * itemsPerPage;
-    const end = start + itemsPerPage;
-    return categoryMembers?.slice(start, end);
-  }, [categoryMembers, page]);
 
   const handleSubmit = () => {
     const data = { discipline: props.disciplineData, categories: checked };
@@ -199,213 +130,33 @@ export default function CategoriesModal(
   };
 
   return (
-    <Dialog
-      open={props.isModalOpen}
-      onClose={props.handleModalClose}
-      maxWidth="md"
-      fullWidth
-      slots={{
-        transition: Transition,
-      }}
-    >
-      <AppBar
-        sx={{
-          position: "relative",
-          width: "99%",
-          margin: "auto",
-          marginTop: "8px",
-          backgroundColor: "#e81c24",
-        }}
-      >
-        <Toolbar style={{ paddingRight: 0 }}>
-          <IconButton
-            edge="start"
-            color="inherit"
-            onClick={props.handleModalClose}
-            aria-label="close"
-          >
-            <Close />
-          </IconButton>
-          <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
-            Selecionar Escalões para {props.disciplineData}
-          </Typography>
-          <Search>
-            <SearchIconWrapper>
-              <SearchIcon />
-            </SearchIconWrapper>
-            <StyledInputBase
-              placeholder="Procurar"
-              inputProps={{ "aria-label": "procurar" }}
-              value={searchQuery}
-              onChange={handleInputChange}
-            />
-          </Search>
-          <span>
-            <Button
-              sx={{ bgcolor: "#2e7d32", ml: 2 }}
-              autoFocus
-              color="inherit"
-              size="large"
-              onClick={handleSubmit}
-              disabled={categoriesData?.results.length === 0}
-            >
-              Adicionar
-            </Button>
-          </span>
-        </Toolbar>
-      </AppBar>
-      <DialogContent sx={{ pb: 0 }}>
-        <List>
-          {isCategoriesLoading ? (
-            <Grid sx={{ mt: 3 }} container justifyContent="center" size={12}>
-              <Box sx={{ display: "flex", justifyContent: "center" }}>
-                <CircularProgress />
-              </Box>
-            </Grid>
-          ) : categoriesError ? (
-            <div>Ocorreu um erro</div>
-          ) : categoriesData?.results.length === 0 ? (
-            <>
-              <ListItem>
-                <ListItemText primary="Não tem Escalões adiconados na plataforma. Adicione um novo Escalão para o poder associar a esta Modalidade."></ListItemText>
-              </ListItem>
-              <Button
-                sx={{ m: 1 }}
-                variant="contained"
-                color="success"
-                onClick={() => navigate("/categories/new_category")}
-                startIcon={<Add />}
-              >
-                Adicionar Escalão
-              </Button>
-            </>
-          ) : paginatedCategories?.length === 0 ? (
-            <ListItem>
-              <ListItemText primary="Não tem Escalões que ainda não estejam associadas a esta Modalidade."></ListItemText>
-            </ListItem>
-          ) : (
-            paginatedCategories
-              ?.filter((category) => {
-                if (props.disciplineCategories.length === 0) {
-                  return category;
-                } else {
-                  const found = props.disciplineCategories.find(
-                    (item: any) => item.discipline === props.disciplineData,
-                  );
-                  const addedCategories = found ? found.categories : [];
-                  // something goes wrong, just return all
-                  if (addedCategories.length === 0) return true;
+    <AddBaseModal
+      isModalOpen={props.isModalOpen}
+      handleModalClose={props.handleModalClose}
+      title={`Selecionar Escalões para ${props.disciplineData}`}
+      size="sm"
+      onSubmit={handleSubmit}
+      onSearchChange={() => setPage(1)}
+      disableSubmit={
+        isCategoriesLoading || categoriesData?.results.length === 0
+      }
+      actions={(searchQuery) => {
+        const availableCategories = getAvailableCategories(searchQuery);
+        if (availableCategories.length === 0) return null;
 
-                  // only return the ones not already in that disciplines
-                  return !addedCategories.includes(category.id);
-                }
-              })
-              .map((category, index: any) => (
-                <ListItem
-                  key={index}
-                  disablePadding
-                  secondaryAction={
-                    <label>
-                      <Checkbox
-                        edge="end"
-                        onChange={() => handleToggle(String(category.id))}
-                        checked={checked.includes(String(category.id))}
-                        slotProps={{
-                          input: {
-                            "aria-labelledby": `checkbox-list-secondary-label-${category.name}`,
-                          },
-                        }}
-                      />
-                    </label>
-                  }
-                >
-                  <ListItemButton
-                    key={index}
-                    onClick={() => handleToggle(String(category.id))}
-                  >
-                    <ListItemIcon>
-                      <Category />
-                    </ListItemIcon>
-                    <ListItemText
-                      primary={`${category.name} ${category.gender}`}
-                      secondary={
-                        <Grid mt={1} container spacing={1}>
-                          <Grid size={12} container spacing={2}>
-                            <Chip
-                              size="small"
-                              label={`Idade Min.: ${
-                                category.min_age ?? "N/A"
-                              } anos`}
-                            ></Chip>
-                            <Chip
-                              size="small"
-                              label={`Idade Máx.: ${
-                                category.max_age ?? "N/A"
-                              } anos`}
-                            ></Chip>
-                          </Grid>
-                          <Grid size={12} container spacing={2}>
-                            <Chip
-                              size="small"
-                              label={`Graduação Min.: ${
-                                getGraduationFromValue(
-                                  Number(category.min_grad),
-                                ) ?? "N/A"
-                              }`}
-                            ></Chip>
-                            <Chip
-                              size="small"
-                              label={`Graduação Máx.: ${
-                                getGraduationFromValue(
-                                  Number(category.max_grad),
-                                ) ?? "N/A"
-                              }`}
-                            ></Chip>
-                          </Grid>
-                          <Grid size={12} container spacing={2}>
-                            <Chip
-                              size="small"
-                              label={`Peso Min.: ${
-                                category.min_weight ?? "N/A"
-                              } ${category.min_weight ? "Kg" : ""}`}
-                            ></Chip>
-                            <Chip
-                              size="small"
-                              label={`Peso Máx.: ${
-                                category.max_weight ?? "N/A"
-                              } ${category.max_weight ? "Kg" : ""}`}
-                            ></Chip>
-                          </Grid>
-                          {category.max_athletes ? (
-                            <Chip
-                              size="small"
-                              label={`Número Máx. de Atletas (Equipas): ${
-                                category.max_athletes ?? "N/A"
-                              } ${category.max_athletes ? "Atletas" : ""}`}
-                            ></Chip>
-                          ) : null}
-                        </Grid>
-                      }
-                    />
-                  </ListItemButton>
-                  <Divider />
-                </ListItem>
-              ))
-          )}
-        </List>
-      </DialogContent>
-      {categoriesData?.count === 0 ? null : (
-        <DialogActions sx={{ pr: 4, pb: 2 }}>
-          <>
-            <Typography variant="body1" mr={1} color="textSecondary">
+        return (
+          <DialogActions sx={{ pr: 4, pb: 2 }}>
+            <Typography variant="body2" mr={1} color="textSecondary">
               Página:
             </Typography>
-            <Typography mr={1}>{page}</Typography>
-            <Typography variant="body1" mr={1} color="textSecondary">
+            <Typography mr={1} variant="body2">
+              {page}
+            </Typography>
+            <Typography variant="body2" mr={1} color="textSecondary">
               de
             </Typography>
-            <Typography mr={2}>
-              {Math.ceil(categoriesData?.count! / itemsPerPage)}
+            <Typography variant="body2" mr={2}>
+              {Math.ceil(availableCategories.length / itemsPerPage)}
             </Typography>
             <Tooltip title="Página anterior">
               <span>
@@ -422,19 +173,278 @@ export default function CategoriesModal(
               <span>
                 <IconButton
                   onClick={handleNextButtonClick}
-                  disabled={
-                    !categoriesData?.count ||
-                    page * itemsPerPage >= categoriesData?.count
-                  }
+                  disabled={page * itemsPerPage >= availableCategories.length}
                   aria-label="next page"
                 >
                   <KeyboardArrowRight />
                 </IconButton>
               </span>
             </Tooltip>
-          </>
-        </DialogActions>
-      )}
-    </Dialog>
+          </DialogActions>
+        );
+      }}
+    >
+      {(searchQuery) => {
+        const availableCategories = getAvailableCategories(searchQuery);
+        const start = (page - 1) * itemsPerPage;
+        const paginatedCategories = availableCategories.slice(
+          start,
+          start + itemsPerPage,
+        );
+
+        if (isCategoriesLoading) {
+          return (
+            <Grid sx={{ mt: 3 }} container justifyContent="center" size={12}>
+              <Box sx={{ display: "flex", justifyContent: "center" }}>
+                <CircularProgress />
+              </Box>
+            </Grid>
+          );
+        }
+
+        if (categoriesError) {
+          return <div>Ocorreu um erro</div>;
+        }
+
+        if (categoriesData?.results.length === 0) {
+          return (
+            <>
+              <ListItem>
+                <ListItemText primary="Não tem Escalões adiconados na plataforma. Adicione um novo Escalão para o poder associar a esta Modalidade." />
+              </ListItem>
+              <Button
+                sx={{ m: 1 }}
+                variant="contained"
+                color="success"
+                onClick={() => navigate("/categories/new_category")}
+                startIcon={<Add />}
+              >
+                Adicionar Escalão
+              </Button>
+            </>
+          );
+        }
+
+        if (paginatedCategories.length === 0) {
+          return (
+            <Grid size={12}>
+              <Card
+                variant="outlined"
+                sx={{ borderColor: "divider", borderRadius: 3 }}
+              >
+                <CardContent
+                  sx={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    textAlign: "center",
+                    gap: 1,
+                    py: { xs: 2, sm: 3 },
+                  }}
+                >
+                  <Category color="disabled" />
+                  <Typography variant="body2" color="text.secondary">
+                    Não existem escalões disponíveis para essa pesquisa.
+                  </Typography>
+                </CardContent>
+              </Card>
+            </Grid>
+          );
+        }
+
+        return (
+          <List sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+            {paginatedCategories.map((category) => {
+              const categoryId = String(category.id);
+              const labelId = `category-checkbox-${categoryId}`;
+
+              return (
+                <ListItem
+                  key={categoryId}
+                  alignItems="flex-start"
+                  secondaryAction={
+                    <Checkbox
+                      edge="end"
+                      onChange={() => handleToggle(categoryId)}
+                      checked={checked.includes(categoryId)}
+                      slotProps={{
+                        input: {
+                          "aria-labelledby": labelId,
+                        },
+                      }}
+                    />
+                  }
+                  sx={{
+                    border: 1,
+                    borderColor: "divider",
+                    borderRadius: 2,
+                    p: 0,
+                  }}
+                >
+                  <ListItemButton
+                    onClick={() => handleToggle(categoryId)}
+                    aria-labelledby={labelId}
+                    sx={{
+                      alignItems: "flex-start",
+                      borderRadius: 2,
+                      pl: 2,
+                      pr: 7,
+                      py: 1.5,
+                    }}
+                  >
+                    <ListItemIcon
+                      sx={{ minWidth: 40, mt: 0.5, color: "error.main" }}
+                    >
+                      <Category />
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={
+                        <Typography id={labelId} variant="body1">
+                          {`${category.name} ${category.gender}`}
+                        </Typography>
+                      }
+                      secondary={
+                        <Typography
+                          component="div"
+                          variant="body2"
+                          color="text.secondary"
+                        >
+                          <Stack spacing={1} mt={1.5}>
+                            <Stack
+                              direction="row"
+                              alignItems="center"
+                              spacing={1}
+                              useFlexGap
+                              flexWrap="wrap"
+                            >
+                              <Typography
+                                variant="caption"
+                                fontWeight={600}
+                                color="text.secondary"
+                                sx={{ minWidth: 72 }}
+                              >
+                                Idade
+                              </Typography>
+                              <Chip
+                                size="small"
+                                variant="outlined"
+                                label={`Mín. ${category.min_age ?? "N/A"} anos`}
+                                sx={{ borderColor: "divider" }}
+                              />
+                              <Chip
+                                size="small"
+                                variant="outlined"
+                                label={`Máx. ${category.max_age ?? "N/A"} anos`}
+                                sx={{ borderColor: "divider" }}
+                              />
+                            </Stack>
+                            <Stack
+                              direction="row"
+                              alignItems="center"
+                              spacing={1}
+                              useFlexGap
+                              flexWrap="wrap"
+                            >
+                              <Typography
+                                variant="caption"
+                                fontWeight={600}
+                                color="text.secondary"
+                                sx={{ minWidth: 72 }}
+                              >
+                                Graduação
+                              </Typography>
+                              <Chip
+                                size="small"
+                                variant="outlined"
+                                label={`Mín. ${
+                                  getGraduationFromValue(
+                                    Number(category.min_grad),
+                                  ) ?? "N/A"
+                                }`}
+                                sx={{ borderColor: "divider" }}
+                              />
+                              <Chip
+                                size="small"
+                                variant="outlined"
+                                label={`Máx. ${
+                                  getGraduationFromValue(
+                                    Number(category.max_grad),
+                                  ) ?? "N/A"
+                                }`}
+                                sx={{ borderColor: "divider" }}
+                              />
+                            </Stack>
+                            <Stack
+                              direction="row"
+                              alignItems="center"
+                              spacing={1}
+                              useFlexGap
+                              flexWrap="wrap"
+                            >
+                              <Typography
+                                variant="caption"
+                                fontWeight={600}
+                                color="text.secondary"
+                                sx={{ minWidth: 72 }}
+                              >
+                                Peso
+                              </Typography>
+                              <Chip
+                                size="small"
+                                variant="outlined"
+                                label={`Mín. ${
+                                  category.min_weight
+                                    ? `${category.min_weight} Kg`
+                                    : "N/A"
+                                }`}
+                                sx={{ borderColor: "divider" }}
+                              />
+                              <Chip
+                                size="small"
+                                variant="outlined"
+                                label={`Máx. ${
+                                  category.max_weight
+                                    ? `${category.max_weight} Kg`
+                                    : "N/A"
+                                }`}
+                                sx={{ borderColor: "divider" }}
+                              />
+                            </Stack>
+                            {category.max_athletes && (
+                              <Stack
+                                direction="row"
+                                alignItems="center"
+                                spacing={1}
+                                useFlexGap
+                                flexWrap="wrap"
+                              >
+                                <Typography
+                                  variant="caption"
+                                  fontWeight={600}
+                                  color="text.secondary"
+                                  sx={{ minWidth: 72 }}
+                                >
+                                  Equipa
+                                </Typography>
+                                <Chip
+                                  size="small"
+                                  variant="outlined"
+                                  label={`Máx. ${category.max_athletes} atletas`}
+                                  sx={{ borderColor: "divider" }}
+                                />
+                              </Stack>
+                            )}
+                          </Stack>
+                        </Typography>
+                      }
+                    />
+                  </ListItemButton>
+                </ListItem>
+              );
+            })}
+          </List>
+        );
+      }}
+    </AddBaseModal>
   );
 }

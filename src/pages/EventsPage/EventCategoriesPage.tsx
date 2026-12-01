@@ -1,11 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import {
-  Grid,
-  Box,
-  CircularProgress,
-  Typography,
-  Button,
-} from "@mui/material";
+import { Grid, Box, CircularProgress, Typography, Button } from "@mui/material";
 import { Add } from "@mui/icons-material";
 import { disciplinesHooks, eventsHooks } from "../../hooks";
 import AllUseTable from "../../components/Table/AllUseTable";
@@ -136,7 +130,7 @@ export default function EventCategoriesPage(
               ></AllUseTable>
               {["main_admin", "superuser"].includes(props.userRole) &&
               !discipline.is_coach ? (
-                <Grid container size={12} mt={2}>
+                <Grid container size={12} mt={2} justifyContent={"flex-end"}>
                   <Button
                     variant="contained"
                     size="small"

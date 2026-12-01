@@ -120,7 +120,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
   const [description, setDescription] = useState<string>("");
 
   useEffect(() => {
-    setDescription(singleEventData?.description!);
+    setDescription(singleEventData?.description ?? "");
   }, [singleEventData]);
 
   const handleDescriptionSubmit = (description: string) => {
@@ -182,7 +182,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
           inscrever os seus Atletas, Equipas e Treinadores."
         title={isSingleEventLoading ? "" : `Evento - ${singleEventData?.name}`}
       ></PageInfoCard>
-      <Grid container spacing={3} mx={4} mt={4}>
+      <Grid container spacing={3} mx={{ xs: 1, sm: 2, md: 4 }} mt={4}>
         <Grid container size={12}>
           <Grid size={props.userRole === undefined ? 12 : { xs: 12, md: 6 }}>
             <Card elevation={4}>
@@ -214,45 +214,40 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                             EncounterOptions.find(
                               (item) =>
                                 item.value === singleEventData?.encounter_type,
-                            )?.label!
+                            )?.label ?? ""
                           }
                           icon={<Info />}
-                        ></CompInfoToolTip>
+                        />
                         <CompInfoToolTip
                           title="Localização"
-                          text={singleEventData?.location!}
+                          text={singleEventData?.location ?? ""}
                           icon={<LocationPin />}
-                        ></CompInfoToolTip>
+                        />
                         <CompInfoToolTip
                           title="Início de Inscrições"
-                          text={singleEventData?.start_registration!}
+                          text={singleEventData?.start_registration ?? ""}
                           icon={<Event />}
-                        ></CompInfoToolTip>
+                        />
                         <CompInfoToolTip
                           title="Fim de Inscrições"
-                          text={singleEventData?.end_registration!}
+                          text={singleEventData?.end_registration ?? ""}
                           icon={<EventBusy />}
-                        ></CompInfoToolTip>
+                        />
                         <CompInfoToolTip
                           title="Data limite de Retificações"
-                          text={singleEventData?.retifications_deadline!}
+                          text={singleEventData?.retifications_deadline ?? ""}
                           icon={<EditCalendar />}
-                        ></CompInfoToolTip>
+                        />
                         <CompInfoToolTip
                           title="Data do Evento"
-                          text={singleEventData?.event_date!}
+                          text={singleEventData?.event_date ?? ""}
                           icon={<Today />}
-                        ></CompInfoToolTip>
+                        />
                         <CompInfoToolTip
                           title="Responsável"
-                          text={
-                            singleEventData?.custody === null ||
-                            singleEventData?.custody === ""
-                              ? null
-                              : singleEventData?.custody!
-                          }
+                          text={singleEventData?.custody || null}
                           icon={<LocalPolice />}
-                        ></CompInfoToolTip>
+                        />
                         <CompInfoToolTip
                           title="Email"
                           text={
@@ -641,9 +636,9 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
         {props.userRole === undefined ? null : (
           <FormCard title="Ações">
             {isSingleEventLoading ? (
-              <Box sx={{ display: "flex", justifyContent: "center" }}>
+              <Grid container size={12} justifyContent={"center"}>
                 <CircularProgress />
-              </Box>
+              </Grid>
             ) : (
               singleEventData !== undefined && (
                 <Grid

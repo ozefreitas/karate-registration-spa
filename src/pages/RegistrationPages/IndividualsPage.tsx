@@ -132,21 +132,25 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
 
   const teamsColumnMaping = getTeamsColumnMapping();
 
+  const eventDate = singleEventData?.event_date;
+
   if (
-    singleEventData?.event_date! < getFullDate() &&
+    eventDate &&
+    eventDate < getFullDate() &&
     !["main_admin", "single_admin"].includes(props.userRole)
   ) {
-    return <UnAuthorizedPage></UnAuthorizedPage>;
+    return <UnAuthorizedPage />;
   }
 
   function generateDistinctColors(count: number) {
     return Array.from({ length: count }, (_, i) => {
       const hue = Math.round((360 / count) * i);
-      return `hsl(${hue}, 65%, 55%)`;
+      const lightness = i % 2 === 0 ? 55 : 42;
+      return `hsl(${hue}, 65%, ${lightness}%)`;
     });
   }
 
-  const colors = generateDistinctColors(chartData?.length!);
+  const colors = generateDistinctColors(chartData?.length ?? 0);
 
   const CustomTooltip = ({ active, payload }: any) => {
     const isVisible = active && payload && payload.length;
@@ -173,6 +177,10 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
       </div>
     );
   };
+
+  const canManage = ["main_admin", "superuser", "subed_club"].includes(
+    props.userRole,
+  );
 
   return (
     <>
@@ -237,15 +245,11 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
           <AllUseTable
             type="Individuais"
             data={singleEventData?.individuals}
-            count={singleEventData?.individuals.length!}
+            count={singleEventData?.individuals.length ?? 0}
             columnsHeaders={individualsColumnMaping}
             actions
-            selection={["main_admin", "superuser", "subed_club"].includes(
-              props.userRole,
-            )}
-            deletable={["main_admin", "superuser", "subed_club"].includes(
-              props.userRole,
-            )}
+            selection={canManage}
+            deletable={canManage}
             userRole={props.userRole}
           />
         ) : (
@@ -254,7 +258,7 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
               props.userRole,
             ) && (
               <Grid size={12} width="100%">
-                <Card sx={{ m: 2, my: 5 }}>
+                <Card sx={{ m: 2, mt: 5 }}>
                   <CardHeader
                     title={
                       <Grid container alignItems="center" gap={2}>
@@ -280,48 +284,55 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
                     }
                   />
 
-                  <CardContent sx={{ width: "100%" }}>
-                    <Grid size={12} mb={2} container justifyContent={"center"}>
-                      <Box
-                        height={60}
-                        p={2}
-                        gap={2}
-                        bgcolor={"action.hover"}
-                        borderRadius={12}
-                        display={"flex"}
-                        alignItems={"center"}
-                        justifyContent={"space-evenly"}
+                  <CardContent sx={{ width: "100%", pt: 0 }}>
+                    {singleEventData?.has_any_team && (
+                      <Grid
+                        size={12}
+                        mb={2}
+                        container
+                        justifyContent={"center"}
                       >
-                        <Button
-                          sx={{ borderRadius: 10 }}
-                          variant="contained"
-                          color={
-                            currentRegistrationType === "indiv"
-                              ? "primary"
-                              : "inherit"
-                          }
-                          onClick={() => {
-                            setCurrentRegistrationType("indiv");
-                          }}
+                        <Box
+                          height={50}
+                          p={2}
+                          gap={2}
+                          bgcolor={"action.hover"}
+                          borderRadius={12}
+                          display={"flex"}
+                          alignItems={"center"}
+                          justifyContent={"space-evenly"}
                         >
-                          Individual
-                        </Button>
-                        <Button
-                          sx={{ borderRadius: 10 }}
-                          variant="contained"
-                          color={
-                            currentRegistrationType === "teams"
-                              ? "primary"
-                              : "inherit"
-                          }
-                          onClick={() => {
-                            setCurrentRegistrationType("teams");
-                          }}
-                        >
-                          Equipas
-                        </Button>
-                      </Box>
-                    </Grid>
+                          <Button
+                            sx={{ borderRadius: 10 }}
+                            variant="contained"
+                            color={
+                              currentRegistrationType === "indiv"
+                                ? "primary"
+                                : "inherit"
+                            }
+                            onClick={() => {
+                              setCurrentRegistrationType("indiv");
+                            }}
+                          >
+                            Individual
+                          </Button>
+                          <Button
+                            sx={{ borderRadius: 10 }}
+                            variant="contained"
+                            color={
+                              currentRegistrationType === "teams"
+                                ? "primary"
+                                : "inherit"
+                            }
+                            onClick={() => {
+                              setCurrentRegistrationType("teams");
+                            }}
+                          >
+                            Equipas
+                          </Button>
+                        </Box>
+                      </Grid>
+                    )}
                     <ResponsiveContainer width="100%" height={500}>
                       <BarChart
                         data={chartData}

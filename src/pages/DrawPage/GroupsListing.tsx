@@ -112,7 +112,7 @@ function buildGroups(matches: GroupMatch[]): GroupData[] {
   }
 
   return [...groups.values()]
-    .map(({ byPerson: _byPerson, ...group }) => ({
+    .map(({ byPerson: _, ...group }) => ({
       ...group,
       members: [...group.members].sort((a, b) =>
         (a.dorsal ?? "").localeCompare(b.dorsal ?? ""),
@@ -138,6 +138,7 @@ function getScores(match: GroupMatch): [number | null, number | null] {
 
 function ContenderLine(
   props: Readonly<{
+    side: 1 | 2;
     dorsal?: string | null;
     person: ContenderInfo | null;
     score: number | null;
@@ -166,6 +167,17 @@ function ContenderLine(
         transition: "all 0.2s ease",
       })}
     >
+      <Box
+        sx={{
+          flexShrink: 0,
+          width: 14,
+          height: 14,
+          borderRadius: "50%",
+          border: "1px solid",
+          borderColor: props.side === 1 ? "black" : "error.main",
+          bgcolor: props.side === 1 ? "white" : "error.main",
+        }}
+      />
       <Avatar
         sx={{
           bgcolor: props.isWinner ? "success.main" : "grey.500",
@@ -249,6 +261,7 @@ function GroupMatchRow(
       </Box>
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <ContenderLine
+          side={1}
           dorsal={match.contender_1_dorsal}
           person={match.contender_1}
           score={score1}
@@ -256,6 +269,7 @@ function GroupMatchRow(
           isLoser={finished && winnerId !== match.contender_1?.id}
         />
         <ContenderLine
+          side={2}
           dorsal={match.contender_2_dorsal}
           person={match.contender_2}
           score={score2}
@@ -334,17 +348,33 @@ export default function GroupsListing(
   );
   const [expandedGroupId, setExpandedGroupId] = useState<number | null>(null);
 
+  const patchOngoingMatch = drawsHooks.usePatchMatch(props.userRole);
+
   if (groups.length === 0) {
     return (
       <Grid my={3} container justifyContent="center" size={12}>
-        <Typography color="textDisabled">
-          Não existem grupos para o Escalão selecionado.
-        </Typography>
+        <Card
+          variant="outlined"
+          sx={{ borderColor: "divider", borderRadius: 3 }}
+        >
+          <CardContent
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              textAlign: "center",
+              gap: 1,
+              py: { xs: 4, sm: 6 },
+            }}
+          >
+            <Typography color="text.secondary">
+              Não existem grupos para o Escalão selecionado.
+            </Typography>
+          </CardContent>
+        </Card>
       </Grid>
     );
   }
-
-  const patchOngoingMatch = drawsHooks.usePatchMatch(props.userRole);
 
   return (
     <Grid container spacing={3} m={6}>
