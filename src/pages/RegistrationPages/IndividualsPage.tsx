@@ -201,42 +201,40 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
         }
         title={`Inscritos em ${singleEventData?.name}`}
       ></PageInfoCard>
-      <Grid container mx={4}>
-        <Grid>
-          <Card>
-            <CardContent
-              sx={{
-                p: 2,
-                "&:last-child": {
-                  paddingBottom: 2,
-                },
-              }}
-            >
-              {isSingleEventLoading ? (
-                <Box sx={{ display: "flex", justifyContent: "center" }}>
-                  <CircularProgress />
-                </Box>
-              ) : (
-                <Typography
-                  variant="h6"
-                  px={2}
-                  sx={{
-                    fontWeight: "bold",
-                    color: singleEventData?.is_open
-                      ? "green"
-                      : singleEventData?.is_retification
-                        ? "#ffc40c"
-                        : "red",
-                  }}
-                >
-                  Estado: {state}
-                </Typography>
-              )}
-            </CardContent>
-          </Card>
-        </Grid>
+      <Grid container mx={{ xs: 1, sm: 2, md: 4 }}>
+        <Card>
+          <CardContent
+            sx={{
+              p: 2,
+              "&:last-child": {
+                paddingBottom: 2,
+              },
+            }}
+          >
+            {isSingleEventLoading ? (
+              <Box sx={{ display: "flex", justifyContent: "center" }}>
+                <CircularProgress />
+              </Box>
+            ) : (
+              <Typography
+                variant="h6"
+                px={2}
+                sx={{
+                  fontWeight: "bold",
+                  color: singleEventData?.is_open
+                    ? "green"
+                    : singleEventData?.is_retification
+                      ? "#ffc40c"
+                      : "red",
+                }}
+              >
+                Estado: {state}
+              </Typography>
+            )}
+          </CardContent>
+        </Card>
       </Grid>
-      <Grid size={12} m={2}>
+      <Grid size={12} m={{ xs: 1, sm: 2, md: 4 }}>
         {isSingleEventLoading || isDisciplinesLoading ? (
           <Box sx={{ display: "flex", justifyContent: "center" }}>
             <CircularProgress />
@@ -258,7 +256,7 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
               props.userRole,
             ) && (
               <Grid size={12} width="100%">
-                <Card sx={{ m: 2, mt: 5 }}>
+                <Card sx={{ mt: 5 }}>
                   <CardHeader
                     title={
                       <Grid container alignItems="center" gap={2}>
@@ -379,25 +377,34 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
 
             {disciplinesData?.results.map((discipline: any, index: any) => {
               const disciplineIndividuals = discipline?.individuals.map(
-                (personInfo: any) => ({
-                  id: personInfo.person.id,
-                  full_name: personInfo.person.full_name,
-                  gender: personInfo.person.gender,
-                  club: personInfo.person.club,
-                  category:
-                    personInfo.category === null ? (
+                (personInfo: any) => {
+                  const category =
+                    personInfo.category === null
+                      ? "N/A"
+                      : personInfo.category.min_weight === null &&
+                          personInfo.category.max_weight === null
+                        ? personInfo.category.name
+                        : personInfo.category.min_weight !== null &&
+                            personInfo.category.max_weight === null
+                          ? `${personInfo.category.name} +${personInfo.category.min_weight}Kg`
+                          : `${personInfo.category.name} -${personInfo.category.max_weight}Kg`;
+
+                  return {
+                    id: personInfo.person.id,
+                    row_key: personInfo.id,
+                    full_name: personInfo.person.full_name,
+                    gender: personInfo.person.gender,
+                    club: personInfo.person.club,
+                    category: personInfo.is_merge_source ? (
+                      `${category} (Fundido)`
+                    ) : personInfo.category === null ? (
                       <Typography color="textDisabled">N/A</Typography>
-                    ) : personInfo.category.min_weight === null &&
-                      personInfo.category.max_weight === null ? (
-                      personInfo.category.name
-                    ) : personInfo.category.min_weight !== null &&
-                      personInfo.category.max_weight === null ? (
-                      `${personInfo.category.name} +${personInfo.category.min_weight}Kg`
                     ) : (
-                      `${personInfo.category.name} -${personInfo.category.max_weight}Kg`
+                      category
                     ),
-                  added_at: formatDateTime(personInfo.added_at, "both"),
-                }),
+                    added_at: formatDateTime(personInfo.added_at, "both"),
+                  };
+                },
               );
 
               const disciplineTeams = discipline?.teams.map(
@@ -459,7 +466,7 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
               );
 
               return (
-                <Grid m={2} key={index}>
+                <Grid key={index}>
                   <Grid
                     size={12}
                     mt={3}

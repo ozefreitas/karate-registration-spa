@@ -26,6 +26,128 @@ import {
 } from "../../components/Members/MemberInfoSection";
 import { RequestTypeEnum } from "../../openapi";
 
+type FormValue = string | number | boolean | null | undefined;
+
+type PersonalInfoFormValues = {
+  firstName: FormValue;
+  lastName: FormValue;
+  age: FormValue;
+  graduation: FormValue;
+  id_number: FormValue;
+  gender: FormValue;
+  club: FormValue;
+  taxNumber: FormValue;
+  postCode: FormValue;
+  registrationDate: FormValue;
+  cardNumber: FormValue;
+  address: FormValue;
+  competitor: boolean | undefined;
+  birthDate: FormValue;
+  quotesLegible: FormValue;
+  weight: FormValue;
+  observations: FormValue;
+  conditions: FormValue;
+};
+
+const getFormDefaults = (memberData: any): PersonalInfoFormValues => ({
+  firstName: memberData?.first_name,
+  lastName: memberData?.last_name,
+  age: memberData?.age,
+  graduation: memberData?.graduation,
+  id_number: memberData?.id_number === null ? "N/A" : memberData?.id_number,
+  gender: memberData?.gender,
+  club: memberData?.club,
+  taxNumber:
+    memberData?.taxpayer_number === null ? "N/A" : memberData?.taxpayer_number,
+  postCode: memberData?.post_code,
+  registrationDate: memberData?.registration_date,
+  cardNumber:
+    memberData?.national_card_number === null
+      ? "N/A"
+      : memberData?.national_card_number,
+  address:
+    memberData?.address === null || memberData?.address === ""
+      ? "N/A"
+      : memberData?.address,
+  competitor: memberData?.member_types?.some(
+    (memberType: { member_type: string }) =>
+      memberType.member_type === "athlete",
+  ),
+  birthDate: memberData?.birth_date,
+  quotesLegible: memberData?.quotes_legible,
+  weight: memberData?.weight === null ? "N/A" : memberData?.weight,
+  observations:
+    memberData?.observations === null || memberData?.observations === ""
+      ? "N/A"
+      : memberData?.observations,
+  conditions:
+    memberData?.conditions === null || memberData?.conditions === ""
+      ? "N/A"
+      : memberData?.conditions,
+});
+
+const getChangedValue = (value: FormValue, previousValue: unknown) =>
+  value === previousValue ? null : value;
+
+const getOptionalChangedValue = (value: FormValue, previousValue: unknown) =>
+  value === "N/A" || value === "" || value === previousValue ? null : value;
+
+const getMemberTypeChange = (
+  competitor: boolean | undefined,
+  memberTypes: { member_type: string }[] | null | undefined,
+) => {
+  const types = memberTypes ?? [];
+  const isAthlete = types.some(
+    (memberType) => memberType.member_type === "athlete",
+  );
+  const isStudent = types.some(
+    (memberType) => memberType.member_type === "student",
+  );
+
+  if (competitor && isAthlete) return null;
+  if (!competitor && isStudent) return null;
+  if (competitor && isStudent) return "athlete";
+  if (!competitor && isAthlete) return "student";
+  return null;
+};
+
+const getMemberUpdateData = (
+  data: PersonalInfoFormValues,
+  memberData: any,
+) => ({
+  first_name: getChangedValue(data.firstName, memberData?.first_name),
+  last_name: getChangedValue(data.lastName, memberData?.last_name),
+  graduation: getChangedValue(data.graduation, memberData?.graduation),
+  id_number: getOptionalChangedValue(data.id_number, memberData?.id_number),
+  gender: getChangedValue(data.gender, memberData?.gender),
+  taxpayer_number: getOptionalChangedValue(
+    data.taxNumber,
+    memberData?.taxpayer_number,
+  ),
+  post_code: getOptionalChangedValue(data.postCode, memberData?.post_code),
+  registration_date: getChangedValue(
+    data.registrationDate,
+    memberData?.registration_date,
+  ),
+  national_card_number: getOptionalChangedValue(
+    data.cardNumber,
+    memberData?.national_card_number,
+  ),
+  address: getOptionalChangedValue(data.address, memberData?.address),
+  conditions: getOptionalChangedValue(data.conditions, memberData?.conditions),
+  observations: getOptionalChangedValue(
+    data.observations,
+    memberData?.observations,
+  ),
+  member_type: getMemberTypeChange(data.competitor, memberData?.member_types),
+  quotes_legible: getChangedValue(
+    data.quotesLegible,
+    memberData?.quotes_legible,
+  ),
+  birth_date: getChangedValue(data.birthDate, memberData?.birth_date),
+  weight: getOptionalChangedValue(data.weight, memberData?.weight),
+});
+
 export default function PersonalInfoSection(
   props: Readonly<{ memberData: any }>,
 ) {
@@ -88,7 +210,6 @@ export default function PersonalInfoSection(
     setIsWeightRedirectionModalOpen(false);
   };
 
-  // const updateMember = membersHooks.useUpdateMemberData();
   const patchMember = membersHooks.usePatchMemberData();
 
   const {
@@ -99,99 +220,15 @@ export default function PersonalInfoSection(
     setValue,
     getValues,
     formState: { dirtyFields },
-  } = useForm({
-    defaultValues: {
-      firstName: props.memberData?.first_name,
-      lastName: props.memberData?.last_name,
-      age: props.memberData?.age,
-      graduation: props.memberData?.graduation,
-      id_number:
-        props.memberData?.id_number === null
-          ? "N/A"
-          : props.memberData?.id_number,
-      gender: props.memberData?.gender,
-      club: props.memberData?.club,
-      taxNumber:
-        props.memberData?.taxpayer_number === null
-          ? "N/A"
-          : props.memberData?.taxpayer_number,
-      postCode: props.memberData?.post_code,
-      registrationDate: props.memberData?.registration_date,
-      cardNumber:
-        props.memberData?.national_card_number === null
-          ? "N/A"
-          : props.memberData?.national_card_number,
-      address:
-        props.memberData?.address === null || props.memberData?.address === ""
-          ? "N/A"
-          : props.memberData?.address,
-      competitor: props.memberData?.member_types?.some(
-        (mt: any) => mt.member_type === "athlete",
-      ),
-      birthDate: props.memberData?.birth_date,
-      quotesLegible: props.memberData?.quotes_legible,
-      weight:
-        props.memberData?.weight === null ? "N/A" : props.memberData?.weight,
-      observations:
-        props.memberData?.observations === null ||
-        props.memberData?.observations === ""
-          ? "N/A"
-          : props.memberData?.observations,
-      conditions:
-        props.memberData?.conditions === null ||
-        props.memberData?.conditions === ""
-          ? "N/A"
-          : props.memberData?.conditions,
-    },
+  } = useForm<PersonalInfoFormValues>({
+    defaultValues: getFormDefaults(props.memberData),
   });
 
   useEffect(() => {
-    reset({
-      firstName: props.memberData?.first_name,
-      lastName: props.memberData?.last_name,
-      age: props.memberData?.age,
-      graduation: props.memberData?.graduation,
-      id_number:
-        props.memberData?.id_number === null
-          ? "N/A"
-          : props.memberData?.id_number,
-      gender: props.memberData?.gender,
-      club: props.memberData?.club,
-      taxNumber:
-        props.memberData?.taxpayer_number === null
-          ? "N/A"
-          : props.memberData?.taxpayer_number,
-      postCode: props.memberData?.post_code,
-      registrationDate: props.memberData?.registration_date,
-      cardNumber:
-        props.memberData?.national_card_number === null
-          ? "N/A"
-          : props.memberData?.national_card_number,
-      address:
-        props.memberData?.address === null || props.memberData?.address === ""
-          ? "N/A"
-          : props.memberData?.address,
-      competitor: props.memberData?.member_types?.some(
-        (mt: any) => mt.member_type === "athlete",
-      ),
-      birthDate: props.memberData?.birth_date,
-      quotesLegible: props.memberData?.quotes_legible,
-      weight:
-        props.memberData?.weight === null ? "N/A" : props.memberData?.weight,
-      observations:
-        props.memberData?.observations === null ||
-        props.memberData?.observations === ""
-          ? "N/A"
-          : props.memberData?.observations,
-      conditions:
-        props.memberData?.conditions === null ||
-        props.memberData?.conditions === ""
-          ? "N/A"
-          : props.memberData?.conditions,
-    });
+    reset(getFormDefaults(props.memberData));
   }, [props.memberData]);
 
-  const onSubmit = (data: any) => {
+  const onSubmit = (data: PersonalInfoFormValues) => {
     if (isFloat(data.weight)) {
       enqueueSnackbar("Peso tem de ser um número real inteiro!", {
         variant: "error",
@@ -204,10 +241,7 @@ export default function PersonalInfoSection(
       });
       return;
     }
-    if (
-      editField === "weight"
-      // || !["main_admin", "superuser"].includes(userRole)
-    ) {
+    if (editField === "weight") {
       const payload = {
         personId: props.memberData?.id,
         data: { weight: data.weight },
@@ -217,116 +251,23 @@ export default function PersonalInfoSection(
           setValue("weight", props.memberData?.weight);
         },
       });
-    } else {
-      if (Object.keys(dirtyFields).length === 0) {
-        setIsEditMode(false);
-        reset();
-        return;
-      }
-      const formData = {
-        first_name:
-          data.firstName === props.memberData?.first_name
-            ? null
-            : data.firstName,
-        last_name:
-          data.lastName === props.memberData?.last_name ? null : data.lastName,
-        graduation:
-          data.graduation === props.memberData?.graduation
-            ? null
-            : data.graduation,
-        id_number:
-          data.id_number === "N/A" ||
-          data.id_number === "" ||
-          data.id_number === props.memberData?.id_number
-            ? null
-            : data.id_number,
-        gender: data.gender === props.memberData?.gender ? null : data.gender,
-        taxpayer_number:
-          data.taxNumber === "N/A" ||
-          data.taxNumber === "" ||
-          data.taxNumber === props.memberData?.taxpayer_number
-            ? null
-            : data.taxNumber,
-        post_code:
-          data.postCode === "N/A" ||
-          data.postCode === "" ||
-          data.postCode === props.memberData?.post_code
-            ? null
-            : data.postCode,
-        registration_date:
-          data.registrationDate === props.memberData?.registration_date
-            ? null
-            : data.registrationDate,
-        national_card_number:
-          data.cardNumber === "N/A" ||
-          data.cardNumber === "" ||
-          data.cardNumber === props.memberData?.national_card_number
-            ? null
-            : data.cardNumber,
-        address:
-          data.address === "N/A" ||
-          data.address === "" ||
-          data.address === props.memberData?.address
-            ? null
-            : data.address,
-        conditions:
-          data.conditions === "N/A" ||
-          data.conditions === "" ||
-          data.conditions === props.memberData?.conditions
-            ? null
-            : data.conditions,
-        observations:
-          data.observations === "N/A" ||
-          data.observations === "" ||
-          data.observations === props.memberData?.observations
-            ? null
-            : data.observations,
-        member_type:
-          data.competitor &&
-          props.memberData?.member_types?.some(
-            (mt: any) => mt.member_type === "athlete",
-          )
-            ? null
-            : !data.competitor &&
-                props.memberData?.member_types?.some(
-                  (mt: any) => mt.member_type === "student",
-                )
-              ? null
-              : data.competitor &&
-                  props.memberData?.member_types?.some(
-                    (mt: any) => mt.member_type === "student",
-                  )
-                ? "athlete"
-                : !data.competitor &&
-                    props.memberData?.member_types?.some(
-                      (mt: any) => mt.member_type === "athlete",
-                    )
-                  ? "student"
-                  : null,
-        quotes_legible:
-          data.quotesLegible === props.memberData?.quotes_legible
-            ? null
-            : data.quotesLegible,
-        birth_date:
-          data.birthDate === props.memberData?.birth_date
-            ? null
-            : data.birthDate,
-        weight:
-          data.weight === "N/A" ||
-          data.weight === "" ||
-          data.weight === props.memberData?.weight
-            ? null
-            : data.weight,
-      };
-      const updateData = {
+      return;
+    }
+
+    if (Object.keys(dirtyFields).length === 0) {
+      setIsEditMode(false);
+      reset();
+      return;
+    }
+
+    patchMember.mutate(
+      {
         personId: props.memberData?.id,
-        data: formData,
-      };
-      console.log(props.memberData?.member_types);
-      console.log(data.competitor);
-      patchMember.mutate(updateData, {
-        onSuccess: (data: any) => {
-          setValue("age", data.data.age);
+        data: getMemberUpdateData(data, props.memberData),
+      },
+      {
+        onSuccess: (response: any) => {
+          setValue("age", response.data.age);
           if (editField === "weight") {
             handleWeightModalOpen();
           }
@@ -334,12 +275,12 @@ export default function PersonalInfoSection(
         onError: () => {
           reset();
         },
-      });
-    }
+      },
+    );
   };
 
   useEffect(() => {
-    const handleKeyDown = (event: any) => {
+    const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Enter") {
         event.preventDefault();
         document.getElementById("update_button")?.click();
@@ -355,10 +296,12 @@ export default function PersonalInfoSection(
     };
   }, []);
 
-  const memberTypes = props.memberData?.member_types ?? [];
+  const memberTypes: { member_type: string }[] =
+    props.memberData?.member_types ?? [];
   const isCompetitorEligible = memberTypes.some(
-    (t: { id: string; member_type: string }) =>
-      t.member_type === "athlete" || t.member_type === "student",
+    (memberType) =>
+      memberType.member_type === "athlete" ||
+      memberType.member_type === "student",
   );
 
   return (

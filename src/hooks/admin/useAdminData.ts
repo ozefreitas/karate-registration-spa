@@ -1,8 +1,15 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
+import { useSnackbar } from "notistack";
 import {
+  deleteChildAccount,
+  fetchChildAccount,
+  fetchChildAccounts,
   fetchClubUsers,
+  updateChildAccount,
 } from "../../api";
 import { CurrentSeasonService, PasswordRecoveryService, UsersService } from "../../openapi";
+import { callNotiStack } from "../../utils/utils";
 
 // Let be for now
 export const useFetchClubUsersData = (username?: string, userRole?: string) => {
@@ -12,6 +19,98 @@ export const useFetchClubUsersData = (username?: string, userRole?: string) => {
     refetchOnWindowFocus: false,
     refetchOnMount: false,
     enabled: userRole === "main_admin",
+  });
+};
+
+export const useFetchChildAccountsData = (userRole?: string) => {
+  return useQuery({
+    queryKey: ["child-accounts"],
+    queryFn: fetchChildAccounts,
+    refetchOnWindowFocus: false,
+    enabled: ["main_admin", "single_admin", "superuser"].includes(userRole ?? ""),
+  });
+};
+
+export const useFetchChildAccountData = (id?: string) => {
+  return useQuery({
+    queryKey: ["child-account", id],
+    queryFn: () => fetchChildAccount(Number(id)),
+    refetchOnWindowFocus: false,
+    enabled: Boolean(id),
+  });
+};
+
+export const useUpdateChildAccountData = () => {
+  const { enqueueSnackbar } = useSnackbar();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: updateChildAccount,
+    onSuccess: (account) => {
+      callNotiStack(
+        enqueueSnackbar,
+        "Perfil da conta atualizado com sucesso.",
+        "success",
+      );
+      queryClient.setQueryData(
+        ["child-account", String(account.id)],
+        account,
+      );
+      queryClient.invalidateQueries({ queryKey: ["child-accounts"] });
+    },
+    onError: (error) => {
+      let message =
+        "Não foi possível atualizar o perfil desta conta.";
+      if (
+        axios.isAxiosError(error) &&
+        typeof error.response?.data === "object" &&
+        error.response.data !== null
+      ) {
+        const validationMessages = Object.values(
+          error.response.data as Record<string, unknown>,
+        )
+          .flatMap((value) => (Array.isArray(value) ? value : [value]))
+          .filter((value): value is string => typeof value === "string");
+        if (validationMessages.length > 0) {
+          message = validationMessages.join(" ");
+        }
+      }
+      callNotiStack(
+        enqueueSnackbar,
+        message,
+        "error",
+        3000,
+      );
+    },
+  });
+};
+
+export const useDeleteChildAccount = () => {
+  const { enqueueSnackbar } = useSnackbar();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deleteChildAccount,
+    onSuccess: (_data, id) => {
+      callNotiStack(
+        enqueueSnackbar,
+        "Conta removida com sucesso.",
+        "success",
+      );
+      queryClient.invalidateQueries({ queryKey: ["child-accounts"] });
+      queryClient.removeQueries({
+        queryKey: ["child-account", String(id)],
+        exact: true,
+      });
+    },
+    onError: () => {
+      callNotiStack(
+        enqueueSnackbar,
+        "Não foi possível remover a conta. Tente novamente.",
+        "error",
+        3000,
+      );
+    },
   });
 };
 

@@ -84,6 +84,16 @@ export const TierOptions: { label: string; value: string }[] = [
   { label: "Elite", value: "elite" },
 ];
 
+export const RoleOptions: { label: string; value: string }[] = [
+  { label: "Superutilizador", value: "superuser" },
+  { label: "Administrador Principal", value: "main_admin" },
+  { label: "Técnico", value: "technician" },
+  { label: "Administrador Individual", value: "single_admin" },
+  { label: "Clube Gratuito", value: "free_club" },
+  { label: "Clube com Subscrição", value: "subed_club" },
+  { label: "Pessoa", value: "person" },
+];
+
 export const ReasonOptions: { label: string; value: string }[] = [
   { label: "Prática Desportiva", value: "sports" },
   { label: "Recomendação Médica", value: "medicine" },

@@ -17,6 +17,10 @@ import {
   Chip,
   Popover,
   Paper,
+  List,
+  ListItem,
+  ListItemText,
+  CircularProgress,
 } from "@mui/material";
 import {
   Delete,
@@ -26,18 +30,25 @@ import {
   Block,
   ThumbUp,
   PictureAsPdf,
+  Visibility,
 } from "@mui/icons-material";
 import { useEffect, useState, useMemo } from "react";
 import { adminHooks, membersHooks, authHooks } from "../../hooks";
 import { useSnackbar } from "notistack";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import AllUseTable from "../../components/Table/AllUseTable";
 import { formatDateTime } from "../../utils/utils";
 import ActionValidationModal from "../../components/Modals/ActionValidationModal";
 import FormCard from "../../dashboard/FormCard";
+import { useAuth } from "../../access/GlobalAuthProvider";
+import InfoBaseModal from "../../components/base-modals/InfoBaseModal";
+import type { Users } from "../../openapi";
+import FormAccordion from "../../dashboard/FormAccordion";
 
 export default function MainSettingsPage() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const baseURL = import.meta.env.VITE_FRONTEND_URL || "http://localhost:5173";
   const { enqueueSnackbar } = useSnackbar();
   const [clickedUsername, setClickedUsername] = useState<string>("");
@@ -45,6 +56,7 @@ export default function MainSettingsPage() {
   const [selectedPasswordRequestId, setSelectedPasswordRequestId] =
     useState<string>("");
   const [createdPasswordURL, setCreatedPasswordURL] = useState<string>("");
+  const [accountToRemove, setAccountToRemove] = useState<Users | null>(null);
   const [isActionValidationModalOpen, setIsActionValidationModalOpen] =
     useState<boolean>(false);
   const [currentValidationId, setCurrentValidationId] = useState<string>("");
@@ -211,6 +223,20 @@ export default function MainSettingsPage() {
     data: memberValidationRequestData,
     isLoading: isMemberValidationRequestsLoading,
   } = membersHooks.useFetchMemberValidationRequestsData();
+  const {
+    data: childAccounts,
+    isLoading: isChildAccountsLoading,
+    isError: isChildAccountsError,
+    refetch: refetchChildAccounts,
+  } = adminHooks.useFetchChildAccountsData(user?.role);
+  const removeChildAccount = adminHooks.useDeleteChildAccount();
+
+  const handleChildAccountRemoval = () => {
+    if (!accountToRemove) return;
+    removeChildAccount.mutate(accountToRemove.id, {
+      onSuccess: () => setAccountToRemove(null),
+    });
+  };
 
   const deleteMemberValidationRequest =
     membersHooks.useDeleteMemberValidationRequest();
@@ -521,8 +547,9 @@ export default function MainSettingsPage() {
         sx={{
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
-          m: 4,
+          borderBottomRightRadius: 0,
+          borderBottomLeftRadius: 0,
+          m: { xs: 1, sm: 2, md: 4 },
           pt: 1,
           bgcolor: "background.paper",
         }}
@@ -548,7 +575,82 @@ export default function MainSettingsPage() {
 
       {/* Sections */}
       {section === "accounts_manager" ? (
-        <Grid container spacing={2}>
+        <Grid container spacing={2} mx={{ xs: 1, sm: 2, md: 4 }} size={12}>
+          {["main_admin", "single_admin", "superuser"].includes(
+            user?.role ?? "",
+          ) && (
+            <FormAccordion title="Contas associadas">
+              <Grid size={12}>
+                {isChildAccountsLoading ? (
+                  <Grid container justifyContent="center" py={2}>
+                    <CircularProgress size={24} />
+                  </Grid>
+                ) : isChildAccountsError ? (
+                  <Grid
+                    container
+                    alignItems="center"
+                    justifyContent="space-between"
+                    p={2}
+                  >
+                    <Typography color="error">
+                      Não foi possível carregar as contas associadas.
+                    </Typography>
+                    <Button onClick={() => refetchChildAccounts()}>
+                      Tentar novamente
+                    </Button>
+                  </Grid>
+                ) : childAccounts?.length ? (
+                  <List disablePadding>
+                    {childAccounts.map((account, index) => (
+                      <ListItem
+                        key={account.id}
+                        divider={index < childAccounts.length - 1}
+                        secondaryAction={
+                          <Grid container spacing={1}>
+                            <Tooltip title="Detalhes de Conta">
+                              <span>
+                                <IconButton
+                                  color="info"
+                                  aria-label={`view account ${account.username}`}
+                                  onClick={() =>
+                                    navigate(`/profile/detail/${account.id}/`)
+                                  }
+                                >
+                                  <Visibility />
+                                </IconButton>
+                              </span>
+                            </Tooltip>
+                            {user?.role === "main_admin" && (
+                              <Tooltip title="Remover Conta">
+                                <span>
+                                  <IconButton
+                                    color="error"
+                                    aria-label={`remove account ${account.username}`}
+                                    onClick={() => setAccountToRemove(account)}
+                                  >
+                                    <Delete />
+                                  </IconButton>
+                                </span>
+                              </Tooltip>
+                            )}
+                          </Grid>
+                        }
+                      >
+                        <ListItemText
+                          primary={account.username}
+                          secondary={account.email || "Sem email associado"}
+                        />
+                      </ListItem>
+                    ))}
+                  </List>
+                ) : (
+                  <Typography color="textDisabled" p={2}>
+                    Esta conta não tem contas associadas.
+                  </Typography>
+                )}
+              </Grid>
+            </FormAccordion>
+          )}
           {/* <FormCard title="Adicionar/Remover Clubes">
             <Grid
               container
@@ -914,7 +1016,11 @@ export default function MainSettingsPage() {
                       <FormControlLabel
                         sx={{ mr: 2 }}
                         labelPlacement="start"
-                        label={<Typography variant="h6" mr={2}>Username:</Typography>}
+                        label={
+                          <Typography variant="h6" mr={2}>
+                            Username:
+                          </Typography>
+                        }
                         control={
                           <TextField
                             sx={{ width: "200px" }}
@@ -1071,7 +1177,7 @@ export default function MainSettingsPage() {
           Ao serem criadas as quotas, cada Clube é automaticamente notificado.
         </Grid>
       ) : isMemberValidationRequestsLoading ? null : (
-        <Grid container spacing={2}>
+        <Grid container spacing={2} size={12} mx={{ xs: 1, sm: 2, md: 4 }}>
           <FormCard title="Verificação de Membros">
             <Grid
               container
@@ -1085,7 +1191,7 @@ export default function MainSettingsPage() {
                 </Typography>
               ) : (
                 <AllUseTable
-                  count={requestsVerifyRows?.length!}
+                  count={requestsVerifyRows?.length ?? 0}
                   data={requestsVerifyRows}
                   actions={false}
                   selection={false}
@@ -1110,7 +1216,7 @@ export default function MainSettingsPage() {
                 </Typography>
               ) : (
                 <AllUseTable
-                  count={requestsExamsRows?.length!}
+                  count={requestsExamsRows?.length ?? 0}
                   data={requestsExamsRows}
                   actions={false}
                   selection={false}
@@ -1137,6 +1243,22 @@ export default function MainSettingsPage() {
           )?.person
         }
       ></ActionValidationModal>
+      <InfoBaseModal
+        isModalOpen={accountToRemove !== null}
+        handleModalClose={() => setAccountToRemove(null)}
+        title="Remover conta"
+        size="xs"
+        subheader="Esta ação não pode ser anulada."
+        chipName="Confirmação"
+        confirmColor="error"
+        disableConfirm={removeChildAccount.isPending}
+        onSubmit={handleChildAccountRemoval}
+      >
+        <Typography variant="body2">
+          Tem a certeza de que pretende remover a conta{" "}
+          <strong>{accountToRemove?.username}</strong>?
+        </Typography>
+      </InfoBaseModal>
       <Popover
         open={open}
         onClose={handleClose}

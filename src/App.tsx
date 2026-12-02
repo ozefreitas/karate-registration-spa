@@ -53,12 +53,12 @@ import GenerateDrawPage from "./pages/DrawPage/GenerateDrawPage";
 import DynamicViewPage from "./pages/DrawPage/DynamicViewPage";
 import EventClassificationDetailsPage from "./pages/ClassificationsPage/EventClassificationDetailsPage";
 import MainProfilePage from "./pages/ProfilePages/MainProfilePage";
+import ProfileDetailPage from "./pages/ProfilePages/ProfileDetailPage";
 import PageWithBackButton from "./layouts/PageWithBackButton";
-import { styled } from "@mui/material";
+import { CircularProgress, styled } from "@mui/material";
 
 function App() {
   const { user, isAuthLoading } = useAuth();
-  const userRole = user?.role!;
 
   useEffect(() => {
     if (location.pathname.split("/").includes("display_panel")) {
@@ -83,6 +83,11 @@ function App() {
       fontSize: "0.65rem",
     },
   }));
+
+  if (isAuthLoading) return <CircularProgress />;
+  if (!user) return <LoginPage />;
+
+  const userRole = user.role;
 
   return (
     <SnackbarProvider
@@ -563,6 +568,25 @@ function App() {
                           "subed_club",
                           "superuser",
                           "single_admin",
+                        ]}
+                      />
+                    )
+                  }
+                />
+                <Route
+                  path="profile/detail/:id/"
+                  element={
+                    isAuthLoading ? null : (
+                      <ProtectedRoute
+                        element={
+                          <PageWithBackButton>
+                            <ProfileDetailPage />
+                          </PageWithBackButton>
+                        }
+                        allowedRoles={[
+                          "main_admin",
+                          "single_admin",
+                          "superuser",
                         ]}
                       />
                     )

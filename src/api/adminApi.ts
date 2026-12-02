@@ -1,4 +1,19 @@
 import { authClient } from "./apiClient";
+import type { UserDetail, Users } from "../openapi";
+
+export type ChildAccountUpdateData = {
+  username: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  email_contact: string;
+  contact: string;
+  cellphone_number: string;
+  address: string;
+  role: string;
+  tier: string;
+  bio: string;
+};
 
 export const fetchClubUsers = (username?: string) => {
   let url = "/users/";
@@ -7,6 +22,28 @@ export const fetchClubUsers = (username?: string) => {
   }
   return authClient.get(url);
 };
+
+export const fetchChildAccounts = () =>
+  authClient.get<Users[]>("/users/children/").then((response) => response.data);
+
+export const fetchChildAccount = (id: number) =>
+  authClient
+    .get<UserDetail>(`/users/children/${id}/`)
+    .then((response) => response.data);
+
+export const updateChildAccount = ({
+  id,
+  data,
+}: {
+  id: number;
+  data: ChildAccountUpdateData;
+}) =>
+  authClient
+    .patch<UserDetail>(`/users/children/${id}/`, data)
+    .then((response) => response.data);
+
+export const deleteChildAccount = (id: number) =>
+  authClient.delete(`/users/children/${id}/`);
 
 export const eventsExportMembersExcelRetrieve = (eventId: string) => {
   return authClient.get(`/events/${eventId}/export_members_excel/`, {

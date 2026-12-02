@@ -1,7 +1,7 @@
 /* generated using openapi-typescript-codegen -- do not edit */
 /* istanbul ignore file */
 /* tslint:disable */
-/* eslint-disable */
+ 
 export { ApiError } from './core/ApiError';
 export { CancelablePromise, CancelError } from './core/CancelablePromise';
 export { OpenAPI } from './core/OpenAPI';
@@ -111,6 +111,7 @@ export type { PatchedAddCategory } from './models/PatchedAddCategory';
 export type { PatchedAdvanceMatch } from './models/PatchedAdvanceMatch';
 export type { PatchedBracket } from './models/PatchedBracket';
 export type { PatchedCategory } from './models/PatchedCategory';
+export type { PatchedChildAccountUpdate } from './models/PatchedChildAccountUpdate';
 export type { PatchedClassifications } from './models/PatchedClassifications';
 export type { PatchedClubSubscriptionConfig } from './models/PatchedClubSubscriptionConfig';
 export type { PatchedDisciplines } from './models/PatchedDisciplines';
