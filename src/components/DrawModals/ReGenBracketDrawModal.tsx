@@ -21,7 +21,7 @@ import {
 import { Controller, useForm } from "react-hook-form";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
 import { disciplinesHooks, drawsHooks } from "../../hooks";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Add,
   Clear,
@@ -68,20 +68,20 @@ export default function ReGenBracketDrawModal(
     useState<boolean>(false);
   const [isAddAthletesSectionOpen, setIsAddAthletesSectionOpen] =
     useState<boolean>(false);
+  const isTeamBracket = Boolean(props.bracketInfo?.is_team);
   const { data: bracketMembersData } = drawsHooks.useMembersPerBracketData(
     props.bracketInfo?.id,
+    props.isOpen && !isTeamBracket,
   );
   const { data: bracketTeamsData } = drawsHooks.useTeamsPerBracketData(
     props.bracketInfo?.id,
+    props.isOpen && isTeamBracket,
   );
-  const { data: singleDisciplinesData, refetch: refetchSingleDisciplineData } =
-    disciplinesHooks.useFetchSingleDisciplines(props.bracketInfo?.discipline);
-
-  useEffect(() => {
-    if (props.isOpen) {
-      refetchSingleDisciplineData();
-    }
-  }, [props.isOpen]);
+  const { data: singleDisciplinesData } =
+    disciplinesHooks.useFetchSingleDisciplines(
+      props.bracketInfo?.discipline,
+      props.isOpen && !isTeamBracket,
+    );
 
   const bracketMembersRows = useMemo(() => {
     return bracketMembersData?.map((person) => ({
@@ -172,12 +172,6 @@ export default function ReGenBracketDrawModal(
   ];
 
   const generateBracketDraw = drawsHooks.useGenerateBracketDraw();
-
-  useEffect(() => {
-    if (props.bracketInfo) {
-      refetchSingleDisciplineData();
-    }
-  }, [props.bracketInfo]);
 
   const onSubmit = (data: any) => {
     generateBracketDraw.mutate(

@@ -25,7 +25,10 @@ export const useFetchDisciplinesData = (
   });
 };
 
-export const useFetchSingleDisciplines = (disciplineId?: number) => {
+export const useFetchSingleDisciplines = (
+  disciplineId?: number,
+  enabled = false,
+) => {
   return useQuery({
     queryKey: ["single-discipline", disciplineId],
     queryFn: () => {
@@ -35,6 +38,6 @@ export const useFetchSingleDisciplines = (disciplineId?: number) => {
       return DisciplinesService.disciplinesRetrieve(disciplineId);
     },
     refetchOnWindowFocus: false,
-    enabled: false,
+    enabled: !!disciplineId && enabled,
   });
 };

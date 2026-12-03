@@ -28,23 +28,29 @@ export const useEventMatchesData = (bracketId: string, eventId: string) => {
   });
 };
 
-export const useMembersPerBracketData = (bracketId: number) => {
+export const useMembersPerBracketData = (
+  bracketId: number,
+  enabled = true,
+) => {
   return useQuery({
     queryKey: ["bracket-members", bracketId],
     queryFn: () => BracketService.bracketPersonsList(bracketId),
     refetchOnMount: false,
     refetchOnWindowFocus: false,
-    enabled: !!bracketId,
+    enabled: !!bracketId && enabled,
   });
 };
 
-export const useTeamsPerBracketData = (bracketId: number) => {
+export const useTeamsPerBracketData = (
+  bracketId: number,
+  enabled = true,
+) => {
   return useQuery({
     queryKey: ["bracket-teams", bracketId],
     queryFn: () => BracketService.bracketTeamsList(bracketId),
     refetchOnMount: false,
     refetchOnWindowFocus: false,
-    enabled: !!bracketId,
+    enabled: !!bracketId && enabled,
   });
 };
 

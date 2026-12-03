@@ -193,7 +193,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
   } = drawsHooks.useEventScoringEntriesData(
     visibleBracketId,
     eventId!,
-    !isLiga,
+    Boolean(selectedBracket) && !isLiga,
   );
 
   const rounds = [...new Set(matchesData?.map((m) => m.round_number))].sort(
@@ -325,6 +325,8 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
       onView={() => handleScoringModalOpen(entry.id, false, isTeamBracket)}
     />
   );
+
+  console.log(props.userRole)
 
   return (
     <>

@@ -1,7 +1,7 @@
 import "./App.css";
 import MainAppLayout from "./layouts/MainAppLayout";
 import { DisplayPanelLayout } from "./layouts/DisplayPanelLayout";
-import { Routes, Route, useParams, Navigate } from "react-router-dom";
+import { Routes, Route, useParams } from "react-router-dom";
 import MembersPage from "./pages/MembersPages/MembersPage";
 import EventsPage from "./pages/EventsPage/EventsPage";
 import EventCard from "./components/EventCards/EventCard";
@@ -101,9 +101,10 @@ function App() {
               <Route
                 path="/"
                 element={
-                  isAuthLoading ? null : !user ? (
-                    <Navigate to="/login/" replace />
-                  ) : ["main_admin", "single_admin"].includes(userRole) ? (
+                  isAuthLoading ? null : [
+                      "main_admin",
+                      "single_admin",
+                    ].includes(userRole) ? (
                     <AdminHomePage userRole={userRole} />
                   ) : (
                     <HomePage userRole={userRole} />
@@ -407,7 +408,6 @@ function App() {
                         "subed_club",
                         "technician",
                       ]}
-                      allowUnauthenticated
                     />
                   )
                 }
