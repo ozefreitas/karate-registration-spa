@@ -1,6 +1,6 @@
 import {
+  Card,
   CardContent,
-  CardActions,
   Tabs,
   Tooltip,
   Tab,
@@ -9,14 +9,15 @@ import {
   MenuItem,
   Button,
   Typography,
-  FormControl,
-  FormControlLabel,
-  FormLabel,
   FormHelperText,
   IconButton,
   Chip,
   Popover,
   Paper,
+  List,
+  ListItem,
+  ListItemText,
+  CircularProgress,
 } from "@mui/material";
 import {
   Delete,
@@ -26,18 +27,25 @@ import {
   Block,
   ThumbUp,
   PictureAsPdf,
+  Visibility,
 } from "@mui/icons-material";
 import { useEffect, useState, useMemo } from "react";
 import { adminHooks, membersHooks, authHooks } from "../../hooks";
 import { useSnackbar } from "notistack";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import AllUseTable from "../../components/Table/AllUseTable";
 import { formatDateTime } from "../../utils/utils";
 import ActionValidationModal from "../../components/Modals/ActionValidationModal";
 import FormCard from "../../dashboard/FormCard";
+import { useAuth } from "../../access/GlobalAuthProvider";
+import InfoBaseModal from "../../components/base-modals/InfoBaseModal";
+import type { Users } from "../../openapi";
+import FormAccordion from "../../dashboard/FormAccordion";
 
 export default function MainSettingsPage() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const baseURL = import.meta.env.VITE_FRONTEND_URL || "http://localhost:5173";
   const { enqueueSnackbar } = useSnackbar();
   const [clickedUsername, setClickedUsername] = useState<string>("");
@@ -45,6 +53,7 @@ export default function MainSettingsPage() {
   const [selectedPasswordRequestId, setSelectedPasswordRequestId] =
     useState<string>("");
   const [createdPasswordURL, setCreatedPasswordURL] = useState<string>("");
+  const [accountToRemove, setAccountToRemove] = useState<Users | null>(null);
   const [isActionValidationModalOpen, setIsActionValidationModalOpen] =
     useState<boolean>(false);
   const [currentValidationId, setCurrentValidationId] = useState<string>("");
@@ -112,8 +121,10 @@ export default function MainSettingsPage() {
 
   const { refetch } = adminHooks.useFetchClubUsersData(clickedUsername);
 
-  const { data: requestingPasswordsData } =
-    adminHooks.useFetchPasswordResetRequests();
+  const {
+    data: requestingPasswordsData,
+    isLoading: isPasswordRequestsLoading,
+  } = adminHooks.useFetchPasswordResetRequests();
 
   const generatePasswordResetURL = authHooks.useCreatePasswordRecoveryURL();
 
@@ -166,6 +177,7 @@ export default function MainSettingsPage() {
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     setSelectedPasswordRequestId(event.target.value);
+    setCreatedPasswordURL("");
   };
 
   // const handleTokenCreation = () => {
@@ -211,6 +223,20 @@ export default function MainSettingsPage() {
     data: memberValidationRequestData,
     isLoading: isMemberValidationRequestsLoading,
   } = membersHooks.useFetchMemberValidationRequestsData();
+  const {
+    data: childAccounts,
+    isLoading: isChildAccountsLoading,
+    isError: isChildAccountsError,
+    refetch: refetchChildAccounts,
+  } = adminHooks.useFetchChildAccountsData(user?.role);
+  const removeChildAccount = adminHooks.useDeleteChildAccount();
+
+  const handleChildAccountRemoval = () => {
+    if (!accountToRemove) return;
+    removeChildAccount.mutate(accountToRemove.id, {
+      onSuccess: () => setAccountToRemove(null),
+    });
+  };
 
   const deleteMemberValidationRequest =
     membersHooks.useDeleteMemberValidationRequest();
@@ -521,8 +547,9 @@ export default function MainSettingsPage() {
         sx={{
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
-          m: 4,
+          borderBottomRightRadius: 0,
+          borderBottomLeftRadius: 0,
+          m: { xs: 1, sm: 2, md: 4 },
           pt: 1,
           bgcolor: "background.paper",
         }}
@@ -548,7 +575,79 @@ export default function MainSettingsPage() {
 
       {/* Sections */}
       {section === "accounts_manager" ? (
-        <Grid container spacing={2}>
+        <Grid container spacing={2} mx={{ xs: 1, sm: 2, md: 4 }} size={12}>
+          {["main_admin", "single_admin", "superuser"].includes(
+            user?.role ?? "",
+          ) && (
+            <FormAccordion title="Contas associadas">
+              <Grid size={12}>
+                {isChildAccountsLoading ? (
+                  <Grid container justifyContent="center" py={2}>
+                    <CircularProgress size={24} />
+                  </Grid>
+                ) : isChildAccountsError ? (
+                  <Grid
+                    container
+                    alignItems="center"
+                    justifyContent="space-between"
+                    p={2}
+                  >
+                    <Typography color="error">
+                      Não foi possível carregar as contas associadas.
+                    </Typography>
+                    <Button onClick={() => refetchChildAccounts()}>
+                      Tentar novamente
+                    </Button>
+                  </Grid>
+                ) : childAccounts?.length ? (
+                  <List disablePadding>
+                    {childAccounts.map((account, index) => (
+                      <ListItem
+                        key={account.id}
+                        divider={index < childAccounts.length - 1}
+                        secondaryAction={
+                          <Grid container spacing={1}>
+                            <Tooltip title="Detalhes de Conta">
+                              <span>
+                                <IconButton
+                                  color="info"
+                                  aria-label={`view account ${account.username}`}
+                                  onClick={() =>
+                                    navigate(`/profile/detail/${account.id}/`)
+                                  }
+                                >
+                                  <Visibility />
+                                </IconButton>
+                              </span>
+                            </Tooltip>
+                            {user?.role === "main_admin" && (
+                              <Tooltip title="Remover Conta">
+                                <span>
+                                  <IconButton
+                                    color="error"
+                                    aria-label={`remove account ${account.username}`}
+                                    onClick={() => setAccountToRemove(account)}
+                                  >
+                                    <Delete />
+                                  </IconButton>
+                                </span>
+                              </Tooltip>
+                            )}
+                          </Grid>
+                        }
+                      >
+                        <ListItemText primary={account.username} />
+                      </ListItem>
+                    ))}
+                  </List>
+                ) : (
+                  <Typography color="textDisabled" p={2}>
+                    Esta conta não tem contas associadas.
+                  </Typography>
+                )}
+              </Grid>
+            </FormAccordion>
+          )}
           {/* <FormCard title="Adicionar/Remover Clubes">
             <Grid
               container
@@ -869,169 +968,188 @@ export default function MainSettingsPage() {
             </Grid>
           </FormCard> */}
 
-          <FormCard title="Pedidos de Recuperação de Password">
-            <Grid size={12}>
-              <Grid size={12} p={2}>
+          <FormCard
+            title="Pedidos de Recuperação de Password"
+            subheader="Selecione um pedido para inspecionar a conta e criar um link de reposição."
+          >
+            <Grid container size={12} spacing={2} p={{ xs: 1, sm: 2 }}>
+              <Grid size={12}>
                 <TextField
                   color="warning"
                   variant="outlined"
-                  label="Conta a Inspecionar"
+                  label="Conta a inspecionar"
                   select
                   fullWidth
-                  maxRows={8}
-                  value={selectedPasswordRequestId ?? ""}
+                  disabled={
+                    isPasswordRequestsLoading ||
+                    !requestingPasswordsData?.length
+                  }
+                  value={selectedPasswordRequestId}
                   onChange={handlePasswordRequestAcountChange}
                 >
-                  {!requestingPasswordsData?.length ? (
-                    <MenuItem disabled value="">
-                      Sem opções disponíveis.
-                    </MenuItem>
-                  ) : (
+                  {requestingPasswordsData?.length ? (
                     [
                       <MenuItem
                         key="placeholder"
-                        sx={{ color: "lightgrey" }}
+                        sx={{ color: "text.secondary" }}
                         value=""
                       >
-                        -- Selecionar --
+                        -- Selecionar conta --
                       </MenuItem>,
                       ...requestingPasswordsData.map((item: any) => (
                         <MenuItem key={item.id} value={item.id}>
-                          {item.club_user.username}
+                          <Grid
+                            container
+                            justifyContent="space-between"
+                            alignItems="center"
+                            gap={1}
+                            sx={{ width: "100%" }}
+                          >
+                            <Typography fontWeight={600}>
+                              {item.club_user.username}
+                            </Typography>
+                          </Grid>
                         </MenuItem>
                       )),
                     ]
+                  ) : (
+                    <MenuItem disabled value="">
+                      {isPasswordRequestsLoading
+                        ? "A carregar pedidos..."
+                        : "Sem pedidos disponíveis."}
+                    </MenuItem>
                   )}
                 </TextField>
+                {!isPasswordRequestsLoading &&
+                  !requestingPasswordsData?.length && (
+                    <FormHelperText>
+                      Não existem pedidos pendentes de recuperação de password.
+                    </FormHelperText>
+                  )}
+              </Grid>
 
-                {passwordRequestedDetails === undefined ? null : (
-                  <Grid mt={2}>
-                    <FormControl
-                      sx={{ pb: 2, justifyContent: "center" }}
-                      component="fieldset"
-                      variant="standard"
-                    >
-                      <FormControlLabel
-                        sx={{ mr: 2 }}
-                        labelPlacement="start"
-                        label={<Typography variant="h6" mr={2}>Username:</Typography>}
-                        control={
-                          <TextField
-                            sx={{ width: "200px" }}
-                            color="warning"
-                            variant="standard"
-                            label=""
-                            value={passwordRequestedDetails?.username}
-                            slotProps={{
-                              input: {
-                                readOnly: true,
-                                disableUnderline: true,
-                                style: { fontSize: 18, marginRight: 10 },
-                              },
-                            }}
-                          />
-                        }
-                      ></FormControlLabel>
-                    </FormControl>
-                    <FormControl
-                      sx={{ pb: 2, justifyContent: "center" }}
-                      component="fieldset"
-                      variant="standard"
-                    >
-                      <FormControlLabel
-                        sx={{ mr: 2 }}
-                        labelPlacement="start"
-                        label={
-                          <Typography
-                            sx={{ fontWeight: "bold", fontSize: 18, pr: 2 }}
-                          >
-                            Email:
-                          </Typography>
-                        }
-                        control={
-                          <TextField
-                            sx={{ width: "300px" }}
-                            color={
-                              passwordRequestedDetails.email === ""
-                                ? "error"
-                                : "warning"
-                            }
-                            variant="standard"
-                            label=""
-                            value={
-                              passwordRequestedDetails.email === ""
-                                ? "N/A"
-                                : passwordRequestedDetails.email
-                            }
-                            slotProps={{
-                              input: {
-                                readOnly: true,
-                                disableUnderline: true,
-                                style: {
-                                  fontSize: 18,
-                                  marginRight: 10,
-                                  color:
-                                    passwordRequestedDetails.email === ""
-                                      ? "red"
-                                      : undefined,
-                                },
-                              },
-                            }}
-                          />
-                        }
-                      ></FormControlLabel>
-                    </FormControl>
-                    <CardActions
+              {passwordRequestedDetails && (
+                <Grid size={12} container spacing={2}>
+                  <Grid size={12}>
+                    <Card
+                      variant="outlined"
                       sx={{
-                        justifyContent: "flex-end",
-                        alignContent: "center",
+                        borderRadius: 2,
+                        borderColor: "divider",
+                        bgcolor: "background.default",
                       }}
                     >
-                      <Button
-                        size="small"
-                        onClick={() => handlePasswordURLCreation()}
-                        variant="contained"
-                        disabled={createdPasswordURL !== ""}
+                      <CardContent sx={{ p: { xs: 2, sm: 2.5 } }}>
+                        <Grid container spacing={2} alignItems="center">
+                          <Grid size={{ xs: 12, sm: 4 }}>
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                              display="block"
+                              mb={0.5}
+                            >
+                              Conta
+                            </Typography>
+                            <Typography variant="body1" fontWeight={700}>
+                              {passwordRequestedDetails.username}
+                            </Typography>
+                          </Grid>
+                          <Grid size={{ xs: 12, sm: 5 }}>
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                              display="block"
+                              mb={0.5}
+                            >
+                              Email de recuperação
+                            </Typography>
+                            <Typography
+                              variant="body2"
+                              color={
+                                passwordRequestedDetails.email
+                                  ? "text.primary"
+                                  : "text.disabled"
+                              }
+                              sx={{ overflowWrap: "anywhere" }}
+                            >
+                              {passwordRequestedDetails.email || "Não indicado"}
+                            </Typography>
+                          </Grid>
+                          <Grid
+                            size={{ xs: 12, sm: 3 }}
+                            container
+                            justifyContent={{
+                              xs: "flex-start",
+                              sm: "flex-end",
+                            }}
+                          >
+                            <Button
+                              fullWidth
+                              onClick={handlePasswordURLCreation}
+                              variant="contained"
+                              color="warning"
+                              disabled={
+                                createdPasswordURL !== "" ||
+                                generatePasswordResetURL.isPending
+                              }
+                            >
+                              {generatePasswordResetURL.isPending
+                                ? "A criar link..."
+                                : "Criar link"}
+                            </Button>
+                          </Grid>
+                        </Grid>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                  {createdPasswordURL !== "" && (
+                    <Grid size={12}>
+                      <Paper
+                        variant="outlined"
+                        sx={{
+                          p: { xs: 2, sm: 2.5 },
+                          borderRadius: 2,
+                          borderColor: "divider",
+                        }}
                       >
-                        Criar Link
-                      </Button>
-                    </CardActions>
-                    {createdPasswordURL === "" ? null : (
-                      <CardContent>
-                        <Grid container>
-                          <FormLabel sx={{ mb: 2 }}>
-                            Copie este link e envie para o email fornecido pelo
-                            pedinte desta conta. Apenas a pessoa com acesso a
-                            este link será capaz de repor a sua própria
-                            palavra-passe.
-                          </FormLabel>
-                          <Grid size={10} sx={{ p: 2, pb: 0 }}>
+                        <Typography variant="subtitle1" fontWeight={700} mb={1}>
+                          Link de reposição criado
+                        </Typography>
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          mb={2}
+                        >
+                          Envie este link ao utilizador para que possa repor a
+                          palavra-passe.
+                        </Typography>
+                        <Grid container spacing={1} alignItems="flex-start">
+                          <Grid size={{ xs: 12, md: 10 }}>
                             <TextField
                               color="warning"
-                              variant={"outlined"}
+                              variant="outlined"
                               label="Link para reposição de palavra-passe"
-                              maxRows={8}
                               fullWidth
                               value={createdPasswordURL}
                               slotProps={{
                                 input: {
                                   readOnly: true,
-                                  disableUnderline: true,
-                                  style: { fontSize: 18, marginRight: 10 },
+                                  style: { fontSize: 15 },
                                 },
                               }}
                             />
-                            <FormHelperText sx={{ p: 1, pt: 0, fontSize: 12 }}>
-                              Atenção: Este token é de uso único e irá ser
-                              desativado quando a conta for reposta a
-                              palavra-passe por parte do utilizador ou passados
-                              3 dias da sua criação.
-                            </FormHelperText>
                           </Grid>
-                          <Grid container alignItems="center">
-                            <Tooltip title="Copiar para áera de transferência">
+                          <Grid
+                            size={{ xs: 12, md: 2 }}
+                            container
+                            alignItems="center"
+                          >
+                            <Tooltip title="Copiar para a área de transferência">
                               <span>
                                 <Button
+                                  fullWidth
+                                  variant="outlined"
+                                  startIcon={<ContentCopy />}
                                   onClick={() => {
                                     copyToClipboard(createdPasswordURL);
                                     enqueueSnackbar(
@@ -1048,17 +1166,21 @@ export default function MainSettingsPage() {
                                     );
                                   }}
                                 >
-                                  <ContentCopy></ContentCopy>
+                                  Copiar
                                 </Button>
                               </span>
                             </Tooltip>
                           </Grid>
                         </Grid>
-                      </CardContent>
-                    )}
-                  </Grid>
-                )}
-              </Grid>
+                        <FormHelperText sx={{ mt: 1 }}>
+                          Este token é de uso único e expira após a reposição da
+                          palavra-passe ou ao fim de 3 dias.
+                        </FormHelperText>
+                      </Paper>
+                    </Grid>
+                  )}
+                </Grid>
+              )}
             </Grid>
           </FormCard>
         </Grid>
@@ -1071,7 +1193,7 @@ export default function MainSettingsPage() {
           Ao serem criadas as quotas, cada Clube é automaticamente notificado.
         </Grid>
       ) : isMemberValidationRequestsLoading ? null : (
-        <Grid container spacing={2}>
+        <Grid container spacing={2} size={12} mx={{ xs: 1, sm: 2, md: 4 }}>
           <FormCard title="Verificação de Membros">
             <Grid
               container
@@ -1085,7 +1207,7 @@ export default function MainSettingsPage() {
                 </Typography>
               ) : (
                 <AllUseTable
-                  count={requestsVerifyRows?.length!}
+                  count={requestsVerifyRows?.length ?? 0}
                   data={requestsVerifyRows}
                   actions={false}
                   selection={false}
@@ -1110,7 +1232,7 @@ export default function MainSettingsPage() {
                 </Typography>
               ) : (
                 <AllUseTable
-                  count={requestsExamsRows?.length!}
+                  count={requestsExamsRows?.length ?? 0}
                   data={requestsExamsRows}
                   actions={false}
                   selection={false}
@@ -1137,6 +1259,22 @@ export default function MainSettingsPage() {
           )?.person
         }
       ></ActionValidationModal>
+      <InfoBaseModal
+        isModalOpen={accountToRemove !== null}
+        handleModalClose={() => setAccountToRemove(null)}
+        title="Remover conta"
+        size="xs"
+        subheader="Esta ação não pode ser anulada."
+        chipName="Confirmação"
+        confirmColor="error"
+        disableConfirm={removeChildAccount.isPending}
+        onSubmit={handleChildAccountRemoval}
+      >
+        <Typography variant="body2">
+          Tem a certeza de que pretende remover a conta{" "}
+          <strong>{accountToRemove?.username}</strong>?
+        </Typography>
+      </InfoBaseModal>
       <Popover
         open={open}
         onClose={handleClose}

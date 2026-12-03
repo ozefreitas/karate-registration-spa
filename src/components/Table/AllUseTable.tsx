@@ -497,7 +497,7 @@ export default function AllUseTable(
 
   const handleSelectAllClick = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.checked) {
-      const newSelected = props.data?.map((n: any) => n.id);
+      const newSelected = props.data?.map((row: any) => row.row_key ?? row.id);
       setSelected(newSelected);
       props.onSelectionChange?.(newSelected);
       return;
@@ -700,7 +700,8 @@ export default function AllUseTable(
               </TableHead>
               <TableBody>
                 {paginatedData?.map((row: any) => {
-                  const isItemSelected = selected.includes(row.id);
+                  const selectionId = row.row_key ?? row.id;
+                  const isItemSelected = selected.includes(selectionId);
                   return (
                     <StyledTableRow
                       hover
@@ -711,10 +712,10 @@ export default function AllUseTable(
                       selected={isItemSelected}
                       onClick={(event) => {
                         if (props.selection) {
-                          handleRowClick(event, row.id);
+                          handleRowClick(event, selectionId);
                         }
                       }}
-                      key={row.id}
+                      key={row.row_key ?? row.id}
                     >
                       {props.selection ? (
                         <StyledTableCell selection>
@@ -984,7 +985,23 @@ export default function AllUseTable(
               handleModalClose={handleDeleteAllModalClose}
               handleModalOpen={handleDeleteAllModalOpen}
               from={props.type}
-              id={props.data?.length === selected.length ? undefined : selected}
+              id={
+                props.data?.length === selected.length
+                  ? undefined
+                  : [
+                      ...new Set(
+                        selected
+                          .map(
+                            (selectionId) =>
+                              props.data?.find(
+                                (row: any) =>
+                                  (row.row_key ?? row.id) === selectionId,
+                              )?.id,
+                          )
+                          .filter(Boolean),
+                      ),
+                    ]
+              }
               setSelected={setSelected}
               discipline={props.discipline}
             ></DeleteMemberModal>

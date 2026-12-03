@@ -216,6 +216,9 @@ export default function MembersHomeComponent(
           sx={{
             justifyContent:
               props.userRole === "subed_club" ? "space-between" : "flex-end",
+            p: 2,
+            pt: 0,
+            display: "flex",
           }}
         >
           {props.userRole === "free_club" ||

@@ -193,7 +193,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
   } = drawsHooks.useEventScoringEntriesData(
     visibleBracketId,
     eventId!,
-    !isLiga,
+    Boolean(selectedBracket) && !isLiga,
   );
 
   const rounds = [...new Set(matchesData?.map((m) => m.round_number))].sort(
@@ -227,10 +227,18 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
     ?.name.includes("Kata");
 
   const { refetch: refetchBracketDrawFile } =
-    drawsHooks.useExportBracketDrawFile(watch("bracket"));
+    drawsHooks.useExportBracketDrawFile(watch("bracket"), "matches");
+  const { refetch: refetchBracketListingFile } =
+    drawsHooks.useExportBracketDrawFile(watch("bracket"), "listing");
 
-  const handleDownloadRegistrationsFile = async () => {
-    const { data } = await refetchBracketDrawFile();
+  const handleDownloadRegistrationsFile = async (
+    downloadType: "matches" | "listing" = "matches",
+  ) => {
+    const refetchFile =
+      downloadType === "matches"
+        ? refetchBracketDrawFile
+        : refetchBracketListingFile;
+    const { data } = await refetchFile();
     if (data) {
       const url = globalThis.URL.createObjectURL(data.data);
       const link = document.createElement("a");
@@ -274,9 +282,9 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
     setIsReGenModalOpen(false);
   };
 
-  const canEdit = !["subed_club", "free_club", undefined].includes(
-    props.userRole,
-  );
+  const canEdit =
+    !["subed_club", "free_club", undefined].includes(props.userRole) &&
+    !selectedBracket?.is_merge_archived;
 
   const renderMatchActions = (match: any) => (
     <MatchActions
@@ -317,6 +325,8 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
       onView={() => handleScoringModalOpen(entry.id, false, isTeamBracket)}
     />
   );
+
+  console.log(props.userRole)
 
   return (
     <>
@@ -394,12 +404,28 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                       <MenuItem key={item.id} value={String(item.id)}>
                         <Grid p={1} container spacing={1} alignItems={"center"}>
                           <Typography mr={1}>{item.name}</Typography>
+                          {item.is_merge_archived && (
+                            <Chip
+                              color="warning"
+                              size="small"
+                              variant="outlined"
+                              label="Histórico de fusão"
+                            />
+                          )}
                           <Chip
                             color="secondary"
                             size="small"
                             label={`Tipo de Sorteio: ${item.draw_type}`}
                             variant="outlined"
                           ></Chip>
+                          {Number(item.athlete_count) !== 0 && (
+                            <Chip
+                              color="info"
+                              size="small"
+                              variant="outlined"
+                              label={`${item.athlete_count} Atletas`}
+                            ></Chip>
+                          )}
                           {item.is_team && (
                             <Chip
                               color="info"
@@ -456,25 +482,33 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                     variant="contained"
                     color="warning"
                     size="small"
-                    disabled={watch("bracket") === ""}
+                    disabled={
+                      watch("bracket") === "" ||
+                      selectedBracket?.is_merge_archived === true
+                    }
                     onClick={() => {
                       handleReGenModalOpen();
                     }}
                   >
                     Regenerar Escalão
                   </Button>
-                  <Button
-                    startIcon={<Merge> </Merge>}
-                    variant="contained"
-                    size="small"
-                    color="secondary"
-                    disabled={watch("bracket") === ""}
-                    onClick={() => {
-                      handleMergeModalOpen();
-                    }}
-                  >
-                    Fundir com outro Escalão
-                  </Button>
+                  {!selectedBracket?.is_team ? (
+                    <Button
+                      startIcon={<Merge> </Merge>}
+                      variant="contained"
+                      size="small"
+                      color="secondary"
+                      disabled={
+                        watch("bracket") === "" ||
+                        selectedBracket?.is_merge_archived === true
+                      }
+                      onClick={() => {
+                        handleMergeModalOpen();
+                      }}
+                    >
+                      Fundir com outro Escalão
+                    </Button>
+                  ) : null}
                 </>
               ) : null}
               {["main_admin", "single_admin", "superuser"].includes(
@@ -487,7 +521,11 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                   variant="contained"
                   size="small"
                   color={selectedBracket?.public ? "error" : "success"}
-                  disabled={!selectedBracket || patchBracketPublic.isPending}
+                  disabled={
+                    !selectedBracket ||
+                    selectedBracket.is_merge_archived ||
+                    patchBracketPublic.isPending
+                  }
                   onClick={() => {
                     if (!selectedBracket) return;
                     patchBracketPublic.mutate({
@@ -509,10 +547,22 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                 size="small"
                 color="success"
                 disabled={watch("bracket") === ""}
-                onClick={handleDownloadRegistrationsFile}
+                onClick={() => handleDownloadRegistrationsFile}
               >
-                Exportar Escalão
+                Exportar Partidas
               </Button>
+              {isLiga && (
+                <Button
+                  startIcon={<FileDownload />}
+                  variant="contained"
+                  size="small"
+                  color="success"
+                  disabled={watch("bracket") === ""}
+                  onClick={() => handleDownloadRegistrationsFile("listing")}
+                >
+                  Exportar Listagem
+                </Button>
+              )}
               <Button
                 startIcon={<ViewAgenda> </ViewAgenda>}
                 variant="contained"
@@ -544,7 +594,11 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
       {watch("bracket") === "" ? (
         <Card
           variant="outlined"
-          sx={{ borderColor: "divider", borderRadius: 3, m: 4 }}
+          sx={{
+            borderColor: "divider",
+            borderRadius: 3,
+            m: { xs: 1, sm: 2, md: 4 },
+          }}
         >
           <CardContent
             sx={{
@@ -552,7 +606,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
               flexDirection: "column",
               alignItems: "center",
               textAlign: "center",
-              py: 4,
+              py: 3,
             }}
           >
             <Typography color="textDisabled">
@@ -563,9 +617,13 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
       ) : isPrivateBracketForClub ? (
         <Card
           variant="outlined"
-          sx={{ borderColor: "divider", borderRadius: 3, m: 4 }}
+          sx={{
+            borderColor: "divider",
+            borderRadius: 3,
+            m: { xs: 1, sm: 2, md: 4 },
+          }}
         >
-          <CardContent sx={{ textAlign: "center", py: 4 }}>
+          <CardContent sx={{ textAlign: "center", py: 3 }}>
             <Typography color="text.secondary">
               Este escalão está restrito e as partidas não estão disponíveis de
               momento.

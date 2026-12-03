@@ -34,7 +34,7 @@ export default function InfoBaseModal(
     subheader?: string;
     children: any;
     onSubmit: any;
-    size?: "sm" | "md" | "lg" | "xl";
+    size?: "xs" | "sm" | "md" | "lg" | "xl";
     disableConfirm?: boolean;
     hideConfirm?: boolean;
     confirmColor?: ButtonProps["color"];

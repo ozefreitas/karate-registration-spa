@@ -21,7 +21,7 @@ import {
 import { Controller, useForm } from "react-hook-form";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
 import { disciplinesHooks, drawsHooks } from "../../hooks";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Add,
   Clear,
@@ -68,20 +68,20 @@ export default function ReGenBracketDrawModal(
     useState<boolean>(false);
   const [isAddAthletesSectionOpen, setIsAddAthletesSectionOpen] =
     useState<boolean>(false);
-  const { data: bracketMembersData } =
-    drawsHooks.useMembersPerBracketData(props.bracketInfo?.id);
-  const { data: bracketTeamsData } =
-    drawsHooks.useTeamsPerBracketData(props.bracketInfo?.id);
-  const {
-    data: singleDisciplinesData,
-    refetch: refetchSingleDisciplineData,
-  } = disciplinesHooks.useFetchSingleDisciplines(props.bracketInfo?.discipline);
-
-  useEffect(() => {
-    if (props.isOpen) {
-      refetchSingleDisciplineData();
-    }
-  }, [props.isOpen]);
+  const isTeamBracket = Boolean(props.bracketInfo?.is_team);
+  const { data: bracketMembersData } = drawsHooks.useMembersPerBracketData(
+    props.bracketInfo?.id,
+    props.isOpen && !isTeamBracket,
+  );
+  const { data: bracketTeamsData } = drawsHooks.useTeamsPerBracketData(
+    props.bracketInfo?.id,
+    props.isOpen && isTeamBracket,
+  );
+  const { data: singleDisciplinesData } =
+    disciplinesHooks.useFetchSingleDisciplines(
+      props.bracketInfo?.discipline,
+      props.isOpen && !isTeamBracket,
+    );
 
   const bracketMembersRows = useMemo(() => {
     return bracketMembersData?.map((person) => ({
@@ -121,13 +121,29 @@ export default function ReGenBracketDrawModal(
   }, [bracketTeamsData]);
 
   const disciplineIndividualsRegistrationsRows = useMemo(() => {
-    return singleDisciplinesData?.individuals
-      .filter((person) => {
-        if (props.bracketInfo?.category?.gender === "Misto") {
-          return person;
-        } else {
-          return person.person.gender === props.bracketInfo?.category.gender;
+    const bracketCreatedAt = Date.parse(props.bracketInfo?.created_at ?? "");
+    if (!Number.isFinite(bracketCreatedAt)) return [];
+
+    const seenPersonIds = new Set<string>();
+    return (singleDisciplinesData?.individuals ?? [])
+      .filter((registration) => {
+        const addedAt = Date.parse(registration.added_at ?? "");
+        const isCorrectGender =
+          props.bracketInfo?.category?.gender === "Misto" ||
+          registration.person.gender === props.bracketInfo?.category.gender;
+
+        if (
+          registration.is_merge_source ||
+          !Number.isFinite(addedAt) ||
+          addedAt <= bracketCreatedAt ||
+          !isCorrectGender ||
+          seenPersonIds.has(registration.person.id)
+        ) {
+          return false;
         }
+
+        seenPersonIds.add(registration.person.id);
+        return true;
       })
       .map((person) => ({
         id: person.person.id,
@@ -137,7 +153,7 @@ export default function ReGenBracketDrawModal(
         age: person.person.age,
         weight: person.person.weight ?? "N/A",
       }));
-  }, [singleDisciplinesData]);
+  }, [singleDisciplinesData, props.bracketInfo]);
 
   const membersColumnMapping = [
     { key: "full_name", label: "Nome" },
@@ -156,12 +172,6 @@ export default function ReGenBracketDrawModal(
   ];
 
   const generateBracketDraw = drawsHooks.useGenerateBracketDraw();
-
-  useEffect(() => {
-    if (props.bracketInfo) {
-      refetchSingleDisciplineData();
-    }
-  }, [props.bracketInfo]);
 
   const onSubmit = (data: any) => {
     generateBracketDraw.mutate(
@@ -224,7 +234,6 @@ export default function ReGenBracketDrawModal(
           </Typography>
           <Grid mx={2} mt={2} container size={12}>
             <ListItem
-              // disablePadding
               secondaryAction={
                 <Tooltip
                   title={
@@ -275,7 +284,6 @@ export default function ReGenBracketDrawModal(
           </Grid>
           <Grid mx={2} container size={12}>
             <ListItem
-              // disablePadding
               secondaryAction={
                 <Tooltip
                   title={
@@ -493,8 +501,8 @@ export default function ReGenBracketDrawModal(
                 props.bracketInfo === undefined
                   ? 0
                   : props.bracketInfo?.is_team
-                    ? bracketTeamsRows?.length!
-                    : bracketMembersRows?.length!
+                    ? (bracketTeamsRows?.length ?? 0)
+                    : (bracketMembersRows?.length ?? 0)
               }
               columnsHeaders={
                 props.bracketInfo?.is_team
@@ -503,7 +511,7 @@ export default function ReGenBracketDrawModal(
               }
               selection
               actions={false}
-              userRole={user?.role!}
+              userRole={user?.role ?? ""}
               disallowEdit
               disallowDelete
               selectedIds={selectedAthletesToRemove}
@@ -547,8 +555,8 @@ export default function ReGenBracketDrawModal(
                 props.bracketInfo === undefined
                   ? 0
                   : props.bracketInfo?.is_team
-                    ? bracketTeamsRows?.length!
-                    : disciplineIndividualsRegistrationsRows?.length!
+                    ? (bracketTeamsRows?.length ?? 0)
+                    : (disciplineIndividualsRegistrationsRows?.length ?? 0)
               }
               columnsHeaders={
                 props.bracketInfo?.is_team
@@ -557,7 +565,7 @@ export default function ReGenBracketDrawModal(
               }
               selection
               actions={false}
-              userRole={user?.role!}
+              userRole={user?.role ?? ""}
               disallowEdit
               disallowDelete
               selectedIds={selectedAthletesToAdd}

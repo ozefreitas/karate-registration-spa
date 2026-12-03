@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
 import { callNotiStack } from "../../utils/utils";
-import { BracketService } from "../../openapi";
+import { ApiError, BracketService } from "../../openapi";
 
 export const useGenerateBracketDraw = () => {
   const { enqueueSnackbar } = useSnackbar();
@@ -43,10 +43,12 @@ export const useMergeBrackets = () => {
       callNotiStack(enqueueSnackbar, data.message, "success", 5000);
       queryClient.invalidateQueries({ queryKey: ["brackets"] });
     },
-    onError: () => {
+    onError: (error: ApiError) => {
       callNotiStack(
         enqueueSnackbar,
-        "Ocorreu um erro! Tente novamente.",
+        typeof error.body?.error === "string"
+          ? error.body.error
+          : "Ocorreu um erro! Tente novamente.",
         "error",
         5000,
       );

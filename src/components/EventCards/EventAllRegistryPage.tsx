@@ -111,7 +111,7 @@ export default function EventAllRegistryPage(
           </Grid>
         ) : disciplinesData?.results.length === 0 ? (
           <AllUseTable
-            count={singleEventData?.individuals.length!}
+            count={singleEventData?.individuals.length ?? 0}
             type="Individuais"
             data={singleEventData?.individuals}
             columnsHeaders={columnMaping}
@@ -122,31 +122,38 @@ export default function EventAllRegistryPage(
         ) : (
           disciplinesData?.results.map((discipline: any) => {
             const disciplineIndividuals = discipline?.individuals.map(
-              (personInfo: any) => ({
-                id: personInfo.person.id,
-                full_name: personInfo.person.full_name,
-                gender: personInfo.person.gender,
-                club: personInfo.person.club,
-                category:
-                  personInfo.category === null ? (
-                    <Typography color="textDisabled">N/A</Typography>
-                  ) : personInfo.category.min_weight === null &&
-                    personInfo.category.max_weight === null ? (
-                    personInfo.category.name
-                  ) : personInfo.category.min_weight !== null &&
-                    personInfo.category.max_weight === null ? (
-                    personInfo.category.name +
-                    " +" +
-                    personInfo.category.min_weight +
-                    "kg"
-                  ) : (
-                    personInfo.category.name +
-                    " -" +
-                    personInfo.category.max_weight +
-                    "kg"
-                  ),
-                added_at: formatDateTime(personInfo.added_at, "both"),
-              }),
+              (personInfo: any) => {
+                const category =
+                  personInfo.category === null
+                    ? "N/A"
+                    : personInfo.category.min_weight === null &&
+                        personInfo.category.max_weight === null
+                      ? personInfo.category.name
+                      : personInfo.category.min_weight !== null &&
+                          personInfo.category.max_weight === null
+                        ? personInfo.category.name +
+                          " +" +
+                          personInfo.category.min_weight +
+                          "kg"
+                        : personInfo.category.name +
+                          " -" +
+                          personInfo.category.max_weight +
+                          "kg";
+
+                return {
+                  id: personInfo.person.id,
+                  row_key: personInfo.id,
+                  full_name: personInfo.person.full_name,
+                  gender: personInfo.person.gender,
+                  club: personInfo.person.club,
+                  category: personInfo.is_merge_source
+                    ? `${category} (Histórico de fusão)`
+                    : personInfo.category === null
+                      ? <Typography color="textDisabled">N/A</Typography>
+                      : category,
+                  added_at: formatDateTime(personInfo.added_at, "both"),
+                };
+              },
             );
             const disciplineTeams = discipline?.teams.map((teamInfo: any) => ({
               id: teamInfo.team.id,
@@ -258,7 +265,7 @@ export default function EventAllRegistryPage(
           disciplineData={disciplinesData?.results.find(
             (disicpline: any) => disicpline.name === disciplineToDuplicate,
           )}
-          eventName={singleEventData?.name!}
+          eventName={singleEventData?.name ?? ""}
         ></DuplicateRegistrationsModal>
       )}
     </>

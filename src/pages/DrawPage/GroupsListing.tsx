@@ -14,6 +14,7 @@ import {
   ListItem,
   ListItemAvatar,
   ListItemText,
+  Stack,
   Tooltip,
   Typography,
 } from "@mui/material";
@@ -63,6 +64,9 @@ interface GroupMember {
   person: ContenderInfo;
   dorsal: string | null;
   matchesCount: number;
+  matchNumbers: number[];
+  rematchMatchNumbers: number[];
+  extraMatchNumbers: number[];
 }
 
 interface GroupData {
@@ -103,8 +107,16 @@ function buildGroups(matches: GroupMatch[]): GroupData[] {
       const existing = group.byPerson.get(person.id);
       if (existing) {
         existing.matchesCount += 1;
+        existing.matchNumbers.push(match.match_number);
       } else {
-        const member = { person, dorsal: dorsal ?? null, matchesCount: 1 };
+        const member = {
+          person,
+          dorsal: dorsal ?? null,
+          matchesCount: 1,
+          matchNumbers: [match.match_number],
+          rematchMatchNumbers: [],
+          extraMatchNumbers: [],
+        };
         group.byPerson.set(person.id, member);
         group.members.push(member);
       }
@@ -112,15 +124,46 @@ function buildGroups(matches: GroupMatch[]): GroupData[] {
   }
 
   return [...groups.values()]
-    .map(({ byPerson: _, ...group }) => ({
-      ...group,
-      members: [...group.members].sort((a, b) =>
+    .map(({ byPerson, ...group }) => {
+      const members = [...group.members].sort((a, b) =>
         (a.dorsal ?? "").localeCompare(b.dorsal ?? ""),
-      ),
-      matches: [...group.matches].sort(
+      );
+      const sortedMatches = [...group.matches].sort(
         (a, b) => a.match_number - b.match_number,
-      ),
-    }))
+      );
+
+      if (members.length === 3) {
+        const playedPairs = new Set<string>();
+
+        for (const match of sortedMatches) {
+          const first = match.contender_1;
+          const second = match.contender_2;
+          if (!first || !second) continue;
+
+          const pairKey = JSON.stringify([first.id, second.id].sort());
+          if (playedPairs.has(pairKey)) {
+            byPerson
+              .get(first.id)
+              ?.rematchMatchNumbers.push(match.match_number);
+            byPerson
+              .get(second.id)
+              ?.rematchMatchNumbers.push(match.match_number);
+          } else {
+            playedPairs.add(pairKey);
+          }
+        }
+      } else if (members.length === 5) {
+        for (const member of members) {
+          if (member.matchesCount > 3) {
+            member.extraMatchNumbers = [...member.matchNumbers]
+              .sort((a, b) => a - b)
+              .slice(3);
+          }
+        }
+      }
+
+      return { ...group, members, matches: sortedMatches };
+    })
     .sort((a, b) => a.groupNumber - b.groupNumber);
 }
 
@@ -134,6 +177,32 @@ function getScores(match: GroupMatch): [number | null, number | null] {
     return [f.flags_contender_1 ?? null, f.flags_contender_2 ?? null];
   }
   return [null, null];
+}
+
+function getSpecialMatchInfo(
+  group: GroupData,
+  match: GroupMatch,
+): { label?: string; type?: "rematch" | "extra" } {
+  if (
+    group.members.length === 3 &&
+    group.members.some((member) =>
+      member.rematchMatchNumbers.includes(match.match_number),
+    )
+  ) {
+    return { label: "Revanche", type: "rematch" };
+  }
+
+  const extraMembers =
+    group.members.length === 5
+      ? group.members.filter((member) =>
+          member.extraMatchNumbers.includes(match.match_number),
+        )
+      : [];
+  if (extraMembers.length > 0) {
+    return { label: "Partida extra", type: "extra" };
+  }
+
+  return {};
 }
 
 function ContenderLine(
@@ -215,6 +284,8 @@ function GroupMatchRow(
     canEdit: boolean;
     onOpenMatch?: (matchId: number, edit: boolean) => void;
     mutation: any;
+    specialLabel?: string;
+    specialType?: "rematch" | "extra";
   }>,
 ) {
   const { match } = props;
@@ -241,6 +312,15 @@ function GroupMatchRow(
         <Typography variant="h6" lineHeight={1.1}>
           {match.match_number}
         </Typography>
+        {props.specialLabel && (
+          <Chip
+            size="small"
+            color={props.specialType === "rematch" ? "warning" : "info"}
+            variant="outlined"
+            label={props.specialLabel}
+            sx={{ mt: 0.5, fontSize: 10, height: 20 }}
+          />
+        )}
         {match.ongoing && (
           <Chip
             size="small"
@@ -352,10 +432,10 @@ export default function GroupsListing(
 
   if (groups.length === 0) {
     return (
-      <Grid my={3} container justifyContent="center" size={12}>
+      <Grid my={3} container justifyContent="center" size={12} width={"100%"}>
         <Card
           variant="outlined"
-          sx={{ borderColor: "divider", borderRadius: 3 }}
+          sx={{ borderColor: "divider", borderRadius: 3, width: "100%" }}
         >
           <CardContent
             sx={{
@@ -364,7 +444,7 @@ export default function GroupsListing(
               alignItems: "center",
               textAlign: "center",
               gap: 1,
-              py: { xs: 4, sm: 6 },
+              py: { xs: 2, sm: 3 },
             }}
           >
             <Typography color="text.secondary">
@@ -377,7 +457,7 @@ export default function GroupsListing(
   }
 
   return (
-    <Grid container spacing={3} m={6}>
+    <Grid container spacing={3} m={{ xs: 2, md: 4 }}>
       {groups.map((group) => {
         const expanded = expandedGroupId === group.groupId;
 
@@ -473,7 +553,45 @@ export default function GroupsListing(
                           </ListItemAvatar>
                           <ListItemText
                             primary={member.person.full_name}
-                            secondary={`${member.matchesCount} partidas`}
+                            secondary={
+                              <Typography
+                                component="div"
+                                variant="body2"
+                                color="text.secondary"
+                              >
+                                <Stack spacing={0.5} mt={0.5}>
+                                  <Typography
+                                    component="span"
+                                    variant="body2"
+                                    color="text.secondary"
+                                  >
+                                    {member.matchesCount} partidas
+                                  </Typography>
+                                  {member.rematchMatchNumbers.length > 0 && (
+                                    <Chip
+                                      size="small"
+                                      color="warning"
+                                      variant="outlined"
+                                      label={`Revanche: ${member.rematchMatchNumbers
+                                        .map((matchNumber) => `#${matchNumber}`)
+                                        .join(", ")}`}
+                                      sx={{ alignSelf: "flex-start" }}
+                                    />
+                                  )}
+                                  {member.extraMatchNumbers.length > 0 && (
+                                    <Chip
+                                      size="small"
+                                      color="info"
+                                      variant="outlined"
+                                      label={`Partida extra: ${member.extraMatchNumbers
+                                        .map((matchNumber) => `#${matchNumber}`)
+                                        .join(", ")}`}
+                                      sx={{ alignSelf: "flex-start" }}
+                                    />
+                                  )}
+                                </Stack>
+                              </Typography>
+                            }
                             sx={{ pr: 12 }}
                           />
                         </ListItem>
@@ -486,16 +604,25 @@ export default function GroupsListing(
                   <Divider />
                   <Box sx={{ p: 2 }}>
                     <Grid container spacing={2}>
-                      {group.matches.map((match) => (
-                        <Grid key={match.id} size={{ xs: 12, lg: 6 }}>
-                          <GroupMatchRow
-                            match={match}
-                            canEdit={Boolean(props.canEdit)}
-                            onOpenMatch={props.onOpenMatch}
-                            mutation={patchOngoingMatch}
-                          />
-                        </Grid>
-                      ))}
+                      {group.matches.map((match) => {
+                        const specialMatchInfo = getSpecialMatchInfo(
+                          group,
+                          match,
+                        );
+
+                        return (
+                          <Grid key={match.id} size={{ xs: 12, lg: 6 }}>
+                            <GroupMatchRow
+                              match={match}
+                              canEdit={Boolean(props.canEdit)}
+                              onOpenMatch={props.onOpenMatch}
+                              mutation={patchOngoingMatch}
+                              specialLabel={specialMatchInfo.label}
+                              specialType={specialMatchInfo.type}
+                            />
+                          </Grid>
+                        );
+                      })}
                     </Grid>
                   </Box>
                 </Collapse>

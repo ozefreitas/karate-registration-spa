@@ -4,7 +4,10 @@ import {
   MatchService,
   ScoringEntryService,
 } from "../../openapi";
-import { drawsExportBracketInfoExcelRetrieve } from "../../api";
+import {
+  drawsExportBracketInfoExcelRetrieve,
+  type BracketDrawDownloadType,
+} from "../../api";
 
 export const useBracketsData = (eventId: string) => {
   return useQuery({
@@ -25,23 +28,29 @@ export const useEventMatchesData = (bracketId: string, eventId: string) => {
   });
 };
 
-export const useMembersPerBracketData = (bracketId: number) => {
+export const useMembersPerBracketData = (
+  bracketId: number,
+  enabled = true,
+) => {
   return useQuery({
     queryKey: ["bracket-members", bracketId],
     queryFn: () => BracketService.bracketPersonsList(bracketId),
     refetchOnMount: false,
     refetchOnWindowFocus: false,
-    enabled: !!bracketId,
+    enabled: !!bracketId && enabled,
   });
 };
 
-export const useTeamsPerBracketData = (bracketId: number) => {
+export const useTeamsPerBracketData = (
+  bracketId: number,
+  enabled = true,
+) => {
   return useQuery({
     queryKey: ["bracket-teams", bracketId],
     queryFn: () => BracketService.bracketTeamsList(bracketId),
     refetchOnMount: false,
     refetchOnWindowFocus: false,
-    enabled: !!bracketId,
+    enabled: !!bracketId && enabled,
   });
 };
 
@@ -59,10 +68,14 @@ export const useEventScoringEntriesData = (
   });
 };
 
-export const useExportBracketDrawFile = (bracketId: string) => {
+export const useExportBracketDrawFile = (
+  bracketId: string,
+  downloadType: BracketDrawDownloadType = "matches",
+) => {
   return useQuery({
-    queryKey: ["bracket-draw-file", bracketId],
-    queryFn: async () => await drawsExportBracketInfoExcelRetrieve(bracketId),
+    queryKey: ["bracket-draw-file", bracketId, downloadType],
+    queryFn: async () =>
+      await drawsExportBracketInfoExcelRetrieve(bracketId, downloadType),
     refetchOnWindowFocus: false,
     refetchOnMount: false,
     retry: false,

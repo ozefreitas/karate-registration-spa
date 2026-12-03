@@ -58,7 +58,7 @@ export default function NextEventHomeComponent(
             </Grid>
           }
         ></CardHeader>
-        <CardContent sx={{ pt: 0}}>
+        <CardContent sx={{ pt: 0 }}>
           {isNextCompLoading ? (
             <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
               <CircularProgress />
@@ -168,6 +168,9 @@ export default function NextEventHomeComponent(
           sx={{
             justifyContent:
               props.userRole === "main_admin" ? "space-between" : "flex-end",
+            p: 2,
+            pt: 0,
+            display: "flex",
           }}
         >
           {props.userRole === "main_admin" ? (

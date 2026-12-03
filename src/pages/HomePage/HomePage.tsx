@@ -14,7 +14,7 @@ export default function HomePage(props: Readonly<{ userRole: string }>) {
 
   return (
     <Grid size={12} container spacing={2}>
-      <Card sx={{ mx: { xs: 1, sm: 2 } }}>
+      <Card sx={{ mx: { xs: 1, sm: 2 }, width: "100%" }}>
         <CardHeader
           title={`Bem-vindo à plataforma de registos da ${
             import.meta.env.VITE_DISPLAY_BUTTON_SIGLA

@@ -238,6 +238,7 @@ export const breadcrumbsConvertion: Record<string, any> = {
   payment_manager: "Gestor de Pagamentos",
   patch: "Retificar",
   dynamic_view: "Vista Dinâmica",
+  detail: "Detalhes de Conta"
 };
 
 export const NotificationTypeOptions: {

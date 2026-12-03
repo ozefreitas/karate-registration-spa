@@ -25,11 +25,19 @@ export const useFetchDisciplinesData = (
   });
 };
 
-export const useFetchSingleDisciplines = (disciplineId: number) => {
+export const useFetchSingleDisciplines = (
+  disciplineId?: number,
+  enabled = false,
+) => {
   return useQuery({
-    queryKey: ["single-discipline"],
-    queryFn: () => DisciplinesService.disciplinesRetrieve(disciplineId),
+    queryKey: ["single-discipline", disciplineId],
+    queryFn: () => {
+      if (disciplineId === undefined) {
+        throw new Error("disciplineId is required");
+      }
+      return DisciplinesService.disciplinesRetrieve(disciplineId);
+    },
     refetchOnWindowFocus: false,
-    enabled: false,
+    enabled: !!disciplineId && enabled,
   });
 };

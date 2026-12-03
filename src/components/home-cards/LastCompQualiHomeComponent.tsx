@@ -143,7 +143,14 @@ export default function LastCompQualiHomeComponent(
             </ListItem>
           ) : null}
         </CardContent>
-        <CardActions sx={{ justifyContent: "flex-end" }}>
+        <CardActions
+          sx={{
+            justifyContent: "flex-end",
+            p: 2,
+            pt: 0,
+            display: "flex",
+          }}
+        >
           {props.userRole === "free_club" ? null : (
             <InfoButton
               label="Ver Todas"

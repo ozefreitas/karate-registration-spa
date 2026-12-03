@@ -1,11 +1,16 @@
 import {
   Typography,
   Grid,
+  Stack,
   TextField,
   MenuItem,
   CircularProgress,
   Chip,
   FormHelperText,
+  FormControl,
+  FormControlLabel,
+  FormLabel,
+  Switch,
 } from "@mui/material";
 import { useForm, Controller } from "react-hook-form";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
@@ -26,10 +31,12 @@ export default function MergeBracketModal(
     defaultValues: {
       name: "",
       category: "",
+      splitClubs: false,
+      splitFavourites: false,
     },
   });
   const { data, refetch, isLoading } =
-    disciplinesHooks.useFetchSingleDisciplines(props.title?.discipline!);
+    disciplinesHooks.useFetchSingleDisciplines(props.title?.discipline);
 
   const mergeBracket = drawsHooks.useMergeBrackets();
 
@@ -38,6 +45,15 @@ export default function MergeBracketModal(
       refetch();
     }
   }, [props.title]);
+
+  const availableCategories = data?.categories.filter(
+    (category) =>
+      category.id !== props.title?.category?.id &&
+      !data?.hidden_category_ids?.includes(category.id) &&
+      category.min_age === props.title?.category?.min_age &&
+      category.max_age === props.title?.category?.max_age &&
+      category.gender === props.title?.category?.gender,
+  );
 
   const onSubmit = (data: any) => {
     if (data.name === "") {
@@ -48,8 +64,21 @@ export default function MergeBracketModal(
     }
 
     if (data.name !== "" && data.category !== "") {
-      const formData = { name: data.name, category_id: data.category };
-      mergeBracket.mutate({ bracketId: props.title?.id, data: formData });
+      const formData = {
+        name: data.name,
+        category_id: data.category,
+        splitClubs: data.splitClubs,
+        splitFavourites: data.splitFavourites,
+      };
+      mergeBracket.mutate(
+        { bracketId: props.title?.id, data: formData },
+        {
+          onSuccess: () => {
+            reset();
+            props.handleClose();
+          },
+        },
+      );
     }
   };
 
@@ -130,7 +159,7 @@ export default function MergeBracketModal(
                   </MenuItem>
                 ) : (
                   [
-                    data?.categories.length === 0 ? (
+                    availableCategories?.length === 0 ? (
                       <MenuItem key="empty" disabled>
                         Sem opções disponíveis.
                       </MenuItem>
@@ -143,76 +172,229 @@ export default function MergeBracketModal(
                         -- Selecionar --
                       </MenuItem>
                     ),
-                    ...(data?.categories.map((category, index: number) => (
-                      <MenuItem
-                        sx={{ display: "flex", gap: 2 }}
-                        key={category.id ?? index}
-                        value={category.id}
-                      >
-                        {category.name} {category.gender}
-                        <Grid spacing={1}>
-                          <Grid size={12} container spacing={2} p={1}>
-                            <Chip
-                              size="small"
-                              label={`Idade Min.: ${
-                                category.min_age ?? "N/A"
-                              } anos`}
-                            ></Chip>
-                            <Chip
-                              size="small"
-                              label={`Idade Máx.: ${
-                                category.max_age ?? "N/A"
-                              } anos`}
-                            ></Chip>
-                          </Grid>
-                          <Grid size={12} container spacing={2} p={1}>
-                            <Chip
-                              size="small"
-                              label={`Graduação Min.: ${
-                                getGraduationFromValue(
-                                  Number(category.min_grad),
-                                ) ?? "N/A"
-                              }`}
-                            ></Chip>
-                            <Chip
-                              size="small"
-                              label={`Graduação Máx.: ${
-                                getGraduationFromValue(
-                                  Number(category.max_grad),
-                                ) ?? "N/A"
-                              }`}
-                            ></Chip>
-                          </Grid>
-                          <Grid size={12} container spacing={2} p={1}>
-                            <Chip
-                              size="small"
-                              label={`Peso Min.: ${
-                                category.min_weight ?? "N/A"
-                              } ${category.min_weight ? "Kg" : ""}`}
-                            ></Chip>
-                            <Chip
-                              size="small"
-                              label={`Peso Máx.: ${
-                                category.max_weight ?? "N/A"
-                              } ${category.max_weight ? "Kg" : ""}`}
-                            ></Chip>
-                          </Grid>
-                          {category.max_athletes ? (
-                            <Chip
-                              size="small"
-                              label={`Número Máx. de Atletas (Equipas): ${
-                                category.max_athletes ?? "N/A"
-                              } ${category.max_athletes ? "Atletas" : ""}`}
-                            ></Chip>
-                          ) : null}
-                        </Grid>
-                        {/* <Chip size="small" label={category.club} />
-                        <Chip size="small" label={`${pcategoryerson.age} anos`} /> */}
-                      </MenuItem>
-                    )) ?? []),
+                    ...(availableCategories?.map(
+                      (category: any, index: number) => (
+                        <MenuItem
+                          sx={{
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "stretch",
+                            gap: 1,
+                            py: 1.5,
+                            whiteSpace: "normal",
+                          }}
+                          key={category.id ?? index}
+                          value={category.id}
+                        >
+                          <Typography variant="subtitle2" fontWeight={700}>
+                            {category.name} {category.gender}
+                          </Typography>
+                          <Stack spacing={0.75}>
+                            <Stack
+                              direction="row"
+                              alignItems="center"
+                              spacing={1}
+                              useFlexGap
+                              flexWrap="wrap"
+                            >
+                              <Typography
+                                variant="caption"
+                                fontWeight={600}
+                                color="text.secondary"
+                                sx={{ minWidth: 68 }}
+                              >
+                                Idade
+                              </Typography>
+                              <Chip
+                                size="small"
+                                variant="outlined"
+                                label={`Mín. ${category.min_age ?? "N/A"} anos`}
+                                sx={{ borderColor: "divider" }}
+                              />
+                              <Chip
+                                size="small"
+                                variant="outlined"
+                                label={`Máx. ${category.max_age ?? "N/A"} anos`}
+                                sx={{ borderColor: "divider" }}
+                              />
+                            </Stack>
+                            <Stack
+                              direction="row"
+                              alignItems="center"
+                              spacing={1}
+                              useFlexGap
+                              flexWrap="wrap"
+                            >
+                              <Typography
+                                variant="caption"
+                                fontWeight={600}
+                                color="text.secondary"
+                                sx={{ minWidth: 68 }}
+                              >
+                                Graduação
+                              </Typography>
+                              <Chip
+                                size="small"
+                                variant="outlined"
+                                label={`Mín. ${
+                                  getGraduationFromValue(
+                                    Number(category.min_grad),
+                                  ) ?? "N/A"
+                                }`}
+                                sx={{ borderColor: "divider" }}
+                              />
+                              <Chip
+                                size="small"
+                                variant="outlined"
+                                label={`Máx. ${
+                                  getGraduationFromValue(
+                                    Number(category.max_grad),
+                                  ) ?? "N/A"
+                                }`}
+                                sx={{ borderColor: "divider" }}
+                              />
+                            </Stack>
+                            <Stack
+                              direction="row"
+                              alignItems="center"
+                              spacing={1}
+                              useFlexGap
+                              flexWrap="wrap"
+                            >
+                              <Typography
+                                variant="caption"
+                                fontWeight={600}
+                                color="text.secondary"
+                                sx={{ minWidth: 68 }}
+                              >
+                                Peso
+                              </Typography>
+                              <Chip
+                                size="small"
+                                variant="outlined"
+                                label={`Mín. ${
+                                  category.min_weight
+                                    ? `${category.min_weight} Kg`
+                                    : "N/A"
+                                }`}
+                                sx={{ borderColor: "divider" }}
+                              />
+                              <Chip
+                                size="small"
+                                variant="outlined"
+                                label={`Máx. ${
+                                  category.max_weight
+                                    ? `${category.max_weight} Kg`
+                                    : "N/A"
+                                }`}
+                                sx={{ borderColor: "divider" }}
+                              />
+                            </Stack>
+                            {category.max_athletes ? (
+                              <Stack
+                                direction="row"
+                                alignItems="center"
+                                spacing={1}
+                                useFlexGap
+                                flexWrap="wrap"
+                              >
+                                <Typography
+                                  variant="caption"
+                                  fontWeight={600}
+                                  color="text.secondary"
+                                  sx={{ minWidth: 68 }}
+                                >
+                                  Equipa
+                                </Typography>
+                                <Chip
+                                  size="small"
+                                  variant="outlined"
+                                  label={`Máx. ${category.max_athletes} atletas`}
+                                  sx={{ borderColor: "divider" }}
+                                />
+                              </Stack>
+                            ) : null}
+                          </Stack>
+                        </MenuItem>
+                      ),
+                    ) ?? []),
                   ]
                 )}
               </TextField>
+            )}
+          />
+        </Grid>
+        <Grid p={3} pb={0} container size={12}>
+          <Controller
+            name="splitClubs"
+            control={control}
+            render={({ field }) => (
+              <FormControl component="fieldset" variant="standard">
+                <FormLabel sx={{ mb: 1 }}>
+                  Selecione este campo para otimizar a separação de Membros do
+                  mesmo Clube.
+                </FormLabel>
+                <Stack spacing={1}>
+                  <FormControlLabel
+                    labelPlacement="start"
+                    control={
+                      <Switch
+                        sx={{ ml: 2 }}
+                        {...field}
+                        checked={field.value}
+                        onChange={(e) => {
+                          field.onChange(e.target.checked);
+                        }}
+                        name="splitClubs"
+                      />
+                    }
+                    label="Dividir Clubes"
+                    sx={{ justifyContent: "left", marginLeft: 0 }}
+                  />
+                  {!!errors.splitClubs && (
+                    <FormHelperText error sx={{ marginLeft: "14px" }}>
+                      {errors.splitClubs?.message}
+                    </FormHelperText>
+                  )}
+                </Stack>
+              </FormControl>
+            )}
+          />
+        </Grid>
+        <Grid p={3} pb={0} container size={12}>
+          <Controller
+            name="splitFavourites"
+            control={control}
+            render={({ field }) => (
+              <FormControl component="fieldset" variant="standard">
+                <FormLabel sx={{ mb: 1 }}>
+                  Selecione este campo para otimizar a separação de Membros
+                  favoritos (vencedores de provas anteriores).
+                </FormLabel>
+                <Stack spacing={1}>
+                  <FormControlLabel
+                    labelPlacement="start"
+                    control={
+                      <Switch
+                        sx={{ ml: 2 }}
+                        {...field}
+                        checked={field.value}
+                        onChange={(e) => {
+                          field.onChange(e.target.checked);
+                        }}
+                        name="splitFavourites"
+                      />
+                    }
+                    label="Dividir Favoritos"
+                    sx={{ justifyContent: "left", marginLeft: 0 }}
+                  />
+                  {!!errors.splitFavourites && (
+                    <FormHelperText error sx={{ marginLeft: "14px" }}>
+                      {errors.splitFavourites?.message}
+                    </FormHelperText>
+                  )}
+                </Stack>
+              </FormControl>
             )}
           />
         </Grid>

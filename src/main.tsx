@@ -15,10 +15,10 @@ import "@fontsource/inter/400-italic.css";
 import "@fontsource/inter/500-italic.css";
 import "@fontsource/inter/600-italic.css";
 import "@fontsource/inter/700-italic.css";
-import { SnackbarProvider } from "notistack";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { GlobalAuthProvider, useAuth } from "./access/GlobalAuthProvider.tsx";
 import "./openapi/config";
+import { BrowserRouter } from "react-router-dom";
 
 document.title = import.meta.env.VITE_DISPLAY_BUTTON_SIGLA
   ? `FightTech Platform - ${import.meta.env.VITE_DISPLAY_BUTTON_SIGLA}`
@@ -52,13 +52,13 @@ const Root = () => {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeModeProvider>
-      <SnackbarProvider>
-        <QueryClientProvider client={queryClient}>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
           <GlobalAuthProvider>
             <Root />
           </GlobalAuthProvider>
-        </QueryClientProvider>
-      </SnackbarProvider>
+        </BrowserRouter>
+      </QueryClientProvider>
     </ThemeModeProvider>
   </StrictMode>,
 );

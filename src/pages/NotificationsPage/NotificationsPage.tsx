@@ -237,7 +237,7 @@ const NotificationsPage = (props: { me: any }) => {
             </CardContent>
           </Card>
         ) : (
-          <Grid container m={1}>
+          <Grid container size={12} m={1}>
             {notificationsData?.results.map((item: any, index: any) => (
               <Card
                 sx={{
@@ -329,7 +329,7 @@ const NotificationsPage = (props: { me: any }) => {
         {notificationsData?.results.length === 0 ? null : (
           <Grid size={12} mt={3} container justifyContent={"center"}>
             <Pagination
-              count={Math.ceil(notificationsData?.count! / pageSize)}
+              count={Math.ceil(notificationsData?.count ?? 0 / pageSize) ?? 0}
               page={page}
               onChange={handleChange}
               color="primary"
