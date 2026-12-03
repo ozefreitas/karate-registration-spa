@@ -1,6 +1,6 @@
 import {
+  Card,
   CardContent,
-  CardActions,
   Tabs,
   Tooltip,
   Tab,
@@ -9,9 +9,6 @@ import {
   MenuItem,
   Button,
   Typography,
-  FormControl,
-  FormControlLabel,
-  FormLabel,
   FormHelperText,
   IconButton,
   Chip,
@@ -124,8 +121,10 @@ export default function MainSettingsPage() {
 
   const { refetch } = adminHooks.useFetchClubUsersData(clickedUsername);
 
-  const { data: requestingPasswordsData } =
-    adminHooks.useFetchPasswordResetRequests();
+  const {
+    data: requestingPasswordsData,
+    isLoading: isPasswordRequestsLoading,
+  } = adminHooks.useFetchPasswordResetRequests();
 
   const generatePasswordResetURL = authHooks.useCreatePasswordRecoveryURL();
 
@@ -178,6 +177,7 @@ export default function MainSettingsPage() {
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     setSelectedPasswordRequestId(event.target.value);
+    setCreatedPasswordURL("");
   };
 
   // const handleTokenCreation = () => {
@@ -636,10 +636,7 @@ export default function MainSettingsPage() {
                           </Grid>
                         }
                       >
-                        <ListItemText
-                          primary={account.username}
-                          secondary={account.email || "Sem email associado"}
-                        />
+                        <ListItemText primary={account.username} />
                       </ListItem>
                     ))}
                   </List>
@@ -971,173 +968,188 @@ export default function MainSettingsPage() {
             </Grid>
           </FormCard> */}
 
-          <FormCard title="Pedidos de Recuperação de Password">
-            <Grid size={12}>
-              <Grid size={12} p={2}>
+          <FormCard
+            title="Pedidos de Recuperação de Password"
+            subheader="Selecione um pedido para inspecionar a conta e criar um link de reposição."
+          >
+            <Grid container size={12} spacing={2} p={{ xs: 1, sm: 2 }}>
+              <Grid size={12}>
                 <TextField
                   color="warning"
                   variant="outlined"
-                  label="Conta a Inspecionar"
+                  label="Conta a inspecionar"
                   select
                   fullWidth
-                  maxRows={8}
-                  value={selectedPasswordRequestId ?? ""}
+                  disabled={
+                    isPasswordRequestsLoading ||
+                    !requestingPasswordsData?.length
+                  }
+                  value={selectedPasswordRequestId}
                   onChange={handlePasswordRequestAcountChange}
                 >
-                  {!requestingPasswordsData?.length ? (
-                    <MenuItem disabled value="">
-                      Sem opções disponíveis.
-                    </MenuItem>
-                  ) : (
+                  {requestingPasswordsData?.length ? (
                     [
                       <MenuItem
                         key="placeholder"
-                        sx={{ color: "lightgrey" }}
+                        sx={{ color: "text.secondary" }}
                         value=""
                       >
-                        -- Selecionar --
+                        -- Selecionar conta --
                       </MenuItem>,
                       ...requestingPasswordsData.map((item: any) => (
                         <MenuItem key={item.id} value={item.id}>
-                          {item.club_user.username}
+                          <Grid
+                            container
+                            justifyContent="space-between"
+                            alignItems="center"
+                            gap={1}
+                            sx={{ width: "100%" }}
+                          >
+                            <Typography fontWeight={600}>
+                              {item.club_user.username}
+                            </Typography>
+                          </Grid>
                         </MenuItem>
                       )),
                     ]
+                  ) : (
+                    <MenuItem disabled value="">
+                      {isPasswordRequestsLoading
+                        ? "A carregar pedidos..."
+                        : "Sem pedidos disponíveis."}
+                    </MenuItem>
                   )}
                 </TextField>
+                {!isPasswordRequestsLoading &&
+                  !requestingPasswordsData?.length && (
+                    <FormHelperText>
+                      Não existem pedidos pendentes de recuperação de password.
+                    </FormHelperText>
+                  )}
+              </Grid>
 
-                {passwordRequestedDetails === undefined ? null : (
-                  <Grid mt={2}>
-                    <FormControl
-                      sx={{ pb: 2, justifyContent: "center" }}
-                      component="fieldset"
-                      variant="standard"
-                    >
-                      <FormControlLabel
-                        sx={{ mr: 2 }}
-                        labelPlacement="start"
-                        label={
-                          <Typography variant="h6" mr={2}>
-                            Username:
-                          </Typography>
-                        }
-                        control={
-                          <TextField
-                            sx={{ width: "200px" }}
-                            color="warning"
-                            variant="standard"
-                            label=""
-                            value={passwordRequestedDetails?.username}
-                            slotProps={{
-                              input: {
-                                readOnly: true,
-                                disableUnderline: true,
-                                style: { fontSize: 18, marginRight: 10 },
-                              },
-                            }}
-                          />
-                        }
-                      ></FormControlLabel>
-                    </FormControl>
-                    <FormControl
-                      sx={{ pb: 2, justifyContent: "center" }}
-                      component="fieldset"
-                      variant="standard"
-                    >
-                      <FormControlLabel
-                        sx={{ mr: 2 }}
-                        labelPlacement="start"
-                        label={
-                          <Typography
-                            sx={{ fontWeight: "bold", fontSize: 18, pr: 2 }}
-                          >
-                            Email:
-                          </Typography>
-                        }
-                        control={
-                          <TextField
-                            sx={{ width: "300px" }}
-                            color={
-                              passwordRequestedDetails.email === ""
-                                ? "error"
-                                : "warning"
-                            }
-                            variant="standard"
-                            label=""
-                            value={
-                              passwordRequestedDetails.email === ""
-                                ? "N/A"
-                                : passwordRequestedDetails.email
-                            }
-                            slotProps={{
-                              input: {
-                                readOnly: true,
-                                disableUnderline: true,
-                                style: {
-                                  fontSize: 18,
-                                  marginRight: 10,
-                                  color:
-                                    passwordRequestedDetails.email === ""
-                                      ? "red"
-                                      : undefined,
-                                },
-                              },
-                            }}
-                          />
-                        }
-                      ></FormControlLabel>
-                    </FormControl>
-                    <CardActions
+              {passwordRequestedDetails && (
+                <Grid size={12} container spacing={2}>
+                  <Grid size={12}>
+                    <Card
+                      variant="outlined"
                       sx={{
-                        justifyContent: "flex-end",
-                        alignContent: "center",
+                        borderRadius: 2,
+                        borderColor: "divider",
+                        bgcolor: "background.default",
                       }}
                     >
-                      <Button
-                        size="small"
-                        onClick={() => handlePasswordURLCreation()}
-                        variant="contained"
-                        disabled={createdPasswordURL !== ""}
+                      <CardContent sx={{ p: { xs: 2, sm: 2.5 } }}>
+                        <Grid container spacing={2} alignItems="center">
+                          <Grid size={{ xs: 12, sm: 4 }}>
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                              display="block"
+                              mb={0.5}
+                            >
+                              Conta
+                            </Typography>
+                            <Typography variant="body1" fontWeight={700}>
+                              {passwordRequestedDetails.username}
+                            </Typography>
+                          </Grid>
+                          <Grid size={{ xs: 12, sm: 5 }}>
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                              display="block"
+                              mb={0.5}
+                            >
+                              Email de recuperação
+                            </Typography>
+                            <Typography
+                              variant="body2"
+                              color={
+                                passwordRequestedDetails.email
+                                  ? "text.primary"
+                                  : "text.disabled"
+                              }
+                              sx={{ overflowWrap: "anywhere" }}
+                            >
+                              {passwordRequestedDetails.email || "Não indicado"}
+                            </Typography>
+                          </Grid>
+                          <Grid
+                            size={{ xs: 12, sm: 3 }}
+                            container
+                            justifyContent={{
+                              xs: "flex-start",
+                              sm: "flex-end",
+                            }}
+                          >
+                            <Button
+                              fullWidth
+                              onClick={handlePasswordURLCreation}
+                              variant="contained"
+                              color="warning"
+                              disabled={
+                                createdPasswordURL !== "" ||
+                                generatePasswordResetURL.isPending
+                              }
+                            >
+                              {generatePasswordResetURL.isPending
+                                ? "A criar link..."
+                                : "Criar link"}
+                            </Button>
+                          </Grid>
+                        </Grid>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                  {createdPasswordURL !== "" && (
+                    <Grid size={12}>
+                      <Paper
+                        variant="outlined"
+                        sx={{
+                          p: { xs: 2, sm: 2.5 },
+                          borderRadius: 2,
+                          borderColor: "divider",
+                        }}
                       >
-                        Criar Link
-                      </Button>
-                    </CardActions>
-                    {createdPasswordURL === "" ? null : (
-                      <CardContent>
-                        <Grid container>
-                          <FormLabel sx={{ mb: 2 }}>
-                            Copie este link e envie para o email fornecido pelo
-                            pedinte desta conta. Apenas a pessoa com acesso a
-                            este link será capaz de repor a sua própria
-                            palavra-passe.
-                          </FormLabel>
-                          <Grid size={10} sx={{ p: 2, pb: 0 }}>
+                        <Typography variant="subtitle1" fontWeight={700} mb={1}>
+                          Link de reposição criado
+                        </Typography>
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          mb={2}
+                        >
+                          Envie este link ao utilizador para que possa repor a
+                          palavra-passe.
+                        </Typography>
+                        <Grid container spacing={1} alignItems="flex-start">
+                          <Grid size={{ xs: 12, md: 10 }}>
                             <TextField
                               color="warning"
-                              variant={"outlined"}
+                              variant="outlined"
                               label="Link para reposição de palavra-passe"
-                              maxRows={8}
                               fullWidth
                               value={createdPasswordURL}
                               slotProps={{
                                 input: {
                                   readOnly: true,
-                                  disableUnderline: true,
-                                  style: { fontSize: 18, marginRight: 10 },
+                                  style: { fontSize: 15 },
                                 },
                               }}
                             />
-                            <FormHelperText sx={{ p: 1, pt: 0, fontSize: 12 }}>
-                              Atenção: Este token é de uso único e irá ser
-                              desativado quando a conta for reposta a
-                              palavra-passe por parte do utilizador ou passados
-                              3 dias da sua criação.
-                            </FormHelperText>
                           </Grid>
-                          <Grid container alignItems="center">
-                            <Tooltip title="Copiar para áera de transferência">
+                          <Grid
+                            size={{ xs: 12, md: 2 }}
+                            container
+                            alignItems="center"
+                          >
+                            <Tooltip title="Copiar para a área de transferência">
                               <span>
                                 <Button
+                                  fullWidth
+                                  variant="outlined"
+                                  startIcon={<ContentCopy />}
                                   onClick={() => {
                                     copyToClipboard(createdPasswordURL);
                                     enqueueSnackbar(
@@ -1154,17 +1166,21 @@ export default function MainSettingsPage() {
                                     );
                                   }}
                                 >
-                                  <ContentCopy></ContentCopy>
+                                  Copiar
                                 </Button>
                               </span>
                             </Tooltip>
                           </Grid>
                         </Grid>
-                      </CardContent>
-                    )}
-                  </Grid>
-                )}
-              </Grid>
+                        <FormHelperText sx={{ mt: 1 }}>
+                          Este token é de uso único e expira após a reposição da
+                          palavra-passe ou ao fim de 3 dias.
+                        </FormHelperText>
+                      </Paper>
+                    </Grid>
+                  )}
+                </Grid>
+              )}
             </Grid>
           </FormCard>
         </Grid>
