@@ -4,7 +4,10 @@ import {
   MatchService,
   ScoringEntryService,
 } from "../../openapi";
-import { drawsExportBracketInfoExcelRetrieve } from "../../api";
+import {
+  drawsExportBracketInfoExcelRetrieve,
+  type BracketDrawDownloadType,
+} from "../../api";
 
 export const useBracketsData = (eventId: string) => {
   return useQuery({
@@ -59,10 +62,14 @@ export const useEventScoringEntriesData = (
   });
 };
 
-export const useExportBracketDrawFile = (bracketId: string) => {
+export const useExportBracketDrawFile = (
+  bracketId: string,
+  downloadType: BracketDrawDownloadType = "matches",
+) => {
   return useQuery({
-    queryKey: ["bracket-draw-file", bracketId],
-    queryFn: async () => await drawsExportBracketInfoExcelRetrieve(bracketId),
+    queryKey: ["bracket-draw-file", bracketId, downloadType],
+    queryFn: async () =>
+      await drawsExportBracketInfoExcelRetrieve(bracketId, downloadType),
     refetchOnWindowFocus: false,
     refetchOnMount: false,
     retry: false,

@@ -51,9 +51,15 @@ export const eventsExportMembersExcelRetrieve = (eventId: string) => {
   });
 };
 
-export const drawsExportBracketInfoExcelRetrieve = (bracketId: string) => {
+export type BracketDrawDownloadType = "matches" | "listing";
+
+export const drawsExportBracketInfoExcelRetrieve = (
+  bracketId: string,
+  downloadType: BracketDrawDownloadType = "matches",
+) => {
   return authClient.get(`/bracket/${bracketId}/export_bracket_draw/`, {
     responseType: "blob",
+    params: { download_type: downloadType },
   });
 };
 

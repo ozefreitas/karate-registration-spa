@@ -4,7 +4,7 @@ import SideMenu from "../components/SideMenu/SideMenu";
 import { Outlet } from "react-router-dom";
 import { Container } from "@mui/material";
 
-export default function MainAppLayout(props: Readonly<{ me: any }>) {
+export default function MainAppLayout(props: Readonly<{ me?: any }>) {
   return (
     <>
       {!["main_admin", "technician"].includes(props.me?.role) && (

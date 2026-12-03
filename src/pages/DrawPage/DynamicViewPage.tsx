@@ -227,10 +227,18 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
     ?.name.includes("Kata");
 
   const { refetch: refetchBracketDrawFile } =
-    drawsHooks.useExportBracketDrawFile(watch("bracket"));
+    drawsHooks.useExportBracketDrawFile(watch("bracket"), "matches");
+  const { refetch: refetchBracketListingFile } =
+    drawsHooks.useExportBracketDrawFile(watch("bracket"), "listing");
 
-  const handleDownloadRegistrationsFile = async () => {
-    const { data } = await refetchBracketDrawFile();
+  const handleDownloadRegistrationsFile = async (
+    downloadType: "matches" | "listing" = "matches",
+  ) => {
+    const refetchFile =
+      downloadType === "matches"
+        ? refetchBracketDrawFile
+        : refetchBracketListingFile;
+    const { data } = await refetchFile();
     if (data) {
       const url = globalThis.URL.createObjectURL(data.data);
       const link = document.createElement("a");
@@ -537,10 +545,22 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                 size="small"
                 color="success"
                 disabled={watch("bracket") === ""}
-                onClick={handleDownloadRegistrationsFile}
+                onClick={() => handleDownloadRegistrationsFile}
               >
-                Exportar Escalão
+                Exportar Partidas
               </Button>
+              {isLiga && (
+                <Button
+                  startIcon={<FileDownload />}
+                  variant="contained"
+                  size="small"
+                  color="success"
+                  disabled={watch("bracket") === ""}
+                  onClick={() => handleDownloadRegistrationsFile("listing")}
+                >
+                  Exportar Listagem
+                </Button>
+              )}
               <Button
                 startIcon={<ViewAgenda> </ViewAgenda>}
                 variant="contained"

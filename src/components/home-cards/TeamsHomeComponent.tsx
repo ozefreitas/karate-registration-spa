@@ -174,9 +174,7 @@ export default function TeamsHomeComponent(
           ) : null}
         </List>
         <CardActions
-          sx={{
-            justifyContent: "flex-end",
-          }}
+          sx={{ p: 2, pt: 0, display: "flex", justifyContent: "flex-end" }}
         >
           {props.userRole === "free_club" ||
           props.userRole === undefined ? null : (
