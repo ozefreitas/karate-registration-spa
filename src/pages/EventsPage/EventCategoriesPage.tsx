@@ -97,7 +97,7 @@ export default function EventCategoriesPage(
         }
         title="Escalões de Evento"
       ></PageInfoCard>
-      <Grid size={12} m={{ xs: 2, sm: 3, md: 4 }}>
+      <Grid size={12} m={{ xs: 1, sm: 2 }}>
         {isDisciplinesDataLoading ? (
           <Box sx={{ display: "flex", justifyContent: "center" }}>
             <CircularProgress />
@@ -106,7 +106,7 @@ export default function EventCategoriesPage(
           categoriesRows === undefined ? null : (
           disciplinesData.results.map((discipline, index: any) => (
             <span key={index}>
-              <Typography mt={5} mb={3} variant="h5" fontWeight={"bold"}>
+              <Typography mt={5} mb={3} ml={2} variant="h5" fontWeight={"bold"}>
                 {discipline.name}
               </Typography>
               <AllUseTable
@@ -130,7 +130,13 @@ export default function EventCategoriesPage(
               ></AllUseTable>
               {["main_admin", "superuser"].includes(props.userRole) &&
               !discipline.is_coach ? (
-                <Grid container size={12} mt={2} justifyContent={"flex-end"}>
+                <Grid
+                  container
+                  mr={{ xs: 1, md: 2 }}
+                  size={12}
+                  mt={2}
+                  justifyContent={"flex-end"}
+                >
                   <Button
                     variant="contained"
                     size="small"

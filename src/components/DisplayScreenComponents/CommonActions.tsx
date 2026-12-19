@@ -4,6 +4,7 @@ import FormCard from "../../dashboard/FormCard";
 import { drawsHooks } from "../../hooks";
 import { useEffect, useRef } from "react";
 import { useAuth } from "../../access/GlobalAuthProvider";
+import { getMatchWebSocketUrl } from "../../utils/matchWebSocket";
 
 export default function CommonActions(
   props: Readonly<{
@@ -16,28 +17,21 @@ export default function CommonActions(
     setValue: any;
   }>,
 ) {
-  const me = useAuth();
+  const { user } = useAuth();
+  const userId = user?.id;
   const socketRef = useRef<WebSocket | null>(null);
   const advanceMatch = drawsHooks.useAdvanceMatch();
   const trackBackMatch = drawsHooks.useTrackBackMatch();
-  const patchOngoingMatch = drawsHooks.usePatchMatch(me.user?.role!, true);
+  const patchOngoingMatch = drawsHooks.usePatchMatch(user?.role!, true);
 
   useEffect(() => {
-    let baseURL = import.meta.env.VITE_API_URL || "127.0.0.1:8000";
-
-    // Remove protocol prefix (http:// or https://)
-    baseURL = baseURL.replace(/^https?:\/\//, "");
-
-    // Detect the correct protocol
-    const protocol = window.location.protocol === "https:" ? "wss" : "ws";
-
-    // Construct the full WebSocket URL
-    socketRef.current = new WebSocket(`${protocol}://${baseURL}/ws/match/123/`);
+    if (userId === undefined) return;
+    socketRef.current = new WebSocket(getMatchWebSocketUrl(userId));
 
     return () => {
       socketRef.current?.close();
     };
-  }, []);
+  }, [userId]);
 
   const sendResetSignal = () => {
     if (socketRef.current && socketRef.current.readyState === WebSocket.OPEN) {

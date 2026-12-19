@@ -29,9 +29,13 @@ import CommonActions from "../../components/DisplayScreenComponents/CommonAction
 import { callNotiStack } from "../../utils/utils";
 import { useSnackbar } from "notistack";
 import { useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "../../access/GlobalAuthProvider";
+import { getMatchWebSocketUrl } from "../../utils/matchWebSocket";
 
 export default function ResultsMainPage() {
   const { enqueueSnackbar } = useSnackbar();
+  const { user } = useAuth();
+  const userId = user?.id;
   const { id: eventId } = useParams();
   const [isDisplayOpen, setIsDisplayOpen] = useState<boolean>(false);
   const [isBracketModalOpen, setIsBracketModalOpen] = useState<boolean>(false);
@@ -103,6 +107,8 @@ export default function ResultsMainPage() {
 
   // open socket
   useEffect(() => {
+    if (userId === undefined) return;
+
     if (
       socketRef.current?.readyState === WebSocket.OPEN ||
       socketRef.current?.readyState === WebSocket.CONNECTING
@@ -110,11 +116,7 @@ export default function ResultsMainPage() {
       return;
     }
 
-    let baseURL = import.meta.env.VITE_API_URL || "127.0.0.1:8000";
-    baseURL = baseURL.replace(/^https?:\/\//, "");
-    const protocol = window.location.protocol === "https:" ? "wss" : "ws";
-
-    socketRef.current = new WebSocket(`${protocol}://${baseURL}/ws/match/123/`);
+    socketRef.current = new WebSocket(getMatchWebSocketUrl(userId));
 
     socketRef.current.onopen = () => console.log("WS connected");
     socketRef.current.onerror = (e) => console.error("WS error", e);
@@ -131,7 +133,7 @@ export default function ResultsMainPage() {
       socketRef.current?.close();
       socketRef.current = null;
     };
-  }, []);
+  }, [userId]);
 
   const {
     control,
@@ -507,7 +509,7 @@ export default function ResultsMainPage() {
   }, [watch("bracket")]);
 
   return (
-    <Grid container spacing={2}>
+    <Grid size={12} container spacing={2}>
       <PageInfoCard
         description="Aqui poderá iniciar o sistema de monitorização de resultados de cada
           prova. Poderá controlar todos os aspetos, como inserir sorteios,

@@ -206,9 +206,9 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
   return (
     <>
       <Grid container alignItems={"center"} size={12}>
-        <Grid size={11}>
+        <Grid size={11} ml={1} my={3}>
           <Typography
-            sx={{ color: "#e81c24", fontWeight: "bold", ml: 1, mb: 2 }}
+            sx={{ color: "#e81c24", fontWeight: "bold" }}
             variant="h4"
           >
             GESTÃO DE PAGAMENTOS
@@ -424,12 +424,11 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
           </Grid>
         </Grid>
       )}
-      <Grid mt={7}>
+      <Grid mt={7} mx={2}>
         {error ? null : (
           <Grid
             size={12}
             container
-            px={2}
             mb={3}
             spacing={2}
             justifyContent={"space-between"}
@@ -458,6 +457,7 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
             )}
           </Grid>
         )}
+
         {isLoading ? (
           <Box sx={{ display: "flex", justifyContent: "center" }}>
             <CircularProgress />

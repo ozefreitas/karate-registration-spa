@@ -306,7 +306,7 @@ export default function PersonalInfoSection(
 
   return (
     <Grid>
-      <Grid size={12} container justifyContent={"flex-end"} mb={2} spacing={1}>
+      <Grid size={12} container justifyContent={"flex-end"} mt={1} mb={3} spacing={1}>
         <Grid>
           {["superuser", "subed_club"].includes(userRole!) ? (
             <Grid>

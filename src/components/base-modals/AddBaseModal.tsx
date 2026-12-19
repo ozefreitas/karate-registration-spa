@@ -15,6 +15,8 @@ export default function AddBaseModal(
     searchPlaceholder?: string;
     submitLabel?: string;
     disableSubmit?: boolean;
+    showSubmit?: boolean;
+    showSearch?: boolean;
     submitColor?: ButtonProps["color"];
     size?: "xs" | "sm" | "md" | "lg" | "xl";
   }>,
@@ -28,17 +30,20 @@ export default function AddBaseModal(
       size={props.size}
       searchPlaceholder={props.searchPlaceholder}
       onSearchChange={props.onSearchChange}
+      showSearch={props.showSearch}
       actions={props.actions}
       headerAction={
-        <Button
-          autoFocus
-          color={props.submitColor ?? "success"}
-          variant="contained"
-          onClick={props.onSubmit}
-          disabled={props.disableSubmit}
-        >
-          {props.submitLabel ?? "Adicionar"}
-        </Button>
+        props.showSubmit === false ? undefined : (
+          <Button
+            autoFocus
+            color={props.submitColor ?? "success"}
+            variant="contained"
+            onClick={props.onSubmit}
+            disabled={props.disableSubmit}
+          >
+            {props.submitLabel ?? "Adicionar"}
+          </Button>
+        )
       }
     >
       {props.children}

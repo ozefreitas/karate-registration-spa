@@ -1,4 +1,4 @@
-import { Typography, Grid } from "@mui/material";
+import { Alert, Chip, Grid, Stack, Typography } from "@mui/material";
 import { membershipsHooks } from "../../hooks";
 import { useSnackbar } from "notistack";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
@@ -13,13 +13,15 @@ export default function DuplicateMemberModal(
   const { enqueueSnackbar } = useSnackbar();
 
   const createMembership = membershipsHooks.useCreateMemberShip();
+  const isCoach = props.memberData?.member_types?.some(
+    (memberType: any) => memberType.member_type === "coach",
+  );
+  const targetMemberType = isCoach ? "student" : "coach";
+  const targetMemberLabel = isCoach ? "Aluno" : "Treinador";
+
   const handleSubmit = () => {
     const formData: { member_type: any; person: string } = {
-      member_type: props.memberData?.member_types?.some(
-        (mt: any) => mt.member_type === "coach",
-      )
-        ? "student"
-        : "coach",
+      member_type: targetMemberType,
       person: props.memberData?.id,
     };
     createMembership.mutate(formData, {
@@ -52,27 +54,39 @@ export default function DuplicateMemberModal(
       title={`Duplicar ${props.memberData?.full_name}`}
       onSubmit={handleSubmit}
       size="sm"
+      disableConfirm={createMembership.isPending}
     >
-      <Grid px={2}>
-        {props.memberData?.member_types?.some(
-          (mt: any) => mt.member_type === "coach",
-        ) ? (
-          <Grid>
-            <Typography>
-              Esta ação irá duplicar este Membro para <strong>Aluno</strong>.
-            </Typography>
-            <Typography>Deseja prosseguir?</Typography>
-          </Grid>
-        ) : (
-          <Grid>
-            <Typography>
-              Esta ação irá duplicar este Membro para <strong>Treinador</strong>
-              .
-            </Typography>
-            <Typography>Deseja prosseguir?</Typography>
-          </Grid>
-        )}
-      </Grid>
+      <Stack spacing={2} px={1} py={0.5}>
+        <Typography color="text.secondary">
+          Será criada uma nova associação para este membro.
+        </Typography>
+        <Grid
+          container
+          alignItems="center"
+          justifyContent="space-between"
+          sx={{
+            p: 2,
+            border: "1px solid",
+            borderColor: "divider",
+            borderRadius: 2,
+            bgcolor: "action.hover",
+          }}
+        >
+          <Typography variant="body2" color="text.secondary">
+            Novo tipo de membro
+          </Typography>
+          <Chip
+            label={targetMemberLabel}
+            color="primary"
+            variant="outlined"
+            sx={{ fontWeight: 700 }}
+          />
+        </Grid>
+        <Alert severity="warning">
+          Esta ação duplicará o membro com o tipo{" "}
+          <strong>{targetMemberLabel}</strong>. Deseja prosseguir?
+        </Alert>
+      </Stack>
     </InfoBaseModal>
   );
 }

@@ -12,14 +12,17 @@ import {
   CardHeader,
   Badge,
 } from "@mui/material";
-import { Add, HowToReg, Visibility } from "@mui/icons-material";
+import { Add, FileDownload, HowToReg, Visibility } from "@mui/icons-material";
 import AllUseTable from "../../components/Table/AllUseTable";
 import MembersModal from "../../components/Modals/MembersModal";
 import { disciplinesHooks, eventsHooks } from "../../hooks";
 import CategoriesReadOnlyModal from "../../components/Categories/CategoriesReadOnlyModal";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
+import { getGraduationFromValue } from "../../config";
 import { formatDateTime, getFullDate } from "../../utils/utils";
 import UnAuthorizedPage from "../ErrorPages/UnAuthorizedPage";
+import { useSnackbar } from "notistack";
+import { callNotiStack } from "../../utils/utils";
 import {
   Bar,
   BarChart,
@@ -33,6 +36,7 @@ import {
 
 export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
   const { id: eventId } = useParams<{ id: string }>();
+  const { enqueueSnackbar } = useSnackbar();
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [isCategoriesListModalOpen, setIsCategoriesListModalOpen] =
     useState<boolean>(false);
@@ -73,6 +77,8 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
 
   const { data: singleEventData, isLoading: isSingleEventLoading } =
     eventsHooks.useFetchSingleEventData(eventId!);
+  const { refetch: refetchMyRegistrationFile } =
+    eventsHooks.useExportMyEventRegistrationFile(eventId!);
 
   const { data: disciplinesData, isLoading: isDisciplinesLoading } =
     disciplinesHooks.useFetchDisciplinesData(
@@ -95,6 +101,15 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
   const getIndividualColumnMapping = (isCoach?: boolean) => {
     // Base columns except the one that must be last
     const baseColumns = [{ key: "full_name", label: "Nome" }];
+
+    if (["main_admin", "single_admin", "superuser"].includes(props.userRole)) {
+      baseColumns.push(
+        { key: "age", label: "Idade" },
+        { key: "weight", label: "Peso" },
+        { key: "graduation", label: "Graduação" },
+        { key: "id_number", label: "Nº Membro" },
+      );
+    }
 
     // Conditionally add category
     if (
@@ -181,6 +196,37 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
   const canManage = ["main_admin", "superuser", "subed_club"].includes(
     props.userRole,
   );
+  const hasRegisteredIndividuals =
+    disciplinesData?.results.some(
+      (discipline) => (discipline.individuals?.length ?? 0) > 0,
+    ) ?? false;
+
+  const handleDownloadMyRegistrations = async () => {
+    const { data, isError } = await refetchMyRegistrationFile();
+    if (isError || !data) {
+      callNotiStack(
+        enqueueSnackbar,
+        "Ocorreu um erro! Tente novamente.",
+        "error",
+        3000,
+      );
+      return;
+    }
+
+    const url = globalThis.URL.createObjectURL(data.data);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `lista_inscritos_evento_${eventId}_clube.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    globalThis.URL.revokeObjectURL(url);
+    callNotiStack(
+      enqueueSnackbar,
+      "Download de inscrições iniciado! Verifique a sua pasta de Transferências.",
+      "success",
+    );
+  };
 
   return (
     <>
@@ -201,13 +247,17 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
         }
         title={`Inscritos em ${singleEventData?.name}`}
       ></PageInfoCard>
-      <Grid container mx={{ xs: 1, sm: 2, md: 4 }}>
+      <Grid spacing={3} container mx={{ xs: 1, sm: 2, md: 4 }}>
         <Card>
           <CardContent
             sx={{
               p: 2,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 2,
               "&:last-child": {
-                paddingBottom: 2,
+                paddingBottom: 0,
               },
             }}
           >
@@ -218,7 +268,7 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
             ) : (
               <Typography
                 variant="h6"
-                px={2}
+                p={2}
                 sx={{
                   fontWeight: "bold",
                   color: singleEventData?.is_open
@@ -233,6 +283,42 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
             )}
           </CardContent>
         </Card>
+        {singleEventData?.is_open && hasRegisteredIndividuals && (
+          <Button
+            variant="contained"
+            color="success"
+            onClick={() => setIsModalOpen(true)}
+            startIcon={<Add />}
+            sx={{
+              minWidth: 112,
+              minHeight: 88,
+              borderRadius: 2,
+              flexDirection: "column",
+              gap: 1,
+              "& .MuiButton-startIcon": { m: 0 },
+            }}
+          >
+            Inscrever
+          </Button>
+        )}
+        {props.userRole === "subed_club" && hasRegisteredIndividuals && (
+          <Button
+            variant="contained"
+            color="success"
+            onClick={handleDownloadMyRegistrations}
+            startIcon={<FileDownload />}
+            sx={{
+              minWidth: 112,
+              minHeight: 88,
+              borderRadius: 2,
+              flexDirection: "column",
+              gap: 1,
+              "& .MuiButton-startIcon": { m: 0 },
+            }}
+          >
+            Descarregar Inscrições
+          </Button>
+        )}
       </Grid>
       <Grid size={12} m={{ xs: 1, sm: 2, md: 4 }}>
         {isSingleEventLoading || isDisciplinesLoading ? (
@@ -393,6 +479,16 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
                     id: personInfo.person.id,
                     row_key: personInfo.id,
                     full_name: personInfo.person.full_name,
+                    age: personInfo.person.age,
+                    weight: personInfo.person.weight ?? (
+                      <Typography color="textDisabled">N/A</Typography>
+                    ),
+                    graduation: getGraduationFromValue(
+                      Number(personInfo.person.graduation),
+                    ) ?? <Typography color="textDisabled">N/A</Typography>,
+                    id_number: personInfo.person.id_number ?? (
+                      <Typography color="textDisabled">N/A</Typography>
+                    ),
                     gender: personInfo.person.gender,
                     club: personInfo.person.club,
                     category: personInfo.is_merge_source ? (
@@ -504,6 +600,7 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
                       actions
                       selection
                       deletable
+                      notWatchable
                       userRole={props.userRole}
                     />
                   ) : disciplineTeams.length !== 0 ? (
@@ -537,18 +634,6 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
           </>
         )}
       </Grid>
-      {singleEventData?.is_open ? (
-        <Grid container spacing={2} justifyContent="flex-end" m={4}>
-          <Button
-            variant="contained"
-            color="success"
-            onClick={() => setIsModalOpen(true)}
-            startIcon={<Add />}
-          >
-            Inscrever
-          </Button>
-        </Grid>
-      ) : null}
       <MembersModal
         isModalOpen={isModalOpen}
         handleModalClose={handleModalClose}

@@ -207,6 +207,7 @@ export default function SingleMemberPage(
               <Button
                 sx={{
                   px: 1,
+                  border: 1,
                   minWidth: 0,
                 }}
                 onClick={() => {
@@ -222,6 +223,7 @@ export default function SingleMemberPage(
               <Button
                 sx={{
                   px: 1,
+                  border: 1,
                   minWidth: 0,
                 }}
                 onClick={() => {

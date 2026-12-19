@@ -1,20 +1,22 @@
 import { useEffect, useRef } from "react";
+import { useAuth } from "../../access/GlobalAuthProvider";
+import { getMatchWebSocketUrl } from "../../utils/matchWebSocket";
 
 export const useDisplaySocket = (onMessage?: (data: any) => void) => {
   const socketRef = useRef<WebSocket | null>(null);
+  const { user } = useAuth();
+  const userId = user?.id;
 
   useEffect(() => {
+    if (userId === undefined) return;
+
     if (
       socketRef.current?.readyState === WebSocket.OPEN ||
       socketRef.current?.readyState === WebSocket.CONNECTING
     )
       return;
 
-    let baseURL = import.meta.env.VITE_API_URL || "127.0.0.1:8000";
-    baseURL = baseURL.replace(/^https?:\/\//, "");
-    const protocol = window.location.protocol === "https:" ? "wss" : "ws";
-
-    socketRef.current = new WebSocket(`${protocol}://${baseURL}/ws/match/123/`);
+    socketRef.current = new WebSocket(getMatchWebSocketUrl(userId));
 
     socketRef.current.onopen = () => {
       socketRef.current?.send(JSON.stringify({ type: "DISPLAY_READY" }));
@@ -29,7 +31,7 @@ export const useDisplaySocket = (onMessage?: (data: any) => void) => {
       socketRef.current?.close();
       socketRef.current = null;
     };
-  }, []);
+  }, [userId]);
 
   return socketRef;
 };

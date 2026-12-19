@@ -1,6 +1,9 @@
 import { useQuery, UseQueryResult } from "@tanstack/react-query";
 import { EventsService } from "../../openapi";
-import { eventsExportMembersExcelRetrieve } from "../../api";
+import {
+  eventsExportMembersExcelRetrieve,
+  eventsExportMyMembersExcelRetrieve,
+} from "../../api";
 
 export const useFetchEventsData = (
   page: number,
@@ -86,6 +89,17 @@ export const useExportEventRegistrationFile = (eventId: string) => {
   return useQuery({
     queryKey: ["registration-file", eventId],
     queryFn: async () => await eventsExportMembersExcelRetrieve(eventId),
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    retry: false,
+    enabled: false,
+  });
+};
+
+export const useExportMyEventRegistrationFile = (eventId: string) => {
+  return useQuery({
+    queryKey: ["my-registration-file", eventId],
+    queryFn: async () => await eventsExportMyMembersExcelRetrieve(eventId),
     refetchOnWindowFocus: false,
     refetchOnMount: false,
     retry: false,

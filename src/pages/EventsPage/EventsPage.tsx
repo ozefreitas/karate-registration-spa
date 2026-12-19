@@ -505,7 +505,7 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
                         >
                           <Grid
                             container
-                            columnSpacing={{ xs: 0, md: 2 }}
+                            columnSpacing={{ xs: 0, md: 4 }}
                             size={12}
                           >
                             <Grid size={{ xs: 12, md: 6 }}>
@@ -527,7 +527,7 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
                           </Grid>
                           <Grid
                             container
-                            columnSpacing={{ xs: 0, md: 2 }}
+                            columnSpacing={{ xs: 0, md: 4 }}
                             size={12}
                           >
                             <Grid size={{ xs: 12, md: 6 }}>

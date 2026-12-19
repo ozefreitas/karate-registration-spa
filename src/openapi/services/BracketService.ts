@@ -117,17 +117,25 @@ export class BracketService {
     }
     /**
      * @param id A unique integer value identifying this bracket.
+     * @param downloadType Exportar as partidas dos grupos ou a listagem dos membros.
+     *
+     * * `matches` - matches
+     * * `listing` - listing
      * @returns Bracket
      * @throws ApiError
      */
     public static bracketExportBracketDrawRetrieve(
         id: number,
+        downloadType: 'matches' | 'listing' = 'matches',
     ): CancelablePromise<Bracket> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/bracket/{id}/export_bracket_draw/',
             path: {
                 'id': id,
+            },
+            query: {
+                'download_type': downloadType,
             },
         });
     }

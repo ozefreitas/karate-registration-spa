@@ -116,7 +116,7 @@ export default function CoachesPage(props: Readonly<{ userRole: string }>) {
         </Grid>
       </Grid>
 
-      <Grid size={12} sx={{ m: 2 }}>
+      <Grid size={12} m={{ xs: 1, sm: 2, md: 4 }}>
         {isSingleEventLoading || isCoachDisciplineLoading ? (
           <Box sx={{ display: "flex", justifyContent: "center" }}>
             <CircularProgress />

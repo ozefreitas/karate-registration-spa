@@ -71,6 +71,7 @@ export default function SearchBaseComponent(
     children: (searchQuery: string) => React.ReactNode;
     actions?: (searchQuery: string) => React.ReactNode;
     headerAction?: React.ReactNode;
+    showSearch?: boolean;
     onSearchChange?: () => void;
     searchPlaceholder?: string;
     size?: "xs" | "sm" | "md" | "lg" | "xl";
@@ -131,34 +132,35 @@ export default function SearchBaseComponent(
             {props.subheader && (
               <Typography variant="subtitle1">{props.subheader}</Typography>
             )}
-            <Search>
-              <SearchIconWrapper>
-                <SearchIcon />
-              </SearchIconWrapper>
-              <StyledInputBase
-                placeholder={props.searchPlaceholder ?? "Procurar"}
-                inputProps={{
-                  "aria-label": props.searchPlaceholder ?? "Procurar",
-                }}
-                endAdornment={
-                  searchQuery ? (
-                    <InputAdornment position="end">
-                      <IconButton
-                        sx={{ mr: 1 }}
-                        aria-label="Limpar pesquisa"
-                        // edge="end"
-                        size="small"
-                        onClick={handleClearSearch}
-                      >
-                        <Close fontSize="small" color="error" />
-                      </IconButton>
-                    </InputAdornment>
-                  ) : null
-                }
-                value={searchQuery}
-                onChange={handleSearchChange}
-              />
-            </Search>
+            {props.showSearch !== false && (
+              <Search>
+                <SearchIconWrapper>
+                  <SearchIcon />
+                </SearchIconWrapper>
+                <StyledInputBase
+                  placeholder={props.searchPlaceholder ?? "Procurar"}
+                  inputProps={{
+                    "aria-label": props.searchPlaceholder ?? "Procurar",
+                  }}
+                  endAdornment={
+                    searchQuery ? (
+                      <InputAdornment position="end">
+                        <IconButton
+                          sx={{ mr: 1 }}
+                          aria-label="Limpar pesquisa"
+                          size="small"
+                          onClick={handleClearSearch}
+                        >
+                          <Close fontSize="small" color="error" />
+                        </IconButton>
+                      </InputAdornment>
+                    ) : null
+                  }
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                />
+              </Search>
+            )}
           </Grid>
           <Grid
             container

@@ -554,7 +554,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
           </Grid>
         </FormCard>
         <FormCard title="Informações Gerais">
-          <Grid container spacing={2} m={1}>
+          <Grid container spacing={2} m={2}>
             <Grid size={{ xs: 12, sm: 6 }}>
               <Controller
                 name="name"
@@ -909,7 +909,8 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
             justifyContent={"space-between"}
             size={12}
             spacing={2}
-            m={2}
+            mx={1}
+            my={2}
           >
             <Grid
               container
@@ -1375,7 +1376,6 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
           </Grid>
         </FormAccordion>
         <Grid
-          mr={4}
           mt={2}
           justifyContent="flex-end"
           spacing={2}

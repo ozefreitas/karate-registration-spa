@@ -298,6 +298,22 @@ export class EventsService {
     }
     /**
      * @param id A unique value identifying this event.
+     * @returns Events
+     * @throws ApiError
+     */
+    public static eventsExportMyMembersExcelRetrieve(
+        id: string,
+    ): CancelablePromise<Events> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/events/{id}/export_my_members_excel/',
+            path: {
+                'id': id,
+            },
+        });
+    }
+    /**
+     * @param id A unique value identifying this event.
      * @param requestBody
      * @returns GenerateDrawResponse
      * @throws ApiError

@@ -1,7 +1,5 @@
 import {
-  Dialog,
   DialogActions,
-  DialogContent,
   IconButton,
   List,
   ListItem,
@@ -9,9 +7,6 @@ import {
   ListItemButton,
   Divider,
   Typography,
-  AppBar,
-  Toolbar,
-  Button,
   Tooltip,
   Grid,
   Checkbox,
@@ -20,76 +15,19 @@ import {
   ListItemIcon,
   Chip,
 } from "@mui/material";
-import { useState } from "react";
 import * as React from "react";
+import { useState } from "react";
 import { GraduationsOptions } from "../../config";
-import Slide from "@mui/material/Slide";
-import { TransitionProps } from "@mui/material/transitions";
 import {
-  Close,
   KeyboardArrowRight,
   KeyboardArrowLeft,
   Person,
 } from "@mui/icons-material";
-import InputBase from "@mui/material/InputBase";
-import { styled, alpha } from "@mui/material/styles";
-import SearchIcon from "@mui/icons-material/Search";
 import { disciplinesHooks, membersHooks } from "../../hooks";
 import { useSnackbar } from "notistack";
 import { useLocation, useParams } from "react-router-dom";
 import { useAuth } from "../../access/GlobalAuthProvider";
-
-const Search = styled("div")(({ theme }) => ({
-  position: "relative",
-  borderRadius: theme.shape.borderRadius,
-  backgroundColor: alpha(theme.palette.common.white, 0.15),
-  "&:hover": {
-    backgroundColor: alpha(theme.palette.common.white, 0.25),
-  },
-  marginLeft: 0,
-  marginRight: 20,
-  width: "100%",
-  [theme.breakpoints.up("sm")]: {
-    marginLeft: theme.spacing(1),
-    width: "auto",
-  },
-}));
-
-const SearchIconWrapper = styled("div")(({ theme }) => ({
-  padding: theme.spacing(0, 2),
-  height: "100%",
-  position: "absolute",
-  pointerEvents: "none",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-}));
-
-const StyledInputBase = styled(InputBase)(({ theme }) => ({
-  color: "inherit",
-  width: "100%",
-  "& .MuiInputBase-input": {
-    padding: theme.spacing(1, 1, 1, 0),
-    // vertical padding + font size from searchIcon
-    paddingLeft: `calc(1em + ${theme.spacing(4)})`,
-    transition: theme.transitions.create("width"),
-    [theme.breakpoints.up("sm")]: {
-      width: "12ch",
-      "&:focus": {
-        width: "20ch",
-      },
-    },
-  },
-}));
-
-const Transition = React.forwardRef(function Transition(
-  props: TransitionProps & {
-    children: React.ReactElement<unknown>;
-  },
-  ref: React.Ref<unknown>,
-) {
-  return <Slide direction="up" ref={ref} {...props} />;
-});
+import AddBaseModal from "../base-modals/AddBaseModal";
 
 export default function CoachesModal(
   props: Readonly<{
@@ -157,7 +95,6 @@ export default function CoachesModal(
   };
 
   const location = useLocation();
-  const [searchQuery, setSearchQuery] = React.useState("");
 
   const {
     data: coachesNotInEventData,
@@ -175,205 +112,155 @@ export default function CoachesModal(
     refetch();
   }, [location]);
 
-  const filteredCoaches = React.useMemo(() => {
+  const getFilteredCoaches = (searchQuery: string) => {
     const query = searchQuery.trim().toLowerCase();
 
     if (!query) return coachesNotInEventData?.results ?? [];
 
     return coachesNotInEventData?.results.filter((member: any) => {
-      const fullName = `${member.first_name} ${member.last_name}`.toLowerCase();
-      return (
-        member.first_name.toLowerCase().includes(query) ||
-        member.last_name.toLowerCase().includes(query) ||
-        fullName.includes(query) ||
-        member.id_number === Number(query)
-      );
+      return String(member.full_name ?? "")
+        .toLowerCase()
+        .includes(query);
     });
-  }, [searchQuery, coachesNotInEventData]);
-
-  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(event.target.value);
   };
 
   return (
-    <Dialog
-      // keepMounted
-      open={props.isModalOpen}
-      onClose={() => {
+    <AddBaseModal
+      isModalOpen={props.isModalOpen}
+      handleModalClose={() => {
         setPage(0);
         props.handleModalClose();
       }}
-      maxWidth="md"
-      fullWidth
-      slots={{
-        transition: Transition,
-      }}
+      title={`Inscrever Treinadores em ${props.eventData?.name}`}
+      subheader="Selecione os treinadores que pretende inscrever neste evento."
+      size="md"
+      onSubmit={() => handleIndividualsSubmit(checked)}
+      disableSubmit={coachesNotInEventData?.results.length === 0}
+      actions={() =>
+        coachesNotInEventData?.count === 0 ? null : (
+          <DialogActions sx={{ pr: 4, pb: 2 }}>
+            <>
+              <Typography variant="body1" mr={1} color="textSecondary">
+                Página:
+              </Typography>
+              <Typography mr={1}>{page + 1}</Typography>
+              <Typography variant="body1" mr={1} color="textSecondary">
+                de
+              </Typography>
+              <Typography mr={2}>
+                {Math.ceil(coachesNotInEventData?.count! / 10)}
+              </Typography>
+              <Tooltip title="Página anterior">
+                <span>
+                  <IconButton
+                    onClick={handleBackButtonClick}
+                    disabled={page === 0}
+                    aria-label="previous page"
+                  >
+                    <KeyboardArrowLeft />
+                  </IconButton>
+                </span>
+              </Tooltip>
+              <Tooltip title="Próxima página">
+                <span>
+                  <IconButton
+                    onClick={handleNextButtonClick}
+                    disabled={
+                      !coachesNotInEventData?.count ||
+                      coachesNotInEventData?.count <= (page + 1) * 10
+                    }
+                    aria-label="next page"
+                  >
+                    <KeyboardArrowRight />
+                  </IconButton>
+                </span>
+              </Tooltip>
+            </>
+          </DialogActions>
+        )
+      }
     >
-      <AppBar
-        sx={{
-          position: "relative",
-          width: "99%",
-          margin: "auto",
-          marginTop: "8px",
-          backgroundColor: "#e81c24",
-        }}
-      >
-        <Toolbar style={{ paddingRight: 0 }}>
-          <IconButton
-            edge="start"
-            color="inherit"
-            onClick={props.handleModalClose}
-            aria-label="close"
-          >
-            <Close />
-          </IconButton>
-          <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
-            Inscrever Treinadores em {props.eventData?.name}
-          </Typography>
-          <Search>
-            <SearchIconWrapper>
-              <SearchIcon />
-            </SearchIconWrapper>
-            <StyledInputBase
-              placeholder="Procurar"
-              inputProps={{ "aria-label": "procurar" }}
-              value={searchQuery}
-              onChange={handleInputChange}
-            />
-          </Search>
+      {(searchQuery) => {
+        const filteredCoaches = getFilteredCoaches(searchQuery);
 
-          <Button
-            size="large"
-            sx={{ bgcolor: "#2e7d32", mr: 2 }}
-            autoFocus
-            color="inherit"
-            onClick={() => {
-              handleIndividualsSubmit(checked);
-            }}
-            disabled={coachesNotInEventData?.results.length === 0}
-          >
-            Adicionar
-          </Button>
-        </Toolbar>
-      </AppBar>
-      <DialogContent sx={{ pb: 0 }}>
-        <List>
-          {isCoachesNotInEventLoading ? (
-            <Grid sx={{ mt: 3, p: 2 }} justifyContent="center" size={12}>
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "center",
-                }}
-              >
-                <CircularProgress />
-              </Box>
-            </Grid>
-          ) : coachesNotInEventError ? (
-            <div>Ocorreu um erro</div>
-          ) : filteredCoaches?.length === 0 ? (
-            <ListItem>
-              <ListItemText primary="Não tem Treinadores que ainda não estejam inscritos nesta prova."></ListItemText>
-            </ListItem>
-          ) : userRole === "free_club" && searchQuery === "" ? (
-            <ListItem>
-              <ListItemText primary="O seu plano não concede acesso à listagem de Treinadores. Pesquise pelo Nº de Indentificação ou nome, ou inicie uma subscrição."></ListItemText>
-            </ListItem>
-          ) : (
-            filteredCoaches?.map((member, index: any) => (
-              <ListItem
-                key={index}
-                disablePadding
-                secondaryAction={
-                  <label>
-                    <Checkbox
-                      sx={{ "& .MuiSvgIcon-root": { fontSize: 30 } }}
-                      edge="end"
-                      onChange={() => handleToggle(member.id)}
-                      checked={checked.includes(member.id)}
-                      slotProps={{
-                        input: {
-                          "aria-labelledby": `checkbox-list-secondary-label-${member.full_name}`,
-                        },
-                      }}
-                    />
-                  </label>
-                }
-              >
-                <ListItemButton
-                  key={index}
-                  onClick={() => {
-                    handleToggle(member.id);
+        return (
+          <List sx={{ pb: 0 }}>
+            {isCoachesNotInEventLoading ? (
+              <Grid sx={{ mt: 3, p: 2 }} justifyContent="center" size={12}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "center",
                   }}
                 >
-                  <ListItemIcon>
-                    <Person />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={`${member.full_name}`}
-                    secondary={
-                      <Grid container spacing={2} mt={1}>
-                        <Chip size="small" label={member.gender}></Chip>
-                        <Chip
-                          size="small"
-                          label={`Graduação: ${
-                            GraduationsOptions.find(
-                              (grad: any) =>
-                                grad.value.toString() === member.graduation,
-                            )?.label ?? "N/A"
-                          }`}
-                        ></Chip>
-                      </Grid>
-                    }
-                  />
-                </ListItemButton>
-                <Divider />
+                  <CircularProgress />
+                </Box>
+              </Grid>
+            ) : coachesNotInEventError ? (
+              <div>Ocorreu um erro</div>
+            ) : filteredCoaches?.length === 0 ? (
+              <ListItem>
+                <ListItemText primary="Não tem Treinadores que ainda não estejam inscritos nesta prova."></ListItemText>
               </ListItem>
-            ))
-          )}
-        </List>
-      </DialogContent>
-      {coachesNotInEventData?.count === 0 ? null : (
-        <DialogActions sx={{ pr: 4, pb: 2 }}>
-          <>
-            <Typography variant="body1" mr={1} color="textSecondary">
-              Página:
-            </Typography>
-            <Typography mr={1}>{page + 1}</Typography>
-            <Typography variant="body1" mr={1} color="textSecondary">
-              de
-            </Typography>
-            <Typography mr={2}>
-              {Math.ceil(coachesNotInEventData?.count! / 10)}
-            </Typography>
-            <Tooltip title="Página anterior">
-              <span>
-                <IconButton
-                  onClick={handleBackButtonClick}
-                  disabled={page === 0}
-                  aria-label="previous page"
-                >
-                  <KeyboardArrowLeft />
-                </IconButton>
-              </span>
-            </Tooltip>
-            <Tooltip title="Próxima página">
-              <span>
-                <IconButton
-                  onClick={handleNextButtonClick}
-                  disabled={
-                    !coachesNotInEventData?.count ||
-                    coachesNotInEventData?.count <= (page + 1) * 10
+            ) : userRole === "free_club" && searchQuery === "" ? (
+              <ListItem>
+                <ListItemText primary="O seu plano não concede acesso à listagem de Treinadores. Pesquise pelo Nº de Indentificação ou nome, ou inicie uma subscrição."></ListItemText>
+              </ListItem>
+            ) : (
+              filteredCoaches?.map((member, index: any) => (
+                <ListItem
+                  key={index}
+                  disablePadding
+                  secondaryAction={
+                    <label>
+                      <Checkbox
+                        sx={{ "& .MuiSvgIcon-root": { fontSize: 22 } }}
+                        edge="end"
+                        onChange={() => handleToggle(member.id)}
+                        checked={checked.includes(member.id)}
+                        slotProps={{
+                          input: {
+                            "aria-labelledby": `checkbox-list-secondary-label-${member.full_name}`,
+                          },
+                        }}
+                      />
+                    </label>
                   }
-                  aria-label="next page"
                 >
-                  <KeyboardArrowRight />
-                </IconButton>
-              </span>
-            </Tooltip>
-          </>
-        </DialogActions>
-      )}
-    </Dialog>
+                  <ListItemButton
+                    key={index}
+                    onClick={() => {
+                      handleToggle(member.id);
+                    }}
+                  >
+                    <ListItemIcon>
+                      <Person />
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={`${member.full_name}`}
+                      secondary={
+                        <Grid container spacing={2} mt={1}>
+                          <Chip size="small" label={member.gender}></Chip>
+                          <Chip
+                            size="small"
+                            label={`Graduação: ${
+                              GraduationsOptions.find(
+                                (grad: any) =>
+                                  grad.value.toString() === member.graduation,
+                              )?.label ?? "N/A"
+                            }`}
+                          ></Chip>
+                        </Grid>
+                      }
+                    />
+                  </ListItemButton>
+                  <Divider />
+                </ListItem>
+              ))
+            )}
+          </List>
+        );
+      }}
+    </AddBaseModal>
   );
 }

@@ -2,8 +2,12 @@ import { useState, useEffect } from "react";
 import { Grid, Typography } from "@mui/material";
 import MatchTypeInfo from "../../components/DisplayScreenComponents/MatchTypeInfo";
 import FoulGrid from "../../components/DisplayScreenComponents/FoulGrid";
+import { useAuth } from "../../access/GlobalAuthProvider";
+import { getMatchWebSocketUrl } from "../../utils/matchWebSocket";
 
 export default function KumiteIndiv() {
+  const { user } = useAuth();
+  const userId = user?.id;
   const [akaWazari, setAkaWazari] = useState<number>(0);
   const [shiroWazari, setShiroWazari] = useState<number>(0);
   const [akaIppon, setAkaIppon] = useState<number>(0);
@@ -32,16 +36,8 @@ export default function KumiteIndiv() {
   const [_, setEnded] = useState<boolean>(false);
 
   useEffect(() => {
-    let baseURL = import.meta.env.VITE_API_URL || "127.0.0.1:8000";
-
-    // Remove protocol prefix (http:// or https://)
-    baseURL = baseURL.replace(/^https?:\/\//, "");
-
-    // Detect the correct protocol
-    const protocol = globalThis.location.protocol === "https:" ? "wss" : "ws";
-
-    // Construct the globalThisebSocket URL
-    const socket = new WebSocket(`${protocol}://${baseURL}/ws/match/123/`);
+    if (userId === undefined) return;
+    const socket = new WebSocket(getMatchWebSocketUrl(userId));
 
     const handleFoulUpdate = (
       type: "add_foul" | "remove_foul",
@@ -143,7 +139,7 @@ export default function KumiteIndiv() {
     };
 
     return () => socket.close();
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     setAkaScore(akaWazari + 2 * akaIppon);

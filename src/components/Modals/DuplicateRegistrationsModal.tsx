@@ -239,12 +239,12 @@ export default function DuplicateRegistrationsModal(
             <Typography mt={2} variant="h6">
               <strong>Deseja continuar?</strong>
             </Typography>
-            <FormHelperText>
+            <Typography variant="body2">
               O escalão será calculado automaticamente de acordo com os Escalões
               disponíveis para cada uma destas Modalidades. <br />
               Também a graduação e pesos (quando obrigatórios) serão
               verificados.
-            </FormHelperText>
+            </Typography>
           </Grid>
         ) : null}
       </DialogContent>

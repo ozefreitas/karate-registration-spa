@@ -6,31 +6,25 @@ import { useSnackbar } from "notistack";
 import { KataOptions } from "../../config";
 import { drawsHooks } from "../../hooks";
 import { useAuth } from "../../access/GlobalAuthProvider";
+import { getMatchWebSocketUrl } from "../../utils/matchWebSocket";
 
 export default function KataFinalControl(
   props: Readonly<{ currentMatchData: any }>,
 ) {
   const { user } = useAuth();
+  const userId = user?.id;
   const patchScoringEntry = drawsHooks.usePatchScoringEntry(user?.role!);
   const socketRef = useRef<WebSocket | null>(null);
   const { enqueueSnackbar } = useSnackbar();
 
   useEffect(() => {
-    let baseURL = import.meta.env.VITE_API_URL || "127.0.0.1:8000";
-
-    // Remove protocol prefix (http:// or https://)
-    baseURL = baseURL.replace(/^https?:\/\//, "");
-
-    // Detect the correct protocol
-    const protocol = window.location.protocol === "https:" ? "wss" : "ws";
-
-    // Construct the full WebSocket URL
-    socketRef.current = new WebSocket(`${protocol}://${baseURL}/ws/match/123/`);
+    if (userId === undefined) return;
+    socketRef.current = new WebSocket(getMatchWebSocketUrl(userId));
 
     return () => {
       socketRef.current?.close();
     };
-  }, []);
+  }, [userId]);
 
   const {
     control,

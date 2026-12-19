@@ -1,7 +1,7 @@
 /* generated using openapi-typescript-codegen -- do not edit */
 /* istanbul ignore file */
 /* tslint:disable */
- 
+/* eslint-disable */
 import type { ClubMemberStats } from '../models/ClubMemberStats';
 import type { PaginatedUsersList } from '../models/PaginatedUsersList';
 import type { PatchedChildAccountUpdate } from '../models/PatchedChildAccountUpdate';

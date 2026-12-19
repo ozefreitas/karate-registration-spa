@@ -10,8 +10,12 @@ import {
 import { Add, Remove } from "@mui/icons-material";
 import { useEffect, useState, useRef } from "react";
 import Time from "../../components/DisplayScreenComponents/´Time";
+import { useAuth } from "../../access/GlobalAuthProvider";
+import { getMatchWebSocketUrl } from "../../utils/matchWebSocket";
 
 export default function KumiteTeamControl() {
+  const { user } = useAuth();
+  const userId = user?.id;
   const [akaWazari, setAkaWazari] = useState<number>(0);
   const [shiroWazari, setShiroWazari] = useState<number>(0);
   const [akaIppon, setAkaIppon] = useState<number>(0);
@@ -42,21 +46,13 @@ export default function KumiteTeamControl() {
   });
 
   useEffect(() => {
-    let baseURL = import.meta.env.VITE_API_URL || "127.0.0.1:8000";
-
-    // Remove protocol prefix (http:// or https://)
-    baseURL = baseURL.replace(/^https?:\/\//, "");
-
-    // Detect the correct protocol
-    const protocol = window.location.protocol === "https:" ? "wss" : "ws";
-
-    // Construct the full WebSocket URL
-    socketRef.current = new WebSocket(`${protocol}://${baseURL}/ws/match/123/`);
+    if (userId === undefined) return;
+    socketRef.current = new WebSocket(getMatchWebSocketUrl(userId));
 
     return () => {
       socketRef.current?.close();
     };
-  }, []);
+  }, [userId]);
 
   const sendPoint = (
     operation: string,

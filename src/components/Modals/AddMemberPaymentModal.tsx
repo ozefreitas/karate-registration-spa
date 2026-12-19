@@ -26,6 +26,7 @@ export default function AddMemberPaymentModal(
     handleSubmit,
     reset,
     watch,
+    setError,
     formState: { errors },
   } = useForm({
     defaultValues: {
@@ -51,6 +52,25 @@ export default function AddMemberPaymentModal(
   };
 
   const onSubmit = (data: any) => {
+    let hasErrors = false;
+
+    if (data.year === "") {
+      setError("year", { message: "Este campo é obrigatório" });
+      hasErrors = true;
+    }
+    if (data.month === "") {
+      setError("month", { message: "Este campo é obrigatório" });
+      hasErrors = true;
+    }
+    if (data.plan === "" && !data.is_default && !data.custom) {
+      setError("plan", { message: "Este campo é obrigatório" });
+      hasErrors = true;
+    }
+
+    if (hasErrors) {
+      return;
+    }
+
     const payload = {
       person: props.personId,
       year: data.year,
@@ -86,7 +106,7 @@ export default function AddMemberPaymentModal(
         <Typography color="text.secondary">
           Insira o mês e o ano para os quais pretende criar a quota.
         </Typography>
-        <Grid container spacing={2}>
+        <Grid container spacing={3}>
           <Grid size={{ xs: 12, sm: 6 }}>
             <Controller
               name="month"
@@ -101,6 +121,7 @@ export default function AddMemberPaymentModal(
                   fullWidth
                   required
                   error={!!errors.month}
+                  helperText={errors.month?.message}
                   onChange={(event) => field.onChange(event.target.value)}
                 >
                   <MenuItem value="">-- Selecionar --</MenuItem>
@@ -127,6 +148,7 @@ export default function AddMemberPaymentModal(
                   fullWidth
                   required
                   error={!!errors.year}
+                  helperText={errors.year?.message}
                   onChange={(event) => field.onChange(event.target.value)}
                 >
                   <MenuItem value="">-- Selecionar --</MenuItem>
@@ -141,7 +163,7 @@ export default function AddMemberPaymentModal(
           </Grid>
         </Grid>
 
-        <Grid size={12}>
+        <Grid size={12} mt={3}>
           <Controller
             name="is_default"
             control={control}
@@ -159,9 +181,7 @@ export default function AddMemberPaymentModal(
                       checked={field.value}
                       color="warning"
                       disabled={isCustom}
-                      onChange={(event) =>
-                        field.onChange(event.target.checked)
-                      }
+                      onChange={(event) => field.onChange(event.target.checked)}
                     />
                   }
                   sx={{ justifyContent: "space-between", mx: 0 }}
@@ -203,7 +223,7 @@ export default function AddMemberPaymentModal(
           />
         </Grid>
 
-        <Grid size={12}>
+        <Grid size={12} mt={3}>
           <Controller
             name="custom"
             control={control}
@@ -222,9 +242,7 @@ export default function AddMemberPaymentModal(
                       checked={field.value}
                       color="warning"
                       disabled={isDefault}
-                      onChange={(event) =>
-                        field.onChange(event.target.checked)
-                      }
+                      onChange={(event) => field.onChange(event.target.checked)}
                     />
                   }
                   sx={{ justifyContent: "space-between", mx: 0 }}

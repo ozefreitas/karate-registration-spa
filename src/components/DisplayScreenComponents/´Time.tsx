@@ -3,6 +3,8 @@ import { Grid, Typography, Button, TextField } from "@mui/material";
 import { Stop, PlayArrow, Pause, Add } from "@mui/icons-material";
 import { Controller } from "react-hook-form";
 import { useSnackbar, closeSnackbar } from "notistack";
+import { useAuth } from "../../access/GlobalAuthProvider";
+import { getMatchWebSocketUrl } from "../../utils/matchWebSocket";
 
 export default function Time(
   props: Readonly<{
@@ -13,6 +15,8 @@ export default function Time(
   }>
 ) {
   const { enqueueSnackbar } = useSnackbar();
+  const { user } = useAuth();
+  const userId = user?.id;
   const socketRef = useRef<WebSocket | null>(null);
   const [milliseconds, setMilliseconds] = useState<number>(0);
   const [seconds, setSeconds] = useState<number>(0);
@@ -24,21 +28,13 @@ export default function Time(
 
 
   useEffect(() => {
-    let baseURL = import.meta.env.VITE_API_URL || "127.0.0.1:8000";
-
-    // Remove protocol prefix (http:// or https://)
-    baseURL = baseURL.replace(/^https?:\/\//, "");
-
-    // Detect the correct protocol
-    const protocol = globalThis.location.protocol === "https:" ? "wss" : "ws";
-
-    // Construct the full WebSocket URL
-    socketRef.current = new WebSocket(`${protocol}://${baseURL}/ws/match/123/`);
+    if (userId === undefined) return;
+    socketRef.current = new WebSocket(getMatchWebSocketUrl(userId));
 
     return () => {
       socketRef.current?.close();
     };
-  }, []);
+  }, [userId]);
 
   const sendClockControl = (action: "play" | "pause" | "stop") => {
     if (socketRef.current && socketRef.current.readyState === WebSocket.OPEN) {

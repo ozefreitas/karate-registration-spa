@@ -77,7 +77,7 @@ export default function LoginPage() {
   }
 
   return (
-    <Grid container size={12} justifyContent={"center"} sx={{ mt: 5, mb: 0 }}>
+    <Grid container size={12} justifyContent={"center"} sx={{ mt: 10, mb: 0 }}>
       <Card sx={{ width: { xs: "94%", sm: "65%", md: "45%" } }}>
         <CardContent
           sx={{
@@ -198,7 +198,7 @@ export default function LoginPage() {
             </Grid>
           </Grid>
         </CardContent>
-        <CardActions sx={{ px: { xs: 2, sm: 3 }, pb: 2, pt: 1 }}>
+        <CardActions sx={{ px: { xs: 2, sm: 4 }, pb: 2, pt: 1, mt: 3 }}>
           <Grid size={12} container>
             <Button
               id="login_button"
