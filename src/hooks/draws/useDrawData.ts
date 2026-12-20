@@ -5,6 +5,7 @@ import {
   ScoringEntryService,
 } from "../../openapi";
 import {
+  drawsExcludedBracketPersonsRetrieve,
   drawsExportBracketInfoExcelRetrieve,
   type BracketDrawDownloadType,
 } from "../../api";
@@ -35,6 +36,19 @@ export const useMembersPerBracketData = (
   return useQuery({
     queryKey: ["bracket-members", bracketId],
     queryFn: () => BracketService.bracketPersonsList(bracketId),
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    enabled: !!bracketId && enabled,
+  });
+};
+
+export const useExcludedPersonsPerBracketData = (
+  bracketId: number,
+  enabled = true,
+) => {
+  return useQuery({
+    queryKey: ["bracket-excluded-persons", bracketId],
+    queryFn: () => drawsExcludedBracketPersonsRetrieve(bracketId),
     refetchOnMount: false,
     refetchOnWindowFocus: false,
     enabled: !!bracketId && enabled,

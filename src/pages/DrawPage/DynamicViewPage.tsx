@@ -326,8 +326,6 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
     />
   );
 
-  console.log(props.userRole)
-
   return (
     <>
       <PageInfoCard
@@ -482,6 +480,8 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                     variant="contained"
                     color="warning"
                     size="small"
+                    loading={isMatchesLoading || isScoringEntriesLoading}
+                    loadingPosition="start"
                     disabled={
                       watch("bracket") === "" ||
                       selectedBracket?.is_merge_archived === true
@@ -498,6 +498,8 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                       variant="contained"
                       size="small"
                       color="secondary"
+                      loading={isMatchesLoading || isScoringEntriesLoading}
+                      loadingPosition="start"
                       disabled={
                         watch("bracket") === "" ||
                         selectedBracket?.is_merge_archived === true
@@ -521,6 +523,8 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                   variant="contained"
                   size="small"
                   color={selectedBracket?.public ? "error" : "success"}
+                  loading={isMatchesLoading || isScoringEntriesLoading}
+                  loadingPosition="start"
                   disabled={
                     !selectedBracket ||
                     selectedBracket.is_merge_archived ||
@@ -546,6 +550,8 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                 variant="contained"
                 size="small"
                 color="success"
+                loading={isMatchesLoading || isScoringEntriesLoading}
+                loadingPosition="start"
                 disabled={watch("bracket") === ""}
                 onClick={() => handleDownloadRegistrationsFile}
               >
@@ -557,6 +563,8 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                   variant="contained"
                   size="small"
                   color="success"
+                  loading={isMatchesLoading}
+                  loadingPosition="start"
                   disabled={watch("bracket") === ""}
                   onClick={() => handleDownloadRegistrationsFile("listing")}
                 >
@@ -568,6 +576,8 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                 variant="contained"
                 size="small"
                 color="info"
+                loading={isMatchesLoading || isScoringEntriesLoading}
+                loadingPosition="start"
                 disabled={watch("bracket") === "" || !selectedBracket}
                 onClick={() => setIsRegistrationsModalOpen(true)}
               >
@@ -577,6 +587,8 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                 startIcon={<SportsScore> </SportsScore>}
                 variant="contained"
                 size="small"
+                loading={isMatchesLoading || isScoringEntriesLoading}
+                loadingPosition="start"
                 disabled={watch("bracket") === ""}
                 onClick={() => {
                   endBracket.mutate({

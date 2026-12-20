@@ -1,5 +1,5 @@
 import { authClient } from "./apiClient";
-import type { UserDetail, Users } from "../openapi";
+import type { CompactPerson, UserDetail, Users } from "../openapi";
 
 export type ChildAccountUpdateData = {
   username: string;
@@ -68,6 +68,11 @@ export const drawsExportBracketInfoExcelRetrieve = (
     params: { download_type: downloadType },
   });
 };
+
+export const drawsExcludedBracketPersonsRetrieve = (bracketId: number) =>
+  authClient
+    .get<CompactPerson[]>(`/bracket/${bracketId}/excluded-persons/`)
+    .then((response) => response.data);
 
 export const eventsExportDrawPdf = (eventId: string, data: any) => {
   return authClient.post(`/events/${eventId}/generate_draw_pdf/`, {

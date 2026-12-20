@@ -73,6 +73,11 @@ export default function ReGenBracketDrawModal(
     props.bracketInfo?.id,
     props.isOpen && !isTeamBracket,
   );
+  const { data: excludedBracketMembersData } =
+    drawsHooks.useExcludedPersonsPerBracketData(
+      props.bracketInfo?.id,
+      props.isOpen && !isTeamBracket,
+    );
   const { data: bracketTeamsData } = drawsHooks.useTeamsPerBracketData(
     props.bracketInfo?.id,
     props.isOpen && isTeamBracket,
@@ -124,10 +129,17 @@ export default function ReGenBracketDrawModal(
     const bracketCreatedAt = Date.parse(props.bracketInfo?.created_at ?? "");
     if (!Number.isFinite(bracketCreatedAt)) return [];
 
+    const currentPersonIds = new Set(
+      (bracketMembersData ?? []).map((person) => person.id),
+    );
+    const excludedPersonIds = new Set(
+      (excludedBracketMembersData ?? []).map((person) => person.id),
+    );
     const seenPersonIds = new Set<string>();
     return (singleDisciplinesData?.individuals ?? [])
       .filter((registration) => {
         const addedAt = Date.parse(registration.added_at ?? "");
+        const personId = registration.person.id;
         const isCorrectGender =
           props.bracketInfo?.category?.gender === "Misto" ||
           registration.person.gender === props.bracketInfo?.category.gender;
@@ -135,14 +147,15 @@ export default function ReGenBracketDrawModal(
         if (
           registration.is_merge_source ||
           !Number.isFinite(addedAt) ||
-          addedAt <= bracketCreatedAt ||
+          (addedAt <= bracketCreatedAt && !excludedPersonIds.has(personId)) ||
+          currentPersonIds.has(personId) ||
           !isCorrectGender ||
-          seenPersonIds.has(registration.person.id)
+          seenPersonIds.has(personId)
         ) {
           return false;
         }
 
-        seenPersonIds.add(registration.person.id);
+        seenPersonIds.add(personId);
         return true;
       })
       .map((person) => ({
@@ -187,11 +200,15 @@ export default function ReGenBracketDrawModal(
       },
       {
         onSuccess: () => {
+          setIsAddAthletesSectionOpen(false);
+          setIsRemoveAthletesSectionOpen(false);
+          setSelectedAthletesToAdd([]);
+          setSelectedAthletesToRemove([]);
+          props.handleClose();
           props.setValue("bracket", "");
           props.setError("bracket", {
             message: "Selecione o Escalão novamente.",
           });
-          props.handleClose();
         },
       },
     );

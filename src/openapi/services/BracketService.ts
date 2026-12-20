@@ -1,7 +1,7 @@
 /* generated using openapi-typescript-codegen -- do not edit */
 /* istanbul ignore file */
 /* tslint:disable */
-/* eslint-disable */
+ 
 import type { Bracket } from '../models/Bracket';
 import type { CompactPerson } from '../models/CompactPerson';
 import type { CompactTeam } from '../models/CompactTeam';
@@ -112,6 +112,27 @@ export class BracketService {
             url: '/bracket/{id}/',
             path: {
                 'id': id,
+            },
+        });
+    }
+    /**
+     * @param id A unique integer value identifying this bracket.
+     * @param event
+     * @returns CompactPerson
+     * @throws ApiError
+     */
+    public static bracketExcludedPersonsList(
+        id: number,
+        event?: string,
+    ): CancelablePromise<Array<CompactPerson>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/bracket/{id}/excluded-persons/',
+            path: {
+                'id': id,
+            },
+            query: {
+                'event': event,
             },
         });
     }
