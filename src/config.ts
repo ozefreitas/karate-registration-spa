@@ -2,6 +2,7 @@ import bannerLigaSoshinkai from "./assets/liga_soshinkai_banner.jpg";
 import bannerTorneioSMA from "./assets/torneio_sma_banner.jpg";
 import bannerRegulamentoGeral from "./assets/regulamento_geral_banner.jpg";
 import { stringToColor } from "./dashboard/utils/avatarColor";
+import { FeedbackTypeEnum } from "./openapi";
 
 export const GraduationsOptions: { label: string; value: number }[] = [
   { label: "9º Kyu", value: 15 },
@@ -266,8 +267,9 @@ export const RulesOptions: {
 ];
 
 export const FeedbackOptions: { value: string; label: string }[] = [
-  { value: "general", label: "Geral" },
-  { value: "draw", label: "Sorteios" },
-  { value: "event", label: "Eventos" },
-  { value: "member", label: "Membros" },
+  { value: FeedbackTypeEnum.GENERAL, label: "Geral" },
+  { value: FeedbackTypeEnum.PROBLEM, label: "Problema" },
+  { value: FeedbackTypeEnum.DRAW, label: "Sorteios" },
+  { value: FeedbackTypeEnum.EVENT, label: "Eventos" },
+  { value: FeedbackTypeEnum.MEMBER, label: "Membros" },
 ];

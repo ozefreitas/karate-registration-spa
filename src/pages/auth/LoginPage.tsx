@@ -17,9 +17,11 @@ import { Visibility, VisibilityOff } from "@mui/icons-material";
 import ConfirmPasswordResetModal from "../../components/Admin/ConfirmPasswordResetModal";
 import { useAuth } from "../../access/GlobalAuthProvider";
 import { Navigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 export default function LoginPage() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
@@ -193,7 +195,7 @@ export default function LoginPage() {
                   },
                 }}
               >
-                Esqueceu-se da password?
+                {t("login.forgot")}
               </Typography>
             </Grid>
           </Grid>
@@ -227,7 +229,7 @@ export default function LoginPage() {
                 handleSubmit(onSubmit)();
               }}
             >
-              Iniciar sessão
+              {t("login.login")}
             </Button>
           </Grid>
         </CardActions>

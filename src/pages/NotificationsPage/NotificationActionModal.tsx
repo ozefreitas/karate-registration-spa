@@ -10,6 +10,7 @@ import {
 import * as React from "react";
 import Slide from "@mui/material/Slide";
 import { TransitionProps } from "@mui/material/transitions";
+import { useTranslation } from "react-i18next";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -30,6 +31,7 @@ export default function NotificationActionModal(
     setSelected: any;
   }>,
 ) {
+  const { t } = useTranslation();
   const handleDelete = (event: React.MouseEvent<HTMLElement>) => {
     event.stopPropagation();
     props.mutation(props.id);
@@ -46,7 +48,9 @@ export default function NotificationActionModal(
       }}
     >
       <DialogTitle>
-        <Typography variant="h5">Apagar Notificação</Typography>
+        <Typography variant="h5">
+          {t("notifications.action.deleteTitle")}
+        </Typography>
       </DialogTitle>
       <DialogContent
         sx={{
@@ -54,8 +58,8 @@ export default function NotificationActionModal(
           borderTop: "1px solid lightgrey",
         }}
       >
-        <p>Tem a certeza que pretende apagar esta Notificação? </p> O Clube não
-        voltará a ver a mesma.
+        <p>{t("notifications.action.deleteConfirmation")}</p>
+        {t("notifications.action.deleteConsequence")}
       </DialogContent>
       <DialogActions>
         <Stack
@@ -75,7 +79,7 @@ export default function NotificationActionModal(
             onClick={(e) => handleDelete(e)}
             variant="contained"
           >
-            Confirmar
+            {t("common.confirm")}
           </Button>
           <Button
             size="small"
@@ -84,7 +88,7 @@ export default function NotificationActionModal(
               props.setSelected("");
             }}
           >
-            Cancelar
+            {t("common.cancel")}
           </Button>
         </Stack>
       </DialogActions>

@@ -1,3 +1,4 @@
+import { useAuth } from "../../access/GlobalAuthProvider";
 import {
   Card,
   CardHeader,
@@ -52,13 +53,12 @@ import EditEventModal from "../EventsModals/EditEventModal";
 import DeleteEventModal from "../EventsModals/DeleteEventModal";
 import PageInfoCard from "../info-cards/PageInfoCard";
 import { EncounterOptions } from "../../config";
-import { useAuth } from "../../access/GlobalAuthProvider";
 import { callNotiStack, getFullDate } from "../../utils/utils";
 import { useSnackbar } from "notistack";
 import FormCard from "../../dashboard/FormCard";
 
-export default function EventCard(props: Readonly<{ userRole: string }>) {
-  const { user: meData } = useAuth();
+export default function EventCard() {
+  const { user: meData, userRole } = useAuth();
   const { id: eventId } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
@@ -184,7 +184,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
       ></PageInfoCard>
       <Grid container spacing={3} mx={{ xs: 1, sm: 2, md: 4 }} mt={4}>
         <Grid container size={12}>
-          <Grid size={props.userRole === undefined ? 12 : { xs: 12, md: 6 }}>
+          <Grid size={userRole === undefined ? 12 : { xs: 12, md: 6 }}>
             <Card elevation={4}>
               <CardHeader
                 title="Informação Geral"
@@ -278,7 +278,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                     </Stack>
                   </>
                 )}
-                {props.userRole === undefined && (
+                {userRole === undefined && (
                   <Grid
                     container
                     size={12}
@@ -295,7 +295,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
               </CardContent>
             </Card>
           </Grid>
-          {props.userRole === undefined ? null : (
+          {userRole === undefined ? null : (
             <Grid
               size={{ xs: 12, md: 6 }}
               container
@@ -312,7 +312,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                           "single_admin",
                           "superuser",
                           "subed_club",
-                        ].includes(props.userRole) && (
+                        ].includes(userRole) && (
                           <Button
                             component="label"
                             color={singleEventData?.file ? "info" : "success"}
@@ -348,7 +348,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                             "single_admin",
                             "superuser",
                             "subed_club",
-                          ].includes(props.userRole) && (
+                          ].includes(userRole) && (
                             <Button
                               variant="contained"
                               size="small"
@@ -396,13 +396,13 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                   </CardContent>
                 </Card>
               </Grid>
-              {props.userRole === "technician" ? null : (
+              {userRole === "technician" ? null : (
                 <Grid size={12}>
                   <Card>
                     <CardHeader
                       title="Notas Importantes"
                       subheader={
-                        props.userRole === "main_admin" ? (
+                        userRole === "main_admin" ? (
                           <Button
                             sx={{ mt: 1 }}
                             variant="contained"
@@ -467,13 +467,13 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                   </Card>
                 </Grid>
               )}
-              {props.userRole === "technician" ? null : (
+              {userRole === "technician" ? null : (
                 <Grid size={12}>
                   <Card sx={{ width: "100%" }}>
                     <CardHeader
                       title="Avaliação"
                       subheader={
-                        props.userRole === "main_admin"
+                        userRole === "main_admin"
                           ? "Depois da realização da prova, os Clubes poderão avaliar o Evento."
                           : "Depois da realização da prova, poderá deixar uma avaliação"
                       }
@@ -485,7 +485,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                       }}
                     ></CardHeader>
                     <CardContent sx={{ pt: 0, pb: 0, ml: 2 }}>
-                      {props.userRole === "main_admin" ? (
+                      {userRole === "main_admin" ? (
                         <Typography>
                           Nota geral do Evento: {singleEventData?.rating}
                         </Typography>
@@ -551,7 +551,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                         </Grid>
                       )}
                     </CardContent>
-                    {props.userRole === "main_admin" ? null : (
+                    {userRole === "main_admin" ? null : (
                       <CardActions sx={{ justifyContent: "flex-end" }}>
                         <Stack
                           direction={"row-reverse"}
@@ -587,7 +587,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
           )}
         </Grid>
         {singleEventData?.has_registrations &&
-        props.userRole !== undefined &&
+        userRole !== undefined &&
         singleEventData?.event_date > getFullDate() ? (
           <Grid container size={12}>
             <Card
@@ -633,7 +633,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
             </Card>
           </Grid>
         ) : null}
-        {props.userRole === undefined ? null : (
+        {userRole === undefined ? null : (
           <FormCard title="Ações">
             {isSingleEventLoading ? (
               <Grid container size={12} justifyContent={"center"}>
@@ -651,7 +651,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                   justifyContent={"space-evenly"}
                   alignItems={"center"}
                 >
-                  {["main_admin", "superuser"].includes(props.userRole) ||
+                  {["main_admin", "superuser"].includes(userRole) ||
                   meData?.id === singleEventData?.created_by ? (
                     <>
                       <Button
@@ -671,7 +671,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                     </>
                   ) : null}
                   {["main_admin", "superuser", "technician"].includes(
-                    props.userRole,
+                    userRole,
                   ) ||
                   singleEventData?.event_date < getFullDate() ||
                   !singleEventData?.has_registrations ? null : singleEventData?.has_any_indiv ? (
@@ -682,7 +682,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                     ></AddButton>
                   ) : null}
                   {["main_admin", "superuser", "technician"].includes(
-                    props.userRole,
+                    userRole,
                   ) ? null : singleEventData?.has_coach ? (
                     <AddButton
                       label="Adicionar/Consultar Treinadores"
@@ -695,7 +695,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                     ></AddButton>
                   ) : null}
                   {["main_admin", "superuser", "technician"].includes(
-                    props.userRole,
+                    userRole,
                   ) ? null : singleEventData?.has_any_team ? (
                     <AddButton
                       label="Adicionar/Consultar Equipas"
@@ -708,7 +708,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                       }
                     ></AddButton>
                   ) : null}
-                  {props.userRole === "main_admin" ? (
+                  {userRole === "main_admin" ? (
                     <InfoButton
                       label="Consultar Inscrições"
                       to="individuals/"
@@ -716,7 +716,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                     ></InfoButton>
                   ) : null}
                   {singleEventData?.has_registrations &&
-                  !["technician", "main_admin"].includes(props.userRole) ? (
+                  !["technician", "main_admin"].includes(userRole) ? (
                     <InfoButton
                       label="Inscrições completas"
                       to="all_registry/"
@@ -724,7 +724,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                     ></InfoButton>
                   ) : null}
                   {singleEventData?.has_categories &&
-                  props.userRole !== "technician" ? (
+                  userRole !== "technician" ? (
                     <SettingsButton
                       size="medium"
                       label="Consultar Escalões"
@@ -755,7 +755,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                       </Button>
                     </span>
                   </Tooltip>
-                  {["main_admin", "superuser"].includes(props.userRole) &&
+                  {["main_admin", "superuser"].includes(userRole) &&
                   singleEventData?.has_registrations ? (
                     <Button
                       variant="contained"
@@ -767,7 +767,7 @@ export default function EventCard(props: Readonly<{ userRole: string }>) {
                     </Button>
                   ) : null}
                   {["main_admin", "superuser", "technician"].includes(
-                    props.userRole,
+                    userRole,
                   ) && singleEventData?.encounter_type === "comp" ? (
                     <Button
                       onClick={() => {

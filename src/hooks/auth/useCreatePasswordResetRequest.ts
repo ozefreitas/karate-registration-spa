@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
 import { ApiError, AuthService, PasswordRecoveryService } from "../../openapi";
 import { callNotiStack } from "../../utils/utils";
+import { useTranslation } from "react-i18next";
 
 const getApiErrorMessages = (value: unknown): string[] => {
   if (typeof value === "string") {
@@ -16,14 +17,17 @@ const getApiErrorMessages = (value: unknown): string[] => {
   return [];
 };
 
-const getApiErrorMessage = (error: unknown) => {
+const getApiErrorMessage = (
+  error: unknown,
+  fallbackMessage = "Ocorreu um erro. Tente novamente.",
+) => {
   if (error instanceof ApiError) {
     const messages = getApiErrorMessages(error.body);
     if (messages.length > 0) {
       return messages.join(" ");
     }
   }
-  return "Ocorreu um erro. Tente novamente.";
+  return fallbackMessage;
 };
 
 export const useCreatePasswordResetRequest = () => {
@@ -43,6 +47,7 @@ export const useCreatePasswordResetRequest = () => {
 };
 
 export const useCreatePasswordRecoveryURL = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
@@ -51,7 +56,7 @@ export const useCreatePasswordRecoveryURL = () => {
     onSuccess: () => {
       callNotiStack(
         enqueueSnackbar,
-        "URL criado com sucesso!",
+        t("adminSettings.passwordRequests.urlCreated"),
         "success",
         5000,
       );
@@ -60,7 +65,7 @@ export const useCreatePasswordRecoveryURL = () => {
     onError: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Ocorreu um erro! Tente novamente.",
+        t("adminSettings.passwordRequests.genericError"),
         "error",
         3000,
       );
@@ -99,6 +104,7 @@ export const useConfirmPassword = () => {
 };
 
 export const useCreateNewPasswordRequest = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   return useMutation({
@@ -107,13 +113,18 @@ export const useCreateNewPasswordRequest = () => {
     onSuccess: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Palavra-passe alterada com sucesso!",
+        t("accountProfile.passwordChangeSuccess"),
         "success",
         5000,
       );
     },
     onError: (error) => {
-      callNotiStack(enqueueSnackbar, getApiErrorMessage(error), "error", 3000);
+      callNotiStack(
+        enqueueSnackbar,
+        getApiErrorMessage(error, t("accountProfile.passwordChangeError")),
+        "error",
+        3000,
+      );
     },
   });
 };

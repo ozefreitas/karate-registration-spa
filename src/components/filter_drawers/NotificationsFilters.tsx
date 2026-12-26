@@ -15,6 +15,7 @@ import { useEffect } from "react";
 import { Controller, UseFormReset, useWatch } from "react-hook-form";
 import { NotificationTypeOptions } from "../../dashboard/config";
 import FilterDrawer from "./FilterDrawer";
+import { useTranslation } from "react-i18next";
 
 const notificationFilterDefaults = Object.fromEntries([
   ...NotificationTypeOptions.map((option) => [option.value, false]),
@@ -31,6 +32,7 @@ export default function NotificationsFilters(
     userRole: string;
   }>,
 ) {
+  const { t } = useTranslation();
   const isAdmin = ["single_admin", "main_admin", "superuser"].includes(
     props.userRole,
   );
@@ -58,14 +60,14 @@ export default function NotificationsFilters(
 
   return (
     <FilterDrawer
-      label="Filtros"
+      label={t("notifications.filters.title")}
       changedCount={props.changedCount}
       isLoading={props.isLoading}
       icon={<Tune />}
     >
       <List sx={{ p: 1, pr: 2, mt: 2 }}>
         <Typography variant="h6" pl={2}>
-          Filtragem
+          {t("notifications.filters.heading")}
         </Typography>
         <Grid
           container
@@ -76,7 +78,9 @@ export default function NotificationsFilters(
           rowSpacing={2}
           mt={3}
         >
-          <Typography variant="subtitle1">Tipo</Typography>
+          <Typography variant="subtitle1">
+            {t("notifications.filters.type")}
+          </Typography>
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
             {availableTypes
               .filter((option) => option.value !== "none")
@@ -92,7 +96,9 @@ export default function NotificationsFilters(
                       clickable
                       size="small"
                       onClick={() => field.onChange(!field.value)}
-                      label={option.label}
+                      label={t(`notifications.${option.value}`, {
+                        defaultValue: option.label,
+                      })}
                     />
                   )}
                 />
@@ -119,7 +125,7 @@ export default function NotificationsFilters(
                         name="canRemove"
                       />
                     }
-                    label="Pode remover"
+                    label={t("notifications.filters.canRemove")}
                     sx={{
                       justifyContent: "space-between",
                       mx: 0,
@@ -143,7 +149,7 @@ export default function NotificationsFilters(
           onClick={() => props.reset()}
           variant="contained"
         >
-          Limpar
+          {t("notifications.filters.clear")}
         </Button>
       </Grid>
     </FilterDrawer>

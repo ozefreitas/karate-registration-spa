@@ -9,12 +9,14 @@ import { UserDetail } from "../openapi";
 
 interface AuthContextType {
   user: UserDetail | undefined;
+  userRole: string;
   isAuthenticated: boolean;
   isAuthLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType>({
   user: undefined,
+  userRole: "",
   isAuthenticated: false,
   isAuthLoading: true,
 });
@@ -25,11 +27,12 @@ export const GlobalAuthProvider = ({ children }: { children: ReactNode }) => {
     isLoading: isAuthLoading,
   } = authHooks.useFetchMeData();
   const user: UserDetail | undefined = meData?.username ? meData : undefined;
+  const userRole = user?.role ?? "";
   const isAuthenticated = Boolean(user);
 
   const contextValue = useMemo(
-    () => ({ isAuthenticated, user, isAuthLoading }),
-    [isAuthenticated, user, isAuthLoading],
+    () => ({ isAuthenticated, user, userRole, isAuthLoading }),
+    [isAuthenticated, user, userRole, isAuthLoading],
   );
 
   return (

@@ -1,3 +1,4 @@
+import { useAuth } from "../../access/GlobalAuthProvider";
 import {
   Grid,
   Box,
@@ -20,14 +21,16 @@ import CategoriesOrdering from "../../components/filter_drawers/CategoriesOrderi
 import { Check, Close, Add } from "@mui/icons-material";
 import { alpha } from "@mui/material/styles";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 function CategoryStatusChip({ enabled }: Readonly<{ enabled: boolean }>) {
+  const { t } = useTranslation();
   return (
     <Chip
       size="small"
       variant="outlined"
       icon={enabled ? <Check /> : <Close />}
-      label={enabled ? "Sim" : "Não"}
+      label={enabled ? t("common.yes") : t("common.no")}
       sx={(theme) => {
         const statusColor = enabled
           ? theme.palette.success
@@ -61,7 +64,9 @@ function CategoryStatusChip({ enabled }: Readonly<{ enabled: boolean }>) {
   );
 }
 
-export default function CategoriesPage(props: Readonly<{ userRole: string }>) {
+export default function CategoriesPage() {
+  const { t } = useTranslation();
+  const { userRole } = useAuth();
   const [page, setPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(10);
   const navigate = useNavigate();
@@ -111,48 +116,48 @@ export default function CategoriesPage(props: Readonly<{ userRole: string }>) {
   const orderChangedCount = Object.keys(orderDirtyFields).length;
 
   const columnMaping = [
-    { key: "name", label: "Nome" },
-    { key: "gender", label: "Género" },
-    { key: "has_age", label: "Limite Idades" },
-    { key: "has_grad", label: "Limite Graduações" },
-    { key: "has_weight", label: "Limite Pesos" },
-    { key: "max_athletes", label: "Limite Atletas (Equipas)" },
+    { key: "name", label: t("categories.list.nameColumn") },
+    { key: "gender", label: t("categories.list.genderColumn") },
+    { key: "has_age", label: t("categories.list.ageLimit") },
+    { key: "has_grad", label: t("categories.list.rankLimit") },
+    { key: "has_weight", label: t("categories.list.weightLimit") },
+    { key: "max_athletes", label: t("categories.list.teamLimit") },
   ];
 
   const [orderFields, setOrderFields] = useState([
     {
       key: "min_age",
-      label: "Idade Mínima",
+      label: "categories.details.minimumAge",
       options: ["min_age", "-min_age"],
     },
     {
       key: "name",
-      label: "Nome",
+      label: "categories.details.name",
       options: ["name", "-name"],
     },
     {
       key: "max_age",
-      label: "Idade Máxima",
+      label: "categories.details.maximumAge",
       options: ["max_age", "-max_age"],
     },
     {
       key: "min_grad",
-      label: "Graduação Mínima",
+      label: "categories.details.minimumRank",
       options: ["min_grad", "-min_grad"],
     },
     {
       key: "max_grad",
-      label: "Graduação Máxima",
+      label: "categories.details.maximumRank",
       options: ["max_grad", "-max_grad"],
     },
     {
       key: "min_weight",
-      label: "Peso Mínimo",
+      label: "categories.details.minimumWeight",
       options: ["min_weight", "-min_weight"],
     },
     {
       key: "max_weight",
-      label: "Peso Máximo",
+      label: "categories.details.maximumWeight",
       options: ["max_weight", "-max_weight"],
     },
   ]);
@@ -194,7 +199,9 @@ export default function CategoriesPage(props: Readonly<{ userRole: string }>) {
     return categoriesData?.results.map((category) => ({
       id: category.id,
       name: category.name,
-      gender: category.gender,
+      gender: t(`members.genders.${category.gender}`, {
+        defaultValue: category.gender,
+      }),
       has_age: <CategoryStatusChip enabled={category.has_age === "Sim"} />,
       has_grad: <CategoryStatusChip enabled={category.has_grad === "Sim"} />,
       has_weight: (
@@ -204,21 +211,15 @@ export default function CategoriesPage(props: Readonly<{ userRole: string }>) {
         <CategoryStatusChip enabled={category.max_athletes !== null} />
       ),
     }));
-  }, [categoriesData]);
+  }, [categoriesData, t]);
 
   return (
     <>
       <PageInfoCard
         description={
-          <>
-            Aqui poderá registar/ver todos os Escalões que tem guardado na
-            plataforma. Pode adicionar novos e eliminar. Deve criar Escalões
-            duplicados para diferentes Modalidades. <br />
-            Não é possível editar escalões diretamente, para isso deve apagar e
-            criar um novo.
-          </>
+          t("categories.list.description")
         }
-        title="Escalões"
+        title={t("categories.list.title")}
       ></PageInfoCard>
       <Grid size={12} m={{ xs: 1, sm: 2, md: 4 }}>
         {categoriesError ? null : (
@@ -230,11 +231,11 @@ export default function CategoriesPage(props: Readonly<{ userRole: string }>) {
             mb={2}
             pb={1}
             justifyContent={
-              props.userRole === "main_admin" ? "space-between" : "flex-end"
+              userRole === "main_admin" ? "space-between" : "flex-end"
             }
             alignItems={"center"}
           >
-            {props.userRole === "main_admin" ? (
+            {userRole === "main_admin" ? (
               <Grid size={{ xs: 12, sm: 3 }}>
                 <Grid
                   sx={{
@@ -243,7 +244,7 @@ export default function CategoriesPage(props: Readonly<{ userRole: string }>) {
                 >
                   <AddButton
                     borderless
-                    label="Adicionar"
+                    label={t("categories.list.add")}
                     to="new_category/"
                   ></AddButton>
                 </Grid>
@@ -252,7 +253,10 @@ export default function CategoriesPage(props: Readonly<{ userRole: string }>) {
                     display: { xs: "flex", sm: "none" },
                   }}
                 >
-                  <Tooltip placement="top" title="Adicionar">
+                  <Tooltip
+                    placement="top"
+                    title={t("categories.list.add")}
+                  >
                     <IconButton
                       onClick={() => navigate("new_category/")}
                       sx={{
@@ -262,7 +266,7 @@ export default function CategoriesPage(props: Readonly<{ userRole: string }>) {
                         "&:hover": { bgcolor: "#2e7d32" },
                       }}
                       color="success"
-                      aria-label="Adicionar membro"
+                      aria-label={t("categories.list.add")}
                     >
                       <Add sx={{ color: "white" }}></Add>
                     </IconButton>
@@ -299,7 +303,9 @@ export default function CategoriesPage(props: Readonly<{ userRole: string }>) {
         ) : categoriesError ? (
           <Grid sx={{ mt: 3 }} container justifyContent="center" size={12}>
             <ListItem>
-              <ListItemText primary="Ocorreu um erro ao encontrar os Escalões, tente mais tarde ou contacte um administrador."></ListItemText>
+              <ListItemText
+                primary={t("categories.list.loadError")}
+              ></ListItemText>
             </ListItem>
             <Button
               onClick={() => {
@@ -309,7 +315,7 @@ export default function CategoriesPage(props: Readonly<{ userRole: string }>) {
                 refetch();
               }}
             >
-              Refrescar
+              {t("categories.list.refresh")}
             </Button>
           </Grid>
         ) : categoriesData === undefined ? null : (
@@ -319,13 +325,13 @@ export default function CategoriesPage(props: Readonly<{ userRole: string }>) {
             count={categoriesData?.count}
             columnsHeaders={columnMaping}
             actions
-            selection={["main_admin", "superuser"].includes(props.userRole)}
-            deletable={["main_admin", "superuser"].includes(props.userRole)}
+            selection={["main_admin", "superuser"].includes(userRole)}
+            deletable={["main_admin", "superuser"].includes(userRole)}
             page={page}
             setPage={setPage}
             pageSize={pageSize}
             setPageSize={setPageSize}
-            userRole={props.userRole}
+            userRole={userRole}
           ></AllUseTable>
         )}
       </Grid>

@@ -24,8 +24,10 @@ import {
 } from "@mui/material";
 import { adminHooks, eventsHooks } from "../../hooks";
 import { HowToReg, Person } from "@mui/icons-material";
+import { useTranslation } from "react-i18next";
 
 export default function ClubStats() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down("sm"));
   const { data: clubMembersData, isLoading: isClubMembersLoading } =
@@ -60,7 +62,7 @@ export default function ClubStats() {
       >
         {isVisible && (
           <Paper elevation={1} sx={{ pl: 2, pr: 2, borderRadius: 2 }}>
-            <p>{`Inscritos : ${payload[0].value}`}</p>
+            <p>{t("home.enrolled", { count: payload[0].value })}</p>
             {/* <p>Anything you want can be displayed here.</p> */}
           </Paper>
         )}
@@ -124,10 +126,10 @@ export default function ClubStats() {
                     }}
                   >
                     {item === "student"
-                      ? "Alunos por Clube"
+                      ? t("home.studentsByClub")
                       : item === "athlete"
-                        ? "Atletas por Clube"
-                        : "Treinadores por Clube"}
+                        ? t("home.athletesByClub")
+                        : t("home.coachesByClub")}
                   </Typography>
                 </Grid>
               }
@@ -175,13 +177,11 @@ export default function ClubStats() {
                   alignItems={"center"}
                 >
                   <Typography color="textDisabled">
-                    Ainda não há{" "}
                     {item === "student"
-                      ? "Alunos"
+                      ? t("home.noEnrolledStudents")
                       : item === "athlete"
-                        ? "Atletas"
-                        : "Treinadores"}{" "}
-                    inscritos
+                        ? t("home.noEnrolledAthletes")
+                        : t("home.noEnrolledCoaches")}
                   </Typography>
                 </Grid>
               )}
@@ -227,7 +227,7 @@ export default function ClubStats() {
                     lineHeight: 1.25,
                   }}
                 >
-                  Inscrições por Evento
+                  {t("home.registrationsByEvent")}
                 </Typography>
               </Grid>
             }
@@ -250,7 +250,7 @@ export default function ClubStats() {
                 sx={{ px: 1, textAlign: "center" }}
               >
                 <Typography color="textDisabled">
-                  Ainda não há Eventos com inscritos
+                  {t("home.noEventsWithRegistrations")}
                 </Typography>
               </Grid>
             ) : (
@@ -272,7 +272,7 @@ export default function ClubStats() {
                     interval="preserveStartEnd"
                     label={{
                       position: "insideBottom",
-                      value: "Evento",
+                      value: t("home.eventAxis"),
                       dy: isSmallScreen ? 28 : 0,
                     }}
                     dataKey="name"
@@ -281,7 +281,7 @@ export default function ClubStats() {
                     allowDecimals={false}
                     label={{
                       position: "insideTopLeft",
-                      value: "Nº Inscrições",
+                      value: t("home.registrationsAxis"),
                       angle: -90,
                       dy: isSmallScreen ? 170 : 210,
                     }}

@@ -1,3 +1,4 @@
+import { useAuth } from "../../access/GlobalAuthProvider";
 import { Grid } from "@mui/material";
 import NextEventHomeComponent from "../../components/home-cards/NextEventHomeComponent";
 import LastCompQualiHomeComponent from "../../components/home-cards/LastCompQualiHomeComponent";
@@ -6,7 +7,8 @@ import MemberRequestsCard from "../../components/Admin/MemberRequestsCard";
 import { useNavigate } from "react-router-dom";
 import MissingQuotasCard from "../../components/Admin/MissingQuotasCard";
 
-export default function AdminHomePage(props: Readonly<{ userRole: string }>) {
+export default function AdminHomePage() {
+  const { userRole } = useAuth();
   const navigate = useNavigate();
   const currentYear = new Date().getFullYear();
 
@@ -14,12 +16,12 @@ export default function AdminHomePage(props: Readonly<{ userRole: string }>) {
     <Grid container size={12} spacing={2} mx={{ xs: 1, sm: 2 }} mt={5}>
       <Grid size={{ xs: 12, md: 6 }}>
         <NextEventHomeComponent
-          userRole={props.userRole}
+          userRole={userRole}
         ></NextEventHomeComponent>
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
         <LastCompQualiHomeComponent
-          userRole={props.userRole}
+          userRole={userRole}
         ></LastCompQualiHomeComponent>
       </Grid>
       <Grid size={{ xs: 12, lg: 6 }}>

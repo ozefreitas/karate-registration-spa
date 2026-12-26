@@ -18,6 +18,7 @@ import EventDetailCard from "./EventDetailCard";
 import { Close } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { getFullDate } from "../../utils/utils";
+import { useTranslation } from "react-i18next";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -35,9 +36,25 @@ export default function EventCalendarInfo(
     eventData?: any;
   }>,
 ) {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.resolvedLanguage?.startsWith("en") ? "en-US" : "pt-PT";
   const navigate = useNavigate();
+  const eventType = t(`events.types.${props.eventData?.encounter_type}`, {
+    defaultValue:
+      EncounterOptions.find(
+        (item) => item.value === props.eventData?.encounter_type,
+      )?.label ?? "Competition/Tournament",
+  });
+  const registrationState =
+    props.eventData?.event_date < getFullDate()
+      ? t("events.list.completed")
+      : props.eventData?.is_open || props.eventData?.is_retification
+        ? t("events.list.registrationsInProgress")
+        : props.eventData?.is_closed
+          ? t("events.list.registrationsClosed")
+          : t("events.list.notStarted");
   return (
-    
+
     <Dialog
       fullWidth
       maxWidth="sm"
@@ -61,11 +78,7 @@ export default function EventCalendarInfo(
         >
           <Grid>
             <Chip
-              label={
-                EncounterOptions.find(
-                  (item) => item.value === props.eventData?.encounter_type,
-                )?.label ?? "Competição/Torneio"
-              }
+              label={eventType}
             ></Chip>
             <Typography fontWeight={"bold"} m={2} ml={1} variant="h4">
               {props.eventData?.name}
@@ -73,6 +86,7 @@ export default function EventCalendarInfo(
           </Grid>
           <IconButton
             onClick={props.handleModalClose}
+            aria-label={t("common.close")}
             sx={{ bgcolor: "#f0f0f0", "&:hover": { bgcolor: "#e0e0e0" } }}
           >
             <Close />
@@ -81,19 +95,17 @@ export default function EventCalendarInfo(
       </DialogTitle>
       <DialogContent>
         <EventDetailCard
-          date={props.eventData?.event_date}
+          date={
+            props.eventData?.event_date
+              ? new Date(
+                  `${props.eventData.event_date}T00:00:00`,
+                ).toLocaleDateString(dateLocale)
+              : ""
+          }
           description={props.eventData?.description}
           location={props.eventData?.location}
           type={props.eventData?.encounter_type}
-          registration_state={
-            props.eventData?.event_date < getFullDate()
-              ? "Realizado"
-              : props.eventData?.is_open || props.eventData?.is_retification
-                ? "Inscrições em Progresso"
-                : props.eventData?.is_closed
-                  ? "Inscrições Encerradas"
-                  : "Por Iniciar"
-          }
+          registration_state={registrationState}
         ></EventDetailCard>
       </DialogContent>
       <DialogActions>
@@ -110,7 +122,7 @@ export default function EventCalendarInfo(
           }}
         >
           <Button sx={{ p: 1 }} size="small" onClick={props.handleModalClose}>
-            Voltar
+            {t("common.back")}
           </Button>
           <Button
             sx={{ p: 1 }}
@@ -118,7 +130,7 @@ export default function EventCalendarInfo(
             onClick={() => navigate(`${props.eventData?.id}`)}
             variant="contained"
           >
-            Mais Informações
+            {t("events.calendar.moreInfo")}
           </Button>
         </Stack>
       </DialogActions>

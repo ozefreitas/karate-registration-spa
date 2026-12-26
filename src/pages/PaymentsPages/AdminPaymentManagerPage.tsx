@@ -25,10 +25,15 @@ import UpdateClubSubscriptionAmountModal from "../../components/Admin/UpdateClub
 import UpdateClubSubscriptionDueDateModal from "../../components/Admin/UpdateClubSubscriptionDueDateModal";
 import { Controller, useForm } from "react-hook-form";
 import { useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 export default function AdminPaymentManagerPage(
   props: Readonly<{ userRole: string }>,
 ) {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.resolvedLanguage?.startsWith("en")
+    ? "en-US"
+    : "pt-PT";
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isAmountModalOpen, setIsAmountModalOpen] = useState(false);
@@ -89,7 +94,7 @@ export default function AdminPaymentManagerPage(
       paid: subscription.paid ? (
         <Chip
           color="success"
-          label="Pago"
+          label={t("paymentManager.status.paid")}
           size="small"
           icon={<Check />}
           clickable
@@ -108,7 +113,7 @@ export default function AdminPaymentManagerPage(
       ) : (
         <Chip
           color="error"
-          label="Em Falta"
+          label={t("paymentManager.status.unpaid")}
           size="small"
           icon={<Close />}
           clickable
@@ -127,18 +132,20 @@ export default function AdminPaymentManagerPage(
       ),
       paid_at:
         subscription.paid_at === null ? (
-          <span style={{ color: "lightgray" }}>N/A</span>
+          <span style={{ color: "lightgray" }}>
+            {t("paymentManager.admin.notAvailable")}
+          </span>
         ) : (
-          formatDateTime(subscription.paid_at!, "both")
+          formatDateTime(subscription.paid_at!, "both", dateLocale)
         ),
     }));
-  }, [subscriptionsData]);
+  }, [subscriptionsData, dateLocale, t]);
 
   const getColumnMaping = () => {
     const columnMapping = [
-      { key: "username", label: "Clube" },
-      { key: "paid", label: "Estado" },
-      { key: "paid_at", label: "Data de Pagamento" },
+      { key: "username", label: t("paymentManager.admin.club") },
+      { key: "paid", label: t("paymentManager.admin.status") },
+      { key: "paid_at", label: t("paymentManager.admin.paymentDate") },
     ];
     return columnMapping;
   };
@@ -163,8 +170,10 @@ export default function AdminPaymentManagerPage(
                   justifyContent={"space-between"}
                   alignItems={"center"}
                 >
-                  <Typography variant="h5">Ano</Typography>
-                  <Tooltip arrow title="Criar Quotas">
+                  <Typography variant="h5">
+                    {t("paymentManager.admin.year")}
+                  </Typography>
+                  <Tooltip arrow title={t("paymentManager.admin.createDues")}>
                     <span>
                       <IconButton onClick={() => setIsCreateModalOpen(true)}>
                         <Add color="success"></Add>
@@ -182,7 +191,7 @@ export default function AdminPaymentManagerPage(
                   <TextField
                     color="warning"
                     variant={"outlined"}
-                    label="Ano"
+                    label={t("paymentManager.admin.year")}
                     type="number"
                     slotProps={{
                       htmlInput: {
@@ -201,10 +210,12 @@ export default function AdminPaymentManagerPage(
                   >
                     {data ? (
                       <MenuItem sx={{ color: "lightgrey" }} value="">
-                        -- Selecionar --
+                        {t("paymentManager.admin.select")}
                       </MenuItem>
                     ) : (
-                      <MenuItem disabled>Sem opções disponíveis.</MenuItem>
+                      <MenuItem disabled>
+                        {t("paymentManager.admin.noOptions")}
+                      </MenuItem>
                     )}
                     {data?.years.map((item: any, index: any) => (
                       <MenuItem key={index} value={item}>
@@ -225,7 +236,7 @@ export default function AdminPaymentManagerPage(
             <CardHeader
               title={
                 <Typography variant="h5" pt={0.5}>
-                  Clubes em Falta
+                  {t("paymentManager.admin.outstandingClubs")}
                 </Typography>
               }
             ></CardHeader>
@@ -261,8 +272,10 @@ export default function AdminPaymentManagerPage(
                   justifyContent={"space-between"}
                   alignItems={"center"}
                 >
-                  <Typography variant="h5">Data Limite</Typography>
-                  <Tooltip arrow title="Editar Data">
+                  <Typography variant="h5">
+                    {t("paymentManager.admin.dueDate")}
+                  </Typography>
+                  <Tooltip arrow title={t("paymentManager.admin.editDate")}>
                     <span>
                       <IconButton
                         disabled={!hasSelectedYear}
@@ -291,7 +304,9 @@ export default function AdminPaymentManagerPage(
               ) : (
                 <Typography color="info" variant="h4">
                   {subscriptionsData?.[0]?.due_date
-                    ? formatDateTime(subscriptionsData[0].due_date, "day")
+                    ? new Date(
+                        subscriptionsData[0].due_date,
+                      ).toLocaleDateString(dateLocale, { timeZone: "UTC" })
                     : null}
                 </Typography>
               )}
@@ -310,8 +325,10 @@ export default function AdminPaymentManagerPage(
                   justifyContent={"space-between"}
                   alignItems={"center"}
                 >
-                  <Typography variant="h5">Montante</Typography>
-                  <Tooltip arrow title="Editar Montante">
+                  <Typography variant="h5">
+                    {t("paymentManager.admin.amount")}
+                  </Typography>
+                  <Tooltip arrow title={t("paymentManager.admin.editAmount")}>
                     <span>
                       <IconButton
                         disabled={
@@ -372,8 +389,7 @@ export default function AdminPaymentManagerPage(
               }}
             >
               <Typography variant="body2" color="textDisabled">
-                Comece por selecionar o ano para o qual quer ver o estado do
-                pagamento de quotas.
+                {t("paymentManager.admin.selectYearPrompt")}
               </Typography>
             </CardContent>
           </Card>
@@ -385,14 +401,14 @@ export default function AdminPaymentManagerPage(
           <ListItem>
             <ListItemText
               sx={{ textAlign: "center", mt: 3 }}
-              primary="Ocorreu um erro ao encontrar a informação do pagamento de quotas. Tente mais tarde ou contacte um administrador."
+              primary={t("paymentManager.admin.loadError")}
             ></ListItemText>
           </ListItem>
         ) : subscriptionsData === undefined ? null : (
           <AllUseTable
             type="PagamentosAnuais"
             data={subscriptionRows}
-            count={subscriptionRows?.length!}
+            count={subscriptionRows?.length ?? 0}
             columnsHeaders={columnMaping}
             actions={false}
             editable

@@ -17,6 +17,7 @@ import FormCard from "../../dashboard/FormCard";
 import stringAvatar from "../../dashboard/utils/avatarColor";
 import { adminHooks } from "../../hooks";
 import type { UserDetail } from "../../openapi";
+import { useTranslation } from "react-i18next";
 
 type ChildAccountFormData = {
   username: string;
@@ -39,17 +40,29 @@ type ChildAccountTextField = Exclude<
 
 const textFields: {
   name: ChildAccountTextField;
-  label: string;
+  labelKey: string;
   type?: "text" | "email" | "number";
 }[] = [
-  { name: "username", label: "Nome de utilizador" },
-  { name: "email", label: "Email", type: "email" },
-  { name: "first_name", label: "Primeiro nome" },
-  { name: "last_name", label: "Último nome" },
-  { name: "email_contact", label: "Email de contacto", type: "email" },
-  { name: "contact", label: "Contacto telefónico", type: "number" },
-  { name: "cellphone_number", label: "Contacto pessoal", type: "number" },
-  { name: "address", label: "Morada" },
+  { name: "username", labelKey: "accountDetails.fields.username" },
+  { name: "email", labelKey: "accountDetails.fields.email", type: "email" },
+  { name: "first_name", labelKey: "accountDetails.fields.first_name" },
+  { name: "last_name", labelKey: "accountDetails.fields.last_name" },
+  {
+    name: "email_contact",
+    labelKey: "accountDetails.fields.email_contact",
+    type: "email",
+  },
+  {
+    name: "contact",
+    labelKey: "accountDetails.fields.contact",
+    type: "number",
+  },
+  {
+    name: "cellphone_number",
+    labelKey: "accountDetails.fields.cellphone_number",
+    type: "number",
+  },
+  { name: "address", labelKey: "accountDetails.fields.address" },
 ];
 
 const getFormData = (account: UserDetail): ChildAccountFormData => ({
@@ -67,6 +80,7 @@ const getFormData = (account: UserDetail): ChildAccountFormData => ({
 });
 
 export default function ProfileDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const { user } = useAuth();
   const {
@@ -114,20 +128,26 @@ export default function ProfileDetailPage() {
     );
   };
 
-  const roleLabel =
-    RoleOptions.find((option) => option.value === account?.role)?.label ??
-    account?.role ??
-    "";
-  const tierLabel =
-    TierOptions.find((option) => option.value === account?.tier)?.label ??
-    account?.tier ??
-    "";
+  const roleLabel = account
+    ? t(`accountDetails.roles.${account.role}`, {
+        defaultValue:
+          RoleOptions.find((option) => option.value === account.role)?.label ??
+          account.role,
+      })
+    : "";
+  const tierLabel = account
+    ? t(`accountDetails.plans.${account.tier}`, {
+        defaultValue:
+          TierOptions.find((option) => option.value === account.tier)?.label ??
+          account.tier,
+      })
+    : "";
 
   return (
     <Grid>
       <PageInfoCard
-        description="Consulte as informações do perfil desta conta associada."
-        title={account?.username ?? "Detalhes da conta"}
+        description={t("accountDetails.description")}
+        title={account?.username ?? t("accountDetails.title")}
       />
       <Grid container spacing={2} mx={{ xs: 1, sm: 2, md: 4 }}>
         {isLoading ? (
@@ -143,13 +163,13 @@ export default function ProfileDetailPage() {
             p={2}
           >
             <Typography color="error">
-              Não foi possível carregar os detalhes desta conta.
+              {t("accountDetails.loadError")}
             </Typography>
-            <Button onClick={() => refetch()}>Tentar novamente</Button>
+            <Button onClick={() => refetch()}>{t("accountDetails.retry")}</Button>
           </Grid>
         ) : (
           <>
-            <FormCard title="Informações da conta">
+            <FormCard title={t("accountDetails.information")}>
               <Grid
                 container
                 size={12}
@@ -185,7 +205,7 @@ export default function ProfileDetailPage() {
                             onClick={handleSave}
                             disabled={updateAccount.isPending}
                           >
-                            Atualizar
+                            {t("accountDetails.update")}
                           </Button>
                           <Button
                             size="small"
@@ -195,7 +215,7 @@ export default function ProfileDetailPage() {
                             onClick={handleCancel}
                             disabled={updateAccount.isPending}
                           >
-                            Cancelar
+                            {t("accountDetails.cancel")}
                           </Button>
                         </>
                       ) : (
@@ -206,15 +226,15 @@ export default function ProfileDetailPage() {
                           startIcon={<Edit />}
                           onClick={handleEdit}
                         >
-                          Editar
+                          {t("accountDetails.edit")}
                         </Button>
                       )}
                     </Grid>
                   )}
-                  {textFields.map(({ name, label, type }) => (
+                  {textFields.map(({ name, labelKey, type }) => (
                     <Grid key={name} size={{ xs: 12, sm: 6 }}>
                       <TextField
-                        label={label}
+                        label={t(labelKey)}
                         type={type ?? "text"}
                         value={currentFormData[name]}
                         onChange={(event) =>
@@ -233,7 +253,7 @@ export default function ProfileDetailPage() {
                     {isEditMode ? (
                       <TextField
                         select
-                        label="Função"
+                        label={t("accountDetails.fields.role")}
                         value={currentFormData.role}
                         onChange={(event) =>
                           handleFieldChange("role", event.target.value)
@@ -243,13 +263,15 @@ export default function ProfileDetailPage() {
                       >
                         {RoleOptions.map((option) => (
                           <MenuItem key={option.value} value={option.value}>
-                            {option.label}
+                            {t(`accountDetails.roles.${option.value}`, {
+                              defaultValue: option.label,
+                            })}
                           </MenuItem>
                         ))}
                       </TextField>
                     ) : (
                       <TextField
-                        label="Função"
+                        label={t("accountDetails.fields.role")}
                         value={roleLabel}
                         fullWidth
                         slotProps={{ input: { readOnly: true } }}
@@ -260,7 +282,7 @@ export default function ProfileDetailPage() {
                     {isEditMode ? (
                       <TextField
                         select
-                        label="Plano"
+                        label={t("accountDetails.fields.tier")}
                         value={currentFormData.tier}
                         onChange={(event) =>
                           handleFieldChange("tier", event.target.value)
@@ -270,13 +292,15 @@ export default function ProfileDetailPage() {
                       >
                         {TierOptions.map((option) => (
                           <MenuItem key={option.value} value={option.value}>
-                            {option.label}
+                            {t(`accountDetails.plans.${option.value}`, {
+                              defaultValue: option.label,
+                            })}
                           </MenuItem>
                         ))}
                       </TextField>
                     ) : (
                       <TextField
-                        label="Plano"
+                        label={t("accountDetails.fields.tier")}
                         value={tierLabel}
                         fullWidth
                         slotProps={{ input: { readOnly: true } }}
@@ -286,10 +310,10 @@ export default function ProfileDetailPage() {
                 </Grid>
               </Grid>
             </FormCard>
-            <FormCard title="Bio">
+            <FormCard title={t("accountDetails.fields.bio")}>
               <Grid size={12} p={1}>
                 <TextField
-                  label="Bio"
+                  label={t("accountDetails.fields.bio")}
                   value={currentFormData.bio}
                   onChange={(event) =>
                     handleFieldChange("bio", event.target.value)

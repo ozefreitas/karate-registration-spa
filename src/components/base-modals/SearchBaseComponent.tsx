@@ -14,6 +14,7 @@ import { alpha, styled } from "@mui/material/styles";
 import Slide from "@mui/material/Slide";
 import type { TransitionProps } from "@mui/material/transitions";
 import * as React from "react";
+import { useTranslation } from "react-i18next";
 
 const Search = styled("div")(({ theme }) => ({
   position: "relative",
@@ -77,7 +78,9 @@ export default function SearchBaseComponent(
     size?: "xs" | "sm" | "md" | "lg" | "xl";
   }>,
 ) {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = React.useState("");
+  const searchPlaceholder = props.searchPlaceholder ?? t("common.search");
 
   const handleClose = () => {
     setSearchQuery("");
@@ -138,16 +141,16 @@ export default function SearchBaseComponent(
                   <SearchIcon />
                 </SearchIconWrapper>
                 <StyledInputBase
-                  placeholder={props.searchPlaceholder ?? "Procurar"}
+                  placeholder={searchPlaceholder}
                   inputProps={{
-                    "aria-label": props.searchPlaceholder ?? "Procurar",
+                    "aria-label": searchPlaceholder,
                   }}
                   endAdornment={
                     searchQuery ? (
                       <InputAdornment position="end">
                         <IconButton
                           sx={{ mr: 1 }}
-                          aria-label="Limpar pesquisa"
+                          aria-label={t("common.clearSearch")}
                           size="small"
                           onClick={handleClearSearch}
                         >
@@ -172,7 +175,7 @@ export default function SearchBaseComponent(
             {props.headerAction}
             <IconButton
               onClick={handleClose}
-              aria-label="close"
+              aria-label={t("common.close")}
               sx={{
                 bgcolor: "background.default",
                 "&:hover": { bgcolor: "action.hover" },

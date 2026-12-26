@@ -7,6 +7,7 @@ import {
   Stack,
   Button,
 } from "@mui/material";
+import { useTranslation } from "react-i18next";
 
 export default function FormCard(
   props: Readonly<{
@@ -18,6 +19,8 @@ export default function FormCard(
     handleClose?: any;
   }>,
 ) {
+  const { t } = useTranslation();
+
   return (
     <Grid size={12}>
       <Card
@@ -72,9 +75,9 @@ export default function FormCard(
               }}
             >
               <Button onClick={props.handleSubmit} variant="contained">
-                Confirmar
+                {t("common.confirm")}
               </Button>
-              <Button onClick={props.handleClose}>Cancelar</Button>
+              <Button onClick={props.handleClose}>{t("common.cancel")}</Button>
             </Stack>
           </CardActions>
         ) : null}

@@ -1,3 +1,4 @@
+import { useAuth } from "../../access/GlobalAuthProvider";
 import { Card, CardHeader, CardContent, Grid } from "@mui/material";
 import MembersHomeComponent from "../../components/home-cards/MembersHomeComponent";
 import TeamsHomeComponent from "../../components/home-cards/TeamsHomeComponent";
@@ -7,18 +8,21 @@ import { useNavigate } from "react-router-dom";
 import MissingMemberQuotasCard from "../../components/home-cards/MissingMemberQuotasCard";
 import HomeSearch from "../../components/home-cards/HomeSearch";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
-export default function HomePage(props: Readonly<{ userRole: string }>) {
+export default function HomePage() {
+  const { userRole } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
 
   return (
     <Grid size={12} container spacing={2}>
       <Card sx={{ mx: { xs: 1, sm: 2 }, width: "100%" }}>
         <CardHeader
-          title={`Bem-vindo à plataforma de registos da ${
-            import.meta.env.VITE_DISPLAY_BUTTON_SIGLA
-          }.`}
+          title={t("home.welcomeTitle", {
+            platform: import.meta.env.VITE_DISPLAY_BUTTON_SIGLA,
+          })}
           sx={{
             "& .MuiCardHeader-title": {
               fontWeight: "bold",
@@ -26,35 +30,35 @@ export default function HomePage(props: Readonly<{ userRole: string }>) {
           }}
         ></CardHeader>
         <CardContent>
-          {props.userRole === "technician" ? (
+          {userRole === "technician" ? (
             <>
-              Contas técnicas apenas têm acesso ao monitor de resultados.
-              Carregue <a href="/events/">aqui</a> ou remeta à barra lateral
-              para aceder à listagem de Eventos. Apenas o Evento que estiver a
-              decorrer no dia de hoje irão aparecer na lista.
+              {t("home.technicianIntroBefore")}
+              <a href="/events/">{t("home.technicianIntroLink")}</a>
+              {t("home.technicianIntroAfter")}
             </>
           ) : (
             <>
-              Este é o ecrã principal desta plataforma. Aqui poderá ver
-              informações relevantes e rápidas, assim como notificações
-              específicas para si. Dúvidas devem remeter para a página de{" "}
-              <a href="/help/">Ajuda</a>.
+              {t("home.introBefore")}
+              <a href="/help/">{t("home.helpLink")}</a>
+              {t("home.introAfter")}
             </>
           )}
         </CardContent>
       </Card>
-      {props.userRole &&
-        ["main_admin", "single_admin", "subed_club"].includes(
-          props.userRole,
-        ) && <HomeSearch query={searchQuery} setQuery={setSearchQuery} />}
-      {props.userRole === "technician" ||
-      props.userRole === "superuser" ? null : (
-        <Grid container size={12} mx={{ xs: 1, sm: 2 }} mt={5} spacing={2}>
-          <Grid size={{ xs: 12, md: 6 }} container spacing={2}>
-            <MembersHomeComponent
-              userRole={props.userRole}
-            ></MembersHomeComponent>
-            <TeamsHomeComponent userRole={props.userRole}></TeamsHomeComponent>
+      {userRole &&
+        ["main_admin", "single_admin", "subed_club"].includes(userRole) && (
+          <HomeSearch query={searchQuery} setQuery={setSearchQuery} />
+        )}
+      {userRole === "technician" || userRole === "superuser" ? null : (
+        <Grid container size={12} spacing={2} mx={{ xs: 1, sm: 2 }}>
+          <Grid
+            size={{ xs: 12, md: 6 }}
+            container
+            alignContent={"flex-start"}
+            spacing={2}
+          >
+            <MembersHomeComponent userRole={userRole}></MembersHomeComponent>
+            <TeamsHomeComponent userRole={userRole}></TeamsHomeComponent>
           </Grid>
           <Grid
             size={{ xs: 12, md: 6 }}
@@ -63,14 +67,14 @@ export default function HomePage(props: Readonly<{ userRole: string }>) {
             alignContent={"flex-start"}
           >
             <NextEventHomeComponent
-              userRole={props.userRole}
+              userRole={userRole}
             ></NextEventHomeComponent>
             <LastCompQualiHomeComponent
-              userRole={props.userRole}
+              userRole={userRole}
             ></LastCompQualiHomeComponent>
-            {props.userRole === undefined ? null : (
+            {userRole === "" ? null : (
               <MissingMemberQuotasCard
-                userRole={props.userRole}
+                userRole={userRole}
                 onResolve={() => navigate("/members/")}
               />
             )}

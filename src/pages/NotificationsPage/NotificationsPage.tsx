@@ -26,6 +26,7 @@ import NotificationsFilters from "../../components/filter_drawers/NotificationsF
 import NotificationsOrdering from "../../components/filter_drawers/NotificationsOrdering";
 import { useForm } from "react-hook-form";
 import { ColoredIconBox } from "../../components/icon-utils/boxes";
+import { useTranslation } from "react-i18next";
 
 const notificationFilterDefaults: Record<string, boolean | undefined> =
   Object.fromEntries([
@@ -34,6 +35,10 @@ const notificationFilterDefaults: Record<string, boolean | undefined> =
   ]);
 
 const NotificationsPage = (props: { me: any }) => {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.resolvedLanguage?.startsWith("en")
+    ? "en-US"
+    : "pt-PT";
   const [page, setPage] = useState<number>(1);
   const [pageSize, _] = useState<number>(10);
   const [selectedTypes, setSelectedTypes] = useState<string>("");
@@ -106,17 +111,17 @@ const NotificationsPage = (props: { me: any }) => {
   const [orderFields, setOrderFields] = useState([
     {
       key: "notification",
-      label: "Conteúdo",
+      label: "notifications.ordering.notification",
       options: ["notification", "-notification"],
     },
     {
       key: "type",
-      label: "Tipo",
+      label: "notifications.ordering.type",
       options: ["type", "-type"],
     },
     {
       key: "created_at",
-      label: "Data",
+      label: "notifications.ordering.created_at",
       options: ["created_at", "-created_at"],
     },
   ]);
@@ -143,14 +148,12 @@ const NotificationsPage = (props: { me: any }) => {
       <PageInfoCard
         description={
           <p>
-            Verifique todas as notificações disponíveis. Clicando em{" "}
-            <strong>Prosseguir Ação</strong> pode dirigir-se de imediato para o
-            local da notificação. <br />
-            Algumas Notificações não poderão ser eliminadas sem tomar a devida
-            ação.
+            {t("notifications.page.descriptionBefore")}
+            <strong>{t("notifications.page.proceedAction")}</strong>
+            {t("notifications.page.descriptionAfter")}
           </p>
         }
-        title="Notificações"
+        title={t("notifications.page.title")}
       ></PageInfoCard>
       <Grid
         size={12}
@@ -159,6 +162,7 @@ const NotificationsPage = (props: { me: any }) => {
         sx={{ width: "100%", mx: 0, px: { xs: 2, sm: 3 } }}
       >
         <Grid
+          mt={3}
           size={12}
           container
           alignItems="center"
@@ -176,8 +180,13 @@ const NotificationsPage = (props: { me: any }) => {
               <CircularProgress />
             </Grid>
           ) : notificationsData?.count === 0 ? null : (
-            <Typography color="text.secondary">
-              {notificationsData?.count} Notificação(ões).
+            <Typography ml={{ xs: 1, sm: 2 }} color="text.secondary">
+              {t(
+                notificationsData?.count === 1
+                  ? "notifications.page.count_one"
+                  : "notifications.page.count_other",
+                { count: notificationsData?.count },
+              )}
             </Typography>
           )}
           <Grid
@@ -186,7 +195,6 @@ const NotificationsPage = (props: { me: any }) => {
             alignItems="center"
             justifyContent={{ xs: "space-between", sm: "flex-end" }}
             mx={1}
-            size={12}
           >
             <NotificationsOrdering
               isLoading={isNotificationsLoading}
@@ -232,7 +240,7 @@ const NotificationsPage = (props: { me: any }) => {
             >
               <NotificationsOff color="disabled" />
               <Typography variant="body2" color="textDisabled">
-                Não foram encontradas Notificações.
+                {t("notifications.page.noResults")}
               </Typography>
             </CardContent>
           </Card>
@@ -275,13 +283,17 @@ const NotificationsPage = (props: { me: any }) => {
                   <Grid container alignItems={"center"} size={12} px={4}>
                     <Typography width={"100%"}>{item.notification}</Typography>
                     <Typography variant="body2" color="textDisabled">
-                      {formatDateTime(item.created_at, "day")} às{" "}
-                      {formatDateTime(item.created_at, "hour")} (
-                      {formatTimeDifference(item.created_at)})
+                      {new Date(item.created_at).toLocaleDateString(dateLocale)}{" "}
+                      {t("notifications.page.at")}{" "}
+                      {formatDateTime(item.created_at, "hour", dateLocale)} (
+                      {formatTimeDifference(item.created_at, dateLocale)})
                     </Typography>
                   </Grid>
                   <Grid container alignContent={"space-around"}>
-                    <Tooltip title="Remover Notificação" placement="top-start">
+                    <Tooltip
+                      title={t("notifications.page.remove")}
+                      placement="top-start"
+                    >
                       <span>
                         <IconButton
                           disabled={!item.can_remove}
@@ -289,7 +301,7 @@ const NotificationsPage = (props: { me: any }) => {
                             e.stopPropagation();
                             removeNotification.mutate(item.id);
                           }}
-                          aria-label="delete notification"
+                          aria-label={t("notifications.page.deleteAriaLabel")}
                         >
                           <Delete
                             color={item.can_remove ? "error" : "disabled"}
@@ -297,13 +309,16 @@ const NotificationsPage = (props: { me: any }) => {
                         </IconButton>
                       </span>
                     </Tooltip>
-                    <Tooltip title="Prosseguir ação" placement="bottom-end">
+                    <Tooltip
+                      title={t("notifications.page.proceed")}
+                      placement="bottom-end"
+                    >
                       <span>
                         <IconButton
                           onClick={() => {
                             handleFollowingAction(item);
                           }}
-                          aria-label="notification action"
+                          aria-label={t("notifications.page.actionAriaLabel")}
                           disabled={
                             item.type === "none" ||
                             item.type === "administrative"

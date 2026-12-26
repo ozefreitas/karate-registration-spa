@@ -21,11 +21,13 @@ import AddButton from "../Buttons/AddButton";
 import { useNavigate } from "react-router-dom";
 import { membersHooks } from "../../hooks";
 import { Persons as PersonType } from "../../openapi";
+import { useTranslation } from "react-i18next";
 
 export default function MembersHomeComponent(
   props: Readonly<{ userRole: string }>,
 ) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const {
     data: lastFiveMembersData,
@@ -57,9 +59,9 @@ export default function MembersHomeComponent(
               </Grid>
               <Grid size={10} container direction={"column"}>
                 <Typography variant="h6" fontWeight={"bold"}>
-                  Membros editados recentemente
+                  {t("home.membersTitle")}
                 </Typography>
-                <Typography>A mostrar 5 últimos Membros</Typography>
+                <Typography>{t("home.showingFiveMembers")}</Typography>
               </Grid>
             </Grid>
           }
@@ -68,7 +70,7 @@ export default function MembersHomeComponent(
           {props.userRole === undefined ? (
             <Grid container size={12} justifyContent={"center"} my={1}>
               <Typography variant="body2" color="textDisabled">
-                Sem sessão iniciada. Faça Login
+                {t("home.signInRequired")}
               </Typography>
             </Grid>
           ) : isLastFiveMembersLoading ? (
@@ -79,7 +81,7 @@ export default function MembersHomeComponent(
             <ListItem sx={{ m: 0 }}>
               <ListItemButton disabled sx={{ m: 0 }}>
                 <ListItemText
-                  primary={"Ocorreu um erro ao carregar os membros."}
+                  primary={t("home.membersLoadError")}
                 />
               </ListItemButton>
             </ListItem>
@@ -87,7 +89,7 @@ export default function MembersHomeComponent(
             <ListItem sx={{ m: 0 }}>
               <ListItemButton disabled sx={{ m: 0 }}>
                 <ListItemText
-                  primary={"Não registou nenhum Membro recentemente."}
+                  primary={t("home.noRecentMembers")}
                 />
               </ListItemButton>
             </ListItem>
@@ -95,7 +97,7 @@ export default function MembersHomeComponent(
             <List>
               {lastFiveMembersData?.map((person: PersonType, index: number) => (
                 <ListItem key={index} sx={{ m: 0, pb: 0 }}>
-                  <Tooltip title={"Consultar"} placement="right">
+                  <Tooltip title={t("home.view")} placement="right">
                     <span style={{ width: "100%" }}>
                       <ListItemButton
                         sx={{
@@ -151,7 +153,7 @@ export default function MembersHomeComponent(
                                         size={"small"}
                                         color={"secondary"}
                                         variant="outlined"
-                                        label={"Treinador"}
+                                        label={t("home.coach")}
                                       ></Chip>
                                     ) : null}
                                     {isStudent || isAthlete ? (
@@ -160,7 +162,9 @@ export default function MembersHomeComponent(
                                         color={isStudent ? "info" : "warning"}
                                         variant="outlined"
                                         label={
-                                          isStudent ? "Aluno" : "Competidor"
+                                          isStudent
+                                            ? t("home.student")
+                                            : t("home.athlete")
                                         }
                                       ></Chip>
                                     ) : null}
@@ -169,13 +173,15 @@ export default function MembersHomeComponent(
                               })()}
                               <Chip
                                 variant="outlined"
-                                label={person.gender}
+                                label={t(`home.gender.${person.gender}`, {
+                                  defaultValue: person.gender,
+                                })}
                                 size={"small"}
                               ></Chip>
                               <Chip
                                 variant="outlined"
                                 size={"small"}
-                                label={`${person.age} anos`}
+                                label={t("home.age", { count: person.age })}
                               ></Chip>
                               {person.past_month_payment_status ===
                               null ? null : (
@@ -187,7 +193,7 @@ export default function MembersHomeComponent(
                                       ? "error"
                                       : "success"
                                   }
-                                  label={`Quotas: ${person.past_month_payment_status === "unpaid" ? "Em Falta" : "Pago"}`}
+                                  label={`${t("home.quotaLabel")}: ${t(person.past_month_payment_status === "unpaid" ? "home.unpaid" : "home.paid")}`}
                                 ></Chip>
                               )}
                             </Grid>
@@ -205,7 +211,7 @@ export default function MembersHomeComponent(
               <ListItemButton disabled sx={{ m: 0, pb: 0 }}>
                 <ListItemText
                   primary={
-                    "Comece uma subscrição para ter acesso a esta funcionalidade."
+                    t("home.subscriptionRequired")
                   }
                 />
               </ListItemButton>
@@ -226,13 +232,13 @@ export default function MembersHomeComponent(
             "subed_club" ? (
             <>
               <AddButton
-                label="Adicionar"
+                label={t("home.add")}
                 to="members/new_member/"
                 size="small"
                 borderless
               ></AddButton>
               <InfoButton
-                label="Ver Todos"
+                label={t("home.viewAll")}
                 to="members/"
                 size="small"
                 borderless
@@ -240,7 +246,7 @@ export default function MembersHomeComponent(
             </>
           ) : (
             <InfoButton
-              label="Ver Todos"
+              label={t("home.viewAll")}
               to="members/"
               size="small"
               borderless

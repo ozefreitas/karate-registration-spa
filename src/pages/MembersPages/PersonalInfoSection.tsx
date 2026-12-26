@@ -25,6 +25,7 @@ import {
   SectionBlock,
 } from "../../components/Members/MemberInfoSection";
 import { RequestTypeEnum } from "../../openapi";
+import { useTranslation } from "react-i18next";
 
 type FormValue = string | number | boolean | null | undefined;
 
@@ -151,6 +152,7 @@ const getMemberUpdateData = (
 export default function PersonalInfoSection(
   props: Readonly<{ memberData: any }>,
 ) {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
   const { user } = useAuth();
   const userRole = user?.role;
@@ -230,7 +232,7 @@ export default function PersonalInfoSection(
 
   const onSubmit = (data: PersonalInfoFormValues) => {
     if (isFloat(data.weight)) {
-      enqueueSnackbar("Peso tem de ser um número real inteiro!", {
+      enqueueSnackbar(t("members.profile.weightMustBeNumber"), {
         variant: "error",
         anchorOrigin: {
           vertical: "top",
@@ -313,7 +315,7 @@ export default function PersonalInfoSection(
               <Tooltip
                 title={
                   props.memberData?.member_types.length === 2
-                    ? "Este Membro já tem 2 tipos de praticante"
+                    ? t("members.profile.duplicateLimit")
                     : null
                 }
                 placement="right"
@@ -327,7 +329,7 @@ export default function PersonalInfoSection(
                     onClick={() => handleDuplicateModalOpen()}
                     startIcon={<ContentCopy />}
                   >
-                    Duplicar
+                    {t("members.profile.duplicate")}
                   </Button>
                 </span>
               </Tooltip>
@@ -347,7 +349,7 @@ export default function PersonalInfoSection(
               }}
               startIcon={<Update />}
             >
-              Atualizar
+              {t("members.profile.update")}
             </Button>
             <Button
               id="escape_button"
@@ -360,7 +362,7 @@ export default function PersonalInfoSection(
               }}
               startIcon={<Clear />}
             >
-              Cancelar
+              {t("members.profile.cancel")}
             </Button>
           </>
         ) : (
@@ -384,7 +386,7 @@ export default function PersonalInfoSection(
             }}
             startIcon={<Edit />}
           >
-            Editar
+            {t("members.profile.edit")}
           </Button>
         )}
         {["main_admin", "superuser", "subed_club"].includes(userRole!) ? (
@@ -396,21 +398,21 @@ export default function PersonalInfoSection(
             disabled={!isValidated}
             onClick={handleModalOpen}
           >
-            Remover
+            {t("members.profile.remove")}
           </Button>
         ) : null}
       </Grid>
       {/* Main Info Section */}
       <SectionBlock
         icon={<Person sx={{ fontSize: 18 }} />}
-        title="Informações Pessoais"
+        title={t("members.profile.personalInfo")}
         status={true}
         verified={props.memberData?.is_validated}
       >
         <FieldRow>
           <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
-              label="Primeiro Nome"
+              label={t("members.profile.firstName")}
               control={control}
               name="firstName"
               type="text"
@@ -421,7 +423,7 @@ export default function PersonalInfoSection(
           </Grid>
           <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
-              label="Último Nome"
+              label={t("members.profile.lastName")}
               control={control}
               name="lastName"
               type="text"
@@ -434,7 +436,7 @@ export default function PersonalInfoSection(
         <FieldRow>
           <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
-              label="Data de Nascimento"
+              label={t("members.profile.birthDate")}
               control={control}
               name="birthDate"
               type="date"
@@ -445,7 +447,7 @@ export default function PersonalInfoSection(
           </Grid>
           <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
-              label="Idade (real)"
+              label={t("members.profile.age")}
               control={control}
               name="age"
               type="number"
@@ -458,7 +460,9 @@ export default function PersonalInfoSection(
         <FieldRow>
           <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
-              label={`Número ${import.meta.env.VITE_DISPLAY_BUTTON_SIGLA}`}
+              label={t("members.profile.idNumber", {
+                platform: import.meta.env.VITE_DISPLAY_BUTTON_SIGLA,
+              })}
               control={control}
               name="id_number"
               type="number"
@@ -469,7 +473,7 @@ export default function PersonalInfoSection(
           </Grid>
           <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
-              label="Graduação"
+              label={t("members.profile.graduation")}
               control={control}
               name="graduation"
               type="dropdown"
@@ -486,7 +490,7 @@ export default function PersonalInfoSection(
         <FieldRow>
           <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
-              label="Género"
+              label={t("members.profile.gender")}
               control={control}
               name="gender"
               type="text"
@@ -498,7 +502,7 @@ export default function PersonalInfoSection(
           {["main_admin"].includes(userRole!) ? (
             <Grid container size={{ xs: 12, md: 6 }}>
               <FieldBox
-                label="Clube"
+                label={t("members.profile.club")}
                 control={control}
                 name="club"
                 type="text"
@@ -511,7 +515,7 @@ export default function PersonalInfoSection(
           {["subed_club", "single_admin"].includes(userRole!) ? (
             <Grid container size={{ xs: 12, md: 6 }}>
               <FieldBox
-                label="Peso"
+                label={t("members.profile.weight")}
                 control={control}
                 name="weight"
                 type="number"
@@ -526,7 +530,7 @@ export default function PersonalInfoSection(
           <FieldRow>
             <Grid container size={{ xs: 12, md: 6 }}>
               <FieldBox
-                label="Paga Quotas"
+                label={t("members.profile.paysDues")}
                 control={control}
                 name="quotesLegible"
                 type="switch"
@@ -538,7 +542,7 @@ export default function PersonalInfoSection(
             {isCompetitorEligible ? (
               <Grid container size={{ xs: 12, md: 6 }}>
                 <FieldBox
-                  label="É Competidor"
+                  label={t("members.profile.athlete")}
                   control={control}
                   name="competitor"
                   type="switch"
@@ -553,7 +557,7 @@ export default function PersonalInfoSection(
         <FieldRow>
           <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
-              label="Data de Inscrição"
+              label={t("members.profile.registrationDate")}
               control={control}
               name="registrationDate"
               type="date"
@@ -568,14 +572,14 @@ export default function PersonalInfoSection(
       {/* Additional Info Section */}
       <SectionBlock
         icon={<InfoOutlined sx={{ fontSize: 18 }} />}
-        title="Detalhes Adicionais"
+        title={t("members.profile.additionalDetails")}
         status={false}
         verified={false}
       >
         <FieldRow>
           <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
-              label="Morada"
+              label={t("members.profile.address")}
               control={control}
               name="address"
               type="text"
@@ -586,7 +590,7 @@ export default function PersonalInfoSection(
           </Grid>
           <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
-              label="NIF"
+              label={t("members.profile.taxId")}
               control={control}
               name="taxNumber"
               type="number"
@@ -599,7 +603,7 @@ export default function PersonalInfoSection(
         <FieldRow>
           <Grid container size={{ xs: 12, md: 6 }}>
             <FieldBox
-              label="Número C.C./B.I."
+              label={t("members.profile.nationalId")}
               control={control}
               name="cardNumber"
               type="number"
@@ -613,7 +617,7 @@ export default function PersonalInfoSection(
           <FieldRow>
             <Grid container size={12}>
               <FieldBox
-                label="Condições Médicas/Alergias/Medicações"
+                label={t("members.profile.medicalConditions")}
                 control={control}
                 name="conditions"
                 type="text"
@@ -627,7 +631,7 @@ export default function PersonalInfoSection(
         {["subed_club", "single_admin"].includes(userRole!) ? (
           <Grid container py={1.5} size={12}>
             <FieldBox
-              label="Observações"
+              label={t("members.profile.observations")}
               control={control}
               name="observations"
               type="text"

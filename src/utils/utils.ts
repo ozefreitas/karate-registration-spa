@@ -44,7 +44,10 @@ export function isFloat(value: any): boolean {
   return !Number.isNaN(num) && Number.isFinite(num) && !Number.isInteger(num);
 }
 
-export function formatTimeDifference(isoString: string): string {
+export function formatTimeDifference(
+  isoString: string,
+  locale: string = "pt-PT",
+): string {
   const now = new Date();
   const past = new Date(isoString);
   const diffMs = now.getTime() - past.getTime();
@@ -54,16 +57,20 @@ export function formatTimeDifference(isoString: string): string {
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
 
-  if (seconds < 60) return "há poucos segundos";
-  if (minutes < 60)
-    return `há ${minutes} ${minutes === 1 ? "minuto" : "minutos"}`;
-  if (hours < 24) return `há ${hours} ${hours === 1 ? "hora" : "horas"}`;
-  return `há ${days} ${days === 1 ? "dia" : "dias"}`;
+  const relativeTime = new Intl.RelativeTimeFormat(locale, {
+    numeric: "auto",
+  });
+
+  if (seconds < 60) return relativeTime.format(0, "second");
+  if (minutes < 60) return relativeTime.format(-minutes, "minute");
+  if (hours < 24) return relativeTime.format(-hours, "hour");
+  return relativeTime.format(-days, "day");
 }
 
 export function formatDateTime(
   isoString: string,
   type: "day" | "hour" | "both",
+  locale: string = "pt-PT",
 ): string {
   const date = new Date(isoString);
 
@@ -74,7 +81,7 @@ export function formatDateTime(
 
   if (type === "hour") {
     // Returns something like "14:43"
-    return date.toLocaleTimeString("pt-PT", {
+    return date.toLocaleTimeString(locale, {
       hour: "2-digit",
       minute: "2-digit",
       hour12: false, // remove AM/PM
@@ -83,12 +90,14 @@ export function formatDateTime(
 
   if (type === "both") {
     const formattedDate = date.toISOString().split("T")[0];
-    const formattedHour = date.toLocaleTimeString("pt-PT", {
+    const formattedHour = date.toLocaleTimeString(locale, {
       hour: "2-digit",
       minute: "2-digit",
       hour12: false, // remove AM/PM
     });
-    return formattedHour + " de " + formattedDate;
+    return locale.startsWith("en")
+      ? `${formattedHour} on ${formattedDate}`
+      : `${formattedHour} de ${formattedDate}`;
   }
 
   throw new Error("Invalid type. Use 'day', 'hour' or 'both'.");

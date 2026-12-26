@@ -14,6 +14,7 @@ import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import { clubsHooks } from "../../hooks";
 import { Groups, Payments } from "@mui/icons-material";
 import axios from "axios";
+import { useTranslation } from "react-i18next";
 
 interface MissingQuotasCardProps {
   year?: number;
@@ -90,6 +91,7 @@ export default function MissingQuotasCard({
   year = new Date().getFullYear(),
   onResolve,
 }: Readonly<MissingQuotasCardProps>) {
+  const { t } = useTranslation();
   const {
     data: subscriptionsData,
     isLoading: isSubscriptionsLoading,
@@ -140,7 +142,7 @@ export default function MissingQuotasCard({
                 lineHeight: 1.25,
               }}
             >
-              Quotas em Falta em {year}
+              {t("home.clubQuotasTitle", { year })}
             </Typography>
           </Grid>
         }
@@ -157,7 +159,7 @@ export default function MissingQuotasCard({
             overflowWrap: "anywhere",
           }}
         >
-          Comece uma subscrição para ter acesso a esta funcionalidade.
+          {t("home.subscriptionRequired")}
         </CardContent>
       ) : (
         <CardContent
@@ -176,16 +178,16 @@ export default function MissingQuotasCard({
             <Grid px={{ xs: 0, sm: 1 }}>
               <StatRow
                 icon={<Groups sx={{ fontSize: 20 }} color="error" />}
-                label="Número Total de Clubes"
-                value={subscriptionsData?.length!}
+                label={t("home.totalClubs")}
+                value={subscriptionsData?.length ?? 0}
               />
               <Divider sx={{ borderColor: "#f5f5f5" }} />
               <StatRow
                 icon={<Payments sx={{ fontSize: 20 }} color="error" />}
-                label="Pagamentos por efetuar"
+                label={t("home.paymentsDue")}
                 value={
                   subscriptionsData?.filter((item: any) => item.paid === false)
-                    .length!
+                    .length ?? 0
                 }
               />
             </Grid>
@@ -210,7 +212,7 @@ export default function MissingQuotasCard({
           disableElevation
           color="error"
         >
-          RESOLVER
+          {t("home.resolve")}
         </Button>
       </CardActions>
     </Card>

@@ -20,14 +20,18 @@ import { useParams } from "react-router-dom";
 import { formatDateTime } from "../../utils/utils";
 import AllUseTable from "../../components/Table/AllUseTable";
 import BooleanStatusChip from "../../components/BooleanStatusChip";
-import { getMonthFromValue } from "../../config";
 import QuotesOrdering from "../../components/filter_drawers/QuotesOrdering";
 import PatchMemberSubscriptionModal from "../../components/Modals/PatchMemberSubscriptionModal";
 import EditMemberPaymentPlanModal from "../../components/Modals/EditMemberPaymentPlanModal";
 import { useForm } from "react-hook-form";
 import AddMemberPaymentModal from "../../components/Modals/AddMemberPaymentModal";
+import { useTranslation } from "react-i18next";
 
 const QuotesSettingsSection = (props: { quotesConfig: any }) => {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.resolvedLanguage?.startsWith("en")
+    ? "en-US"
+    : "pt-PT";
   const { id: personId } = useParams();
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
@@ -77,11 +81,11 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
 
   const getColumnMaping = () => {
     const columnMapping = [
-      { key: "date", label: "Mês" },
-      { key: "amount", label: "Montante" },
-      { key: "paid", label: "Estado" },
-      { key: "paid_at", label: "Data de Pagamento" },
-      { key: "insideLimit", label: "Dentro do Limite" },
+      { key: "date", label: t("members.payments.month") },
+      { key: "amount", label: t("members.payments.amount") },
+      { key: "paid", label: t("members.payments.status") },
+      { key: "paid_at", label: t("members.payments.paymentDate") },
+      { key: "insideLimit", label: t("members.payments.withinLimit") },
     ];
     return columnMapping;
   };
@@ -107,22 +111,22 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
   const [orderFields, setOrderFields] = useState([
     {
       key: "year",
-      label: "Ano",
+      label: "members.payments.year",
       options: ["year", "-year"],
     },
     {
       key: "month",
-      label: "Mês",
+      label: "members.payments.month",
       options: ["month", "-month"],
     },
     {
       key: "paid",
-      label: "Estado",
+      label: "members.payments.status",
       options: ["paid", "-paid"],
     },
     {
       key: "paid_at",
-      label: "Data de Pagamento",
+      label: "members.payments.paymentDate",
       options: ["paid_at", "-paid_at"],
     },
   ]);
@@ -142,12 +146,17 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
   const subscriptionRows = useMemo(() => {
     return data?.map((subscription: any) => ({
       id: subscription.id,
-      date: `${getMonthFromValue(subscription.month)}-${subscription.year}`,
+      date: t("members.payments.period", {
+        month: new Intl.DateTimeFormat(dateLocale, {
+          month: "long",
+        }).format(new Date(subscription.year, subscription.month - 1, 1)),
+        year: subscription.year,
+      }),
       amount: `${subscription.amount}€`,
       paid: subscription.paid ? (
         <Chip
           color="success"
-          label="Pago"
+          label={t("members.payments.paid")}
           size="small"
           icon={<Check />}
           sx={{
@@ -162,7 +171,10 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
             setCurrentPaymentObj({
               id: subscription.id,
               year: subscription.year,
-              month: getMonthFromValue(subscription.month),
+              month: new Date(
+                2024,
+                Number(subscription.month) - 1,
+              ).toLocaleString(dateLocale, { month: "long" }),
               paid: subscription.paid,
             });
             handleModalOpen();
@@ -171,7 +183,7 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
       ) : (
         <Chip
           color="error"
-          label="Em Falta"
+          label={t("members.payments.unpaid")}
           size="small"
           icon={<Close />}
           clickable
@@ -186,7 +198,10 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
             setCurrentPaymentObj({
               id: subscription.id,
               year: subscription.year,
-              month: getMonthFromValue(subscription.month),
+              month: new Date(
+                2024,
+                Number(subscription.month) - 1,
+              ).toLocaleString(dateLocale, { month: "long" }),
               paid: subscription.paid,
             });
             handleModalOpen();
@@ -195,13 +210,15 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
       ),
       paid_at:
         subscription.paid_at === null ? (
-          <span style={{ color: "lightgray" }}>N/A</span>
+          <span style={{ color: "lightgray" }}>
+            {t("members.payments.notAvailable")}
+          </span>
         ) : (
-          formatDateTime(subscription.paid_at, "both")
+          formatDateTime(subscription.paid_at, "both", dateLocale)
         ),
       insideLimit: <BooleanStatusChip enabled={subscription.inside_limit} />,
     }));
-  }, [data]);
+  }, [data, dateLocale, t]);
 
   return (
     <>
@@ -211,7 +228,7 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
             sx={{ color: "#e81c24", fontWeight: "bold" }}
             variant="h4"
           >
-            GESTÃO DE PAGAMENTOS
+            {t("members.payments.title")}
           </Typography>
         </Grid>
       </Grid>
@@ -240,7 +257,7 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
                     fontWeight: "bold",
                   },
                 }}
-                title={"Montante Pré-Definido"}
+                title={t("members.payments.predefinedAmount")}
               ></CardHeader>
               <CardContent sx={{ px: 3 }}>
                 <Grid container flexDirection={"column"}>
@@ -272,7 +289,7 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
                         onClick={handleEditPlanModalOpen}
                         startIcon={<Edit />}
                       >
-                        Editar
+                        {t("members.profile.edit")}
                       </Button>
                     </Grid>
                   )}
@@ -298,7 +315,7 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
                     fontWeight: "bold",
                   },
                 }}
-                title="Em pagamento"
+                title={t("members.payments.currentPayment")}
               ></CardHeader>
               <CardContent
                 sx={{
@@ -313,10 +330,12 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
                 ) : (
                   <Grid container justifyContent={"flex-start"}>
                     <Typography color="info" variant="h3">
-                      {getMonthFromValue(Number(month))}
-                    </Typography>
-                    <Typography color="info" variant="h3">
-                      -{year}
+                      {t("members.payments.period", {
+                        month: new Intl.DateTimeFormat(dateLocale, {
+                          month: "long",
+                        }).format(new Date(year, Number(month) - 1, 1)),
+                        year,
+                      })}
                     </Typography>
                   </Grid>
                 )}
@@ -340,7 +359,7 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
                     fontWeight: "bold",
                   },
                 }}
-                title={"Situações Irregulares"}
+                title={t("members.payments.irregular")}
               ></CardHeader>
               <CardContent
                 sx={{
@@ -393,7 +412,7 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
                     fontWeight: "bold",
                   },
                 }}
-                title={"Situações Regulares"}
+                title={t("members.payments.regular")}
               ></CardHeader>
               <CardContent
                 sx={{
@@ -429,7 +448,7 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
           <Grid
             size={12}
             container
-            mb={3}
+            mb={2}
             spacing={2}
             justifyContent={"space-between"}
             alignItems={"center"}
@@ -438,10 +457,11 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
               <Button
                 variant="contained"
                 color="success"
+                size="small"
                 onClick={handleAddModalOpen}
                 startIcon={<Add />}
               >
-                Adicionar
+                {t("members.payments.add")}
               </Button>
             </Grid>
             {subscriptionRows?.length === 0 ? null : (

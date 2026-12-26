@@ -11,6 +11,7 @@ import {
 import { Controller } from "react-hook-form";
 import { eventOrderingOptions } from "../../dashboard/filters";
 import { ArrowUpward, ArrowDownward } from "@mui/icons-material";
+import { useTranslation } from "react-i18next";
 
 export default function EventOrderingContent(
   props: Readonly<{
@@ -21,6 +22,7 @@ export default function EventOrderingContent(
     setOrderFields: any;
   }>,
 ) {
+  const { t } = useTranslation();
   const moveUp = (index: any) => {
     if (index === 0) return; // already at top
     const updated = [...props.orderFields];
@@ -39,7 +41,7 @@ export default function EventOrderingContent(
     <>
       <List sx={{ p: 1, pr: 2, mt: 2 }}>
         <Typography variant="h6" pl={2}>
-          Ordenação
+          {t("events.filters.ordering")}
         </Typography>
         <Grid
           container
@@ -60,7 +62,7 @@ export default function EventOrderingContent(
                     <TextField
                       color="warning"
                       variant="outlined"
-                      label={item.label}
+                      label={t(item.label)}
                       fullWidth
                       select
                       size="small"
@@ -83,13 +85,17 @@ export default function EventOrderingContent(
                       onChange={(e) => field.onChange(e.target.value)}
                     >
                       <MenuItem sx={{ color: "lightgrey" }} value="">
-                        -- Selecionar --
+                        {t("events.filters.select")}
                       </MenuItem>
                       {eventOrderingOptions
                         .filter((opt) => item.options.includes(opt.value))
                         .map((opt) => (
                           <MenuItem key={opt.value} value={opt.value}>
-                            {opt.label}
+                            {t(
+                              opt.value.startsWith("-")
+                                ? "events.filters.descending"
+                                : "events.filters.ascending",
+                            )}
                           </MenuItem>
                         ))}
                     </TextField>
@@ -107,6 +113,7 @@ export default function EventOrderingContent(
                   size="small"
                   disabled={index === 0}
                   onClick={() => moveUp(index)}
+                  aria-label={t("events.filters.moveUp")}
                 >
                   <ArrowUpward fontSize="small" />
                 </IconButton>
@@ -122,6 +129,7 @@ export default function EventOrderingContent(
                   size="small"
                   disabled={index === props.orderFields.length - 1}
                   onClick={() => moveDown(index)}
+                  aria-label={t("events.filters.moveDown")}
                 >
                   <ArrowDownward fontSize="small" />
                 </IconButton>
@@ -138,7 +146,7 @@ export default function EventOrderingContent(
           variant="contained"
           disabled={props.changedCount === 0}
         >
-          Limpar
+          {t("events.filters.clear")}
         </Button>
       </Grid>
     </>

@@ -19,8 +19,10 @@ import {
   MilitaryTech,
 } from "@mui/icons-material";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const PricingPage = () => {
+  const { t } = useTranslation();
   const [selected, setSelected] = useState<string>("mensal");
   const [hasDiscount, setHasDiscount] = useState<boolean>(false);
   return (
@@ -28,14 +30,14 @@ const PricingPage = () => {
       <PageInfoCard
         description={
           <>
-            Consulte as opções de subscrição da plataforma{" "}
+            {t("pricingPage.descriptionBefore")}{" "}
             <strong>
               <i>FightTech</i>
             </strong>
-            . Escolha entre pagamentos mensais ou anuais.
+            {t("pricingPage.descriptionAfter")}
           </>
         }
-        title="Planos de Subscrição"
+        title={t("pricingPage.title")}
       ></PageInfoCard>
       <Box
         sx={{
@@ -45,7 +47,7 @@ const PricingPage = () => {
           pb: 2,
         }}
       >
-        <Grid container justifyContent={"center"} sx={{ width: "100%" }}>
+        <Grid mt={5} container justifyContent={"center"} sx={{ width: "100%" }}>
           <Box
             sx={{
               width: "min(100%, 320px)",
@@ -67,7 +69,7 @@ const PricingPage = () => {
                 setHasDiscount(false);
               }}
             >
-              Mensal
+              {t("pricingPage.monthly")}
             </Button>
             <Button
               sx={{ borderRadius: 10, flex: 1, minWidth: 0 }}
@@ -78,7 +80,7 @@ const PricingPage = () => {
                 setHasDiscount(true);
               }}
             >
-              Anual
+              {t("pricingPage.annual")}
             </Button>
           </Box>
         </Grid>
@@ -116,10 +118,10 @@ const PricingPage = () => {
                 gap={1}
               >
                 <Typography variant="h6" color="#cd7f32">
-                  Base
+                  {t("pricingPage.basic")}
                 </Typography>
                 <Typography variant="h5" fontStyle={"italic"}>
-                  Ganhe Controlo e Clareza
+                  {t("pricingPage.basicTagline")}
                 </Typography>
                 {hasDiscount ? (
                   <Grid
@@ -155,65 +157,81 @@ const PricingPage = () => {
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Check color="success"></Check>
                     </ListItemIcon>
-                    <ListItemText>Inscrição em Eventos</ListItemText>
+                    <ListItemText>
+                      {t("pricingPage.features.eventRegistration")}
+                    </ListItemText>
                   </ListItem>
 
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Check color="success"></Check>
                     </ListItemIcon>
-                    <ListItemText>Listagem de Membros</ListItemText>
+                    <ListItemText>
+                      {t("pricingPage.features.memberListing")}
+                    </ListItemText>
                   </ListItem>
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Check color="success"></Check>
                     </ListItemIcon>
-                    <ListItemText>Informação detalhada de Membro</ListItemText>
-                  </ListItem>
-                  <ListItem disablePadding>
-                    <ListItemIcon sx={{ minWidth: 40 }}>
-                      <Close color="error"></Close>
-                    </ListItemIcon>
-                    <ListItemText>Registo de novos Membros</ListItemText>
-                  </ListItem>
-                  <ListItem disablePadding>
-                    <ListItemIcon sx={{ minWidth: 40 }}>
-                      <Https color="warning"></Https>
-                    </ListItemIcon>
                     <ListItemText>
-                      Notificações e Alertas Limitados
+                      {t("pricingPage.features.detailedMemberInfo")}
                     </ListItemText>
                   </ListItem>
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Close color="error"></Close>
                     </ListItemIcon>
-                    <ListItemText>Pedidos ao Administrador</ListItemText>
+                    <ListItemText>
+                      {t("pricingPage.features.newMemberRegistration")}
+                    </ListItemText>
+                  </ListItem>
+                  <ListItem disablePadding>
+                    <ListItemIcon sx={{ minWidth: 40 }}>
+                      <Https color="warning"></Https>
+                    </ListItemIcon>
+                    <ListItemText>
+                      {t("pricingPage.features.limitedNotifications")}
+                    </ListItemText>
                   </ListItem>
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Close color="error"></Close>
                     </ListItemIcon>
-                    <ListItemText>ID único para Membros</ListItemText>
+                    <ListItemText>
+                      {t("pricingPage.features.administratorRequests")}
+                    </ListItemText>
+                  </ListItem>
+                  <ListItem disablePadding>
+                    <ListItemIcon sx={{ minWidth: 40 }}>
+                      <Close color="error"></Close>
+                    </ListItemIcon>
+                    <ListItemText>
+                      {t("pricingPage.features.uniqueMemberId")}
+                    </ListItemText>
                   </ListItem>
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Warning color="warning"></Warning>
                     </ListItemIcon>
-                    <ListItemText>Suporte Padrão</ListItemText>
+                    <ListItemText>
+                      {t("pricingPage.features.standardSupport")}
+                    </ListItemText>
                   </ListItem>
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Close color="error"></Close>
                     </ListItemIcon>
-                    <ListItemText>Estatísticas e relatórios</ListItemText>
+                    <ListItemText>
+                      {t("pricingPage.features.statisticsReports")}
+                    </ListItemText>
                   </ListItem>
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Check color="success"></Check>
                     </ListItemIcon>
                     <ListItemText>
-                      Ideal para Clubes que precisam de organização
+                      {t("pricingPage.features.basicFit")}
                     </ListItemText>
                   </ListItem>
                 </List>
@@ -250,10 +268,10 @@ const PricingPage = () => {
                 gap={1}
               >
                 <Typography variant="h6" color="silver">
-                  Pro
+                  {t("pricingPage.pro")}
                 </Typography>
                 <Typography variant="h5" fontStyle={"italic"}>
-                  Domine a gestão do seu Clube
+                  {t("pricingPage.proTagline")}
                 </Typography>
                 {hasDiscount ? (
                   <Grid
@@ -289,66 +307,80 @@ const PricingPage = () => {
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Check color="success"></Check>
                     </ListItemIcon>
-                    <ListItemText>Inscrição em Eventos</ListItemText>
-                  </ListItem>
-                  <ListItem disablePadding>
-                    <ListItemIcon sx={{ minWidth: 40 }}>
-                      <Check color="success"></Check>
-                    </ListItemIcon>
-                    <ListItemText>Listagem de Membros</ListItemText>
+                    <ListItemText>
+                      {t("pricingPage.features.eventRegistration")}
+                    </ListItemText>
                   </ListItem>
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Check color="success"></Check>
                     </ListItemIcon>
                     <ListItemText>
-                      Informação detalhada de Membro + estatísticas
+                      {t("pricingPage.features.memberListing")}
+                    </ListItemText>
+                  </ListItem>
+                  <ListItem disablePadding>
+                    <ListItemIcon sx={{ minWidth: 40 }}>
+                      <Check color="success"></Check>
+                    </ListItemIcon>
+                    <ListItemText>
+                      {t("pricingPage.features.detailedMemberInfoStats")}
                     </ListItemText>
                   </ListItem>
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Https color="warning"></Https>
                     </ListItemIcon>
-                    <ListItemText>Registo de novos Membros</ListItemText>
+                    <ListItemText>
+                      {t("pricingPage.features.newMemberRegistration")}
+                    </ListItemText>
                   </ListItem>
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Check color="success"></Check>
                     </ListItemIcon>
                     <ListItemText>
-                      Notificações personalizadas em tempo real
+                      {t("pricingPage.features.realtimeNotifications")}
                     </ListItemText>
                   </ListItem>
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Close color="error"></Close>
                     </ListItemIcon>
-                    <ListItemText>Pedidos ao Administrador</ListItemText>
+                    <ListItemText>
+                      {t("pricingPage.features.administratorRequests")}
+                    </ListItemText>
                   </ListItem>
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Close color="error"></Close>
                     </ListItemIcon>
-                    <ListItemText>ID único para Membros</ListItemText>
-                  </ListItem>
-                  <ListItem disablePadding>
-                    <ListItemIcon sx={{ minWidth: 40 }}>
-                      <Check color="success"></Check>
-                    </ListItemIcon>
-                    <ListItemText>Suporte Prioritário</ListItemText>
-                  </ListItem>
-                  <ListItem disablePadding>
-                    <ListItemIcon sx={{ minWidth: 40 }}>
-                      <Check color="success"></Check>
-                    </ListItemIcon>
-                    <ListItemText>Estatísticas e relatórios</ListItemText>
+                    <ListItemText>
+                      {t("pricingPage.features.uniqueMemberId")}
+                    </ListItemText>
                   </ListItem>
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Check color="success"></Check>
                     </ListItemIcon>
                     <ListItemText>
-                      Ideal para Clubes em crecimento e competição ativa
+                      {t("pricingPage.features.prioritySupport")}
+                    </ListItemText>
+                  </ListItem>
+                  <ListItem disablePadding>
+                    <ListItemIcon sx={{ minWidth: 40 }}>
+                      <Check color="success"></Check>
+                    </ListItemIcon>
+                    <ListItemText>
+                      {t("pricingPage.features.statisticsReports")}
+                    </ListItemText>
+                  </ListItem>
+                  <ListItem disablePadding>
+                    <ListItemIcon sx={{ minWidth: 40 }}>
+                      <Check color="success"></Check>
+                    </ListItemIcon>
+                    <ListItemText>
+                      {t("pricingPage.features.proFit")}
                     </ListItemText>
                   </ListItem>
                 </List>
@@ -384,10 +416,10 @@ const PricingPage = () => {
                 gap={1}
               >
                 <Typography variant="h6" color="gold">
-                  Elite
+                  {t("pricingPage.elite")}
                 </Typography>
                 <Typography variant="h5" fontStyle={"italic"}>
-                  Tenha tudo nas suas mãos
+                  {t("pricingPage.eliteTagline")}
                 </Typography>
                 {hasDiscount ? (
                   <Grid
@@ -423,61 +455,65 @@ const PricingPage = () => {
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Check color="success"></Check>
                     </ListItemIcon>
-                    <ListItemText>Inscrição em Eventos</ListItemText>
+                    <ListItemText>
+                      {t("pricingPage.features.eventRegistration")}
+                    </ListItemText>
                   </ListItem>
 
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Check color="success"></Check>
                     </ListItemIcon>
-                    <ListItemText>Listagem de Membros</ListItemText>
-                  </ListItem>
-                  <ListItem disablePadding>
-                    <ListItemIcon sx={{ minWidth: 40 }}>
-                      <Check color="success"></Check>
-                    </ListItemIcon>
                     <ListItemText>
-                      Informação detalhada de Membro + estatísticas
+                      {t("pricingPage.features.memberListing")}
                     </ListItemText>
                   </ListItem>
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Check color="success"></Check>
                     </ListItemIcon>
-                    <ListItemText>Registo de novos Membros</ListItemText>
-                  </ListItem>
-                  <ListItem disablePadding>
-                    <ListItemIcon sx={{ minWidth: 40 }}>
-                      <Check color="success"></Check>
-                    </ListItemIcon>
                     <ListItemText>
-                      Notificações e Alertas personalizados e avançados
+                      {t("pricingPage.features.detailedMemberInfoStats")}
                     </ListItemText>
                   </ListItem>
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Check color="success"></Check>
                     </ListItemIcon>
-                    <ListItemText>Pedidos ao Administrador</ListItemText>
+                    <ListItemText>
+                      {t("pricingPage.features.newMemberRegistration")}
+                    </ListItemText>
                   </ListItem>
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <Check color="success"></Check>
                     </ListItemIcon>
-                    <ListItemText>ID único para Membros</ListItemText>
+                    <ListItemText>
+                      {t("pricingPage.features.advancedNotifications")}
+                    </ListItemText>
+                  </ListItem>
+                  <ListItem disablePadding>
+                    <ListItemIcon sx={{ minWidth: 40 }}>
+                      <Check color="success"></Check>
+                    </ListItemIcon>
+                    <ListItemText>
+                      {t("pricingPage.features.administratorRequests")}
+                    </ListItemText>
+                  </ListItem>
+                  <ListItem disablePadding>
+                    <ListItemIcon sx={{ minWidth: 40 }}>
+                      <Check color="success"></Check>
+                    </ListItemIcon>
+                    <ListItemText>
+                      {t("pricingPage.features.uniqueMemberId")}
+                    </ListItemText>
                   </ListItem>
                   <ListItem disablePadding>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                       <MilitaryTech color="primary"></MilitaryTech>
                     </ListItemIcon>
-                    <ListItemText>Suporte exclusivo e direto</ListItemText>
-                  </ListItem>
-                  <ListItem disablePadding>
-                    <ListItemIcon sx={{ minWidth: 40 }}>
-                      <Check color="success"></Check>
-                    </ListItemIcon>
                     <ListItemText>
-                      Estatísticas e Relatórios + Exportação
+                      {t("pricingPage.features.exclusiveSupport")}
                     </ListItemText>
                   </ListItem>
                   <ListItem disablePadding>
@@ -485,7 +521,15 @@ const PricingPage = () => {
                       <Check color="success"></Check>
                     </ListItemIcon>
                     <ListItemText>
-                      Ideal para Associações e gestores com equipas grandes
+                      {t("pricingPage.features.statisticsReportsExport")}
+                    </ListItemText>
+                  </ListItem>
+                  <ListItem disablePadding>
+                    <ListItemIcon sx={{ minWidth: 40 }}>
+                      <Check color="success"></Check>
+                    </ListItemIcon>
+                    <ListItemText>
+                      {t("pricingPage.features.eliteFit")}
                     </ListItemText>
                   </ListItem>
                 </List>
@@ -515,7 +559,7 @@ const PricingPage = () => {
                 py: { xs: 1, sm: 0 },
               }}
             >
-              <Typography variant="h6">Free</Typography>
+              <Typography variant="h6">{t("pricingPage.free")}</Typography>
             </Box>
             <Grid container spacing={1} sx={{ width: "100%", minWidth: 0 }}>
               <Grid
@@ -527,7 +571,9 @@ const PricingPage = () => {
                   <ListItemIcon sx={{ minWidth: 40 }}>
                     <Check color="success"></Check>
                   </ListItemIcon>
-                  <ListItemText>Inscrição em Eventos</ListItemText>
+                  <ListItemText>
+                    {t("pricingPage.features.eventRegistration")}
+                  </ListItemText>
                 </ListItem>
               </Grid>
               <Grid
@@ -539,7 +585,9 @@ const PricingPage = () => {
                   <ListItemIcon sx={{ minWidth: 40 }}>
                     <Close color="error"></Close>
                   </ListItemIcon>
-                  <ListItemText>Listagem de Membros</ListItemText>
+                  <ListItemText>
+                    {t("pricingPage.features.memberListing")}
+                  </ListItemText>
                 </ListItem>
               </Grid>
               <Grid
@@ -551,7 +599,9 @@ const PricingPage = () => {
                   <ListItemIcon sx={{ minWidth: 40 }}>
                     <Close color="error"></Close>
                   </ListItemIcon>
-                  <ListItemText>Informação detalhada de Membro</ListItemText>
+                  <ListItemText>
+                    {t("pricingPage.features.detailedMemberInfo")}
+                  </ListItemText>
                 </ListItem>
               </Grid>
               <Grid
@@ -563,7 +613,9 @@ const PricingPage = () => {
                   <ListItemIcon sx={{ minWidth: 40 }}>
                     <Close color="error"></Close>
                   </ListItemIcon>
-                  <ListItemText>Registo de novos Membros</ListItemText>
+                  <ListItemText>
+                    {t("pricingPage.features.newMemberRegistration")}
+                  </ListItemText>
                 </ListItem>
               </Grid>
               <Grid
@@ -575,7 +627,9 @@ const PricingPage = () => {
                   <ListItemIcon sx={{ minWidth: 40 }}>
                     <Close color="error"></Close>
                   </ListItemIcon>
-                  <ListItemText>Notificações e Alertas</ListItemText>
+                  <ListItemText>
+                    {t("pricingPage.features.notifications")}
+                  </ListItemText>
                 </ListItem>
               </Grid>
               <Grid
@@ -587,7 +641,9 @@ const PricingPage = () => {
                   <ListItemIcon sx={{ minWidth: 40 }}>
                     <Close color="error"></Close>
                   </ListItemIcon>
-                  <ListItemText>Pedidos ao Administrador</ListItemText>
+                  <ListItemText>
+                    {t("pricingPage.features.administratorRequests")}
+                  </ListItemText>
                 </ListItem>
               </Grid>
               <Grid
@@ -599,7 +655,9 @@ const PricingPage = () => {
                   <ListItemIcon sx={{ minWidth: 40 }}>
                     <Warning color="warning"></Warning>
                   </ListItemIcon>
-                  <ListItemText>Suporte Padrão</ListItemText>
+                  <ListItemText>
+                    {t("pricingPage.features.standardSupport")}
+                  </ListItemText>
                 </ListItem>
               </Grid>
               <Grid
@@ -611,7 +669,9 @@ const PricingPage = () => {
                   <ListItemIcon sx={{ minWidth: 40 }}>
                     <Close color="error"></Close>
                   </ListItemIcon>
-                  <ListItemText>Estatísticas e Relatórios</ListItemText>
+                  <ListItemText>
+                    {t("pricingPage.features.statisticsReports")}
+                  </ListItemText>
                 </ListItem>
               </Grid>
             </Grid>
@@ -623,8 +683,8 @@ const PricingPage = () => {
           justifyContent={"center"}
           sx={{ width: "100%", mt: 5 }}
         >
-          <Link to={"/contacts/"}>Contactos</Link>.
-          <Link to={"/feedback/"}>Feedback</Link>
+          <Link to={"/contacts/"}>{t("pricingPage.contacts")}</Link>.
+          <Link to={"/feedback/"}>{t("pricingPage.feedback")}</Link>
         </Grid>
       </Box>
     </>

@@ -11,6 +11,7 @@ import {
 import { monthlyPaymentsHooks } from "../../hooks";
 import { Controller, useForm } from "react-hook-form";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
+import { useTranslation } from "react-i18next";
 
 export default function EditMemberPaymentPlan(
   props: Readonly<{
@@ -19,6 +20,7 @@ export default function EditMemberPaymentPlan(
     currentQuotesConfig: any;
   }>,
 ) {
+  const { t } = useTranslation();
   const {
     data: monthlyPaymentPlansData,
     // isLoading: isMonthlyPaymentPlansLoadng,
@@ -63,15 +65,14 @@ export default function EditMemberPaymentPlan(
         reset();
         props.handleClose();
       }}
-      title="Alterar montante pré-definido"
+      title={t("members.payments.defaultAmountTitle")}
       onSubmit={handleSubmit(onSubmit)}
-      size="md"
+      size="sm"
     >
       <Typography p={2} pt={0}>
-        Escolha o montante a ser pedido a este Membro. <br /> Este será
-        utilizado para criar novas quotas no primeiro dia de cada mês. <br /> Se
-        quiser alterar uma quota já criada, dirija-se ao icone da linha
-        correspondente dentro da tabela.
+        {t("members.payments.chooseAmount")} <br />
+        {t("members.payments.futureDues")} <br />
+        {t("members.payments.editExistingDues")}
       </Typography>
       <Grid sx={{ p: 2 }} size={6}>
         <Controller
@@ -81,7 +82,7 @@ export default function EditMemberPaymentPlan(
             <TextField
               color="warning"
               variant={"outlined"}
-              label="Plano"
+              label={t("members.payments.plan")}
               fullWidth
               select
               disabled={watch("custom")}
@@ -93,10 +94,10 @@ export default function EditMemberPaymentPlan(
               error={!!errors.name}
             >
               {monthlyPaymentPlansData?.length === 0 ? (
-                <MenuItem disabled>Sem opções disponíveis.</MenuItem>
+                <MenuItem disabled>{t("members.payments.noPlans")}</MenuItem>
               ) : (
                 <MenuItem sx={{ color: "lightgrey" }} value="">
-                  -- Selecionar --
+                  {t("members.form.select")}
                 </MenuItem>
               )}
               {monthlyPaymentPlansData?.map((item: any, index: any) => (
@@ -118,16 +119,15 @@ export default function EditMemberPaymentPlan(
               component="fieldset"
               variant="standard"
             >
-              <FormLabel sx={{ ml: 2, mb: 1 }}>
-                Insira um montante personalizado apenas para este Membro. Este
-                não será guardado como um plano.
+              <FormLabel sx={{ ml: 2, mb: 1, fontSize: 10 }}>
+                {t("members.payments.customAmountOnly")}
               </FormLabel>
               <FormControlLabel
                 sx={{ mr: 2, justifyContent: "flex-end" }}
                 labelPlacement="start"
                 label={
-                  <Typography sx={{ fontSize: 16, pr: 2 }}>
-                    Montante Personalizado:
+                  <Typography sx={{  pr: 2 }}>
+                    {t("members.payments.customAmountLabel")}
                   </Typography>
                 }
                 control={
@@ -154,7 +154,7 @@ export default function EditMemberPaymentPlan(
             <TextField
               color="warning"
               variant={"outlined"}
-              label="Novo Montante"
+              label={t("members.payments.newAmount")}
               type="number"
               disabled={!watch("custom")}
               slotProps={{

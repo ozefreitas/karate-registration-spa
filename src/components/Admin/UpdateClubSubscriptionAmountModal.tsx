@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { clubsHooks } from "../../hooks";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
+import { useTranslation } from "react-i18next";
 
 type FormData = {
   amount: string;
@@ -17,6 +18,7 @@ export default function UpdateClubSubscriptionAmountModal(
     currentAmount?: string;
   }>,
 ) {
+  const { t } = useTranslation();
   const patchYearlyAmounts =
     clubsHooks.usePatchClubSubscriptionAmountbyYear();
   const patchSubscriptionConfigAmount =
@@ -47,11 +49,15 @@ export default function UpdateClubSubscriptionAmountModal(
     const numericYear = Number(props.year);
 
     if (!Number.isInteger(numericYear)) {
-      setError("amount", { message: "Selecione primeiro um ano válido." });
+      setError("amount", {
+        message: t("paymentManager.admin.amountYearRequired"),
+      });
       return;
     }
     if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-      setError("amount", { message: "Indique um montante superior a zero." });
+      setError("amount", {
+        message: t("paymentManager.admin.amountPositive"),
+      });
       return;
     }
     if (props.configId === undefined) {
@@ -82,8 +88,10 @@ export default function UpdateClubSubscriptionAmountModal(
       isModalOpen={props.isOpen}
       size="sm"
       handleModalClose={closeModal}
-      title="Alterar montante anual"
-      subheader={`O montante será atualizado para todos os clubes no ano ${props.year}.`}
+      title={t("paymentManager.admin.amountTitle")}
+      subheader={t("paymentManager.admin.amountSubheader", {
+        year: props.year,
+      })}
       onSubmit={handleSubmit(onSubmit)}
       disableConfirm={
         isPending || !props.year || props.configId === undefined
@@ -92,8 +100,7 @@ export default function UpdateClubSubscriptionAmountModal(
       <Grid container spacing={2} sx={{ py: 2 }}>
         <Grid size={12}>
           <Alert severity="info">
-            Esta alteração também atualiza o montante padrão das próximas
-            quotas.
+            {t("paymentManager.admin.amountInfo")}
           </Alert>
         </Grid>
         <Grid size={12}>
@@ -103,7 +110,7 @@ export default function UpdateClubSubscriptionAmountModal(
             render={({ field }) => (
               <TextField
                 {...field}
-                label="Montante"
+                label={t("paymentManager.admin.amount")}
                 type="number"
                 color="warning"
                 fullWidth

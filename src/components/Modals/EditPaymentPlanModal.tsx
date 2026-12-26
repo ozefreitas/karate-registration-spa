@@ -12,6 +12,7 @@ import * as React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { monthlyPaymentsHooks } from "../../hooks";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
+import { useTranslation } from "react-i18next";
 
 export default function EditPaymentPlanModal(
   props: Readonly<{
@@ -20,6 +21,7 @@ export default function EditPaymentPlanModal(
     id: string;
   }>,
 ) {
+  const { t } = useTranslation();
   const { data: singlePaymentPlanData, isLoading: isSinglePaymentPlanLoading } =
     monthlyPaymentsHooks.useFetcSingleMonthlyMemberSubscriptionsData(props.id);
 
@@ -59,7 +61,7 @@ export default function EditPaymentPlanModal(
         reset();
         props.handleModalClose();
       }}
-      title="Editar Plano de Pagamento"
+      title={t("members.payments.editPlan")}
       onSubmit={handleSubmit(onSubmit)}
       size="sm"
     >
@@ -77,7 +79,7 @@ export default function EditPaymentPlanModal(
                 <TextField
                   color="warning"
                   variant={"outlined"}
-                  label="Nome"
+                  label={t("members.payments.planName")}
                   fullWidth
                   {...field}
                   onChange={(e) => {
@@ -97,7 +99,7 @@ export default function EditPaymentPlanModal(
                 <TextField
                   color="warning"
                   variant={"outlined"}
-                  label="Novo Montante"
+                  label={t("members.payments.newAmount")}
                   type="number"
                   fullWidth
                   slotProps={{
@@ -131,7 +133,7 @@ export default function EditPaymentPlanModal(
                     labelPlacement="start"
                     label={
                       <Typography sx={{ fontSize: 14, pr: 2 }}>
-                        Tornar padrão:
+                        {t("members.payments.makeDefault")}
                       </Typography>
                     }
                     control={
@@ -155,8 +157,7 @@ export default function EditPaymentPlanModal(
             />
           </Grid>
           <FormHelperText sx={{ px: 2, fontSize: 12 }}>
-            Apenas poderá ter um Plano como padrão em simultâneo. Fazer este
-            Plano como padrão irá remover esse estatuto do anterior.
+            {t("members.payments.onlyOneDefault")}
           </FormHelperText>
         </Grid>
       )}

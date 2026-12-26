@@ -15,22 +15,7 @@ import Slide from "@mui/material/Slide";
 import { TransitionProps } from "@mui/material/transitions";
 import { Category, Close } from "@mui/icons-material";
 import { GraduationsOptions } from "../../config";
-
-// ── Types ────────────────────────────────────────────────────────────────────
-
-function buildRows(c: any) {
-  return [
-    { label: "Nome", value: c.name },
-    { label: "Género", value: c.gender },
-    { label: "Idade Mínima", value: c.min_age },
-    { label: "Idade Máxima", value: c.max_age },
-    { label: "Graduação Mínima", value: c.min_grad },
-    { label: "Graduação Máxima", value: c.max_grad },
-    { label: "Peso Mínimo (Kg)", value: c.min_weight },
-    { label: "Peso Máximo (Kg)", value: c.max_weight },
-    { label: "Número Máximo de Atletas", value: c.max_athletes },
-  ];
-}
+import { useTranslation } from "react-i18next";
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
@@ -38,7 +23,13 @@ function InfoRow({
   label,
   value,
   type,
-}: Readonly<{ label: string; value: string | number | null; type?: string }>) {
+  emptyLabel,
+}: Readonly<{
+  label: string;
+  value: string | number | null;
+  type?: string;
+  emptyLabel: string;
+}>) {
   const isEmpty = value === null || value === undefined || value === "";
   return (
     <Grid
@@ -57,7 +48,7 @@ function InfoRow({
           sx={{ color: isEmpty ? "text.disabled" : "error.main" }}
         >
           {isEmpty
-            ? "N/A"
+            ? emptyLabel
             : GraduationsOptions.find((item) => item.value === Number(value))
                 ?.label}
         </Typography>
@@ -67,7 +58,7 @@ function InfoRow({
           fontWeight={600}
           sx={{ color: isEmpty ? "text.disabled" : "error.main" }}
         >
-          {isEmpty ? "N/A" : String(value)}
+          {isEmpty ? emptyLabel : String(value)}
         </Typography>
       )}
     </Grid>
@@ -91,8 +82,62 @@ export default function CategoryInfoModal(
     categoryId: any;
   }>,
 ) {
+  const { t } = useTranslation();
   const { data: singleCategoryData, isLoading: isSingleCategoryDataLoading } =
     categoriesHooks.useFetchSingleCategory(props.categoryId);
+  const categoryRows = singleCategoryData
+    ? [
+        {
+          key: "name",
+          label: t("categories.details.name"),
+          value: singleCategoryData.name,
+        },
+        {
+          key: "gender",
+          label: t("categories.details.gender"),
+          value: t(`members.genders.${singleCategoryData.gender}`, {
+            defaultValue: singleCategoryData.gender,
+          }),
+        },
+        {
+          key: "min_age",
+          label: t("categories.details.minimumAge"),
+          value: singleCategoryData.min_age,
+        },
+        {
+          key: "max_age",
+          label: t("categories.details.maximumAge"),
+          value: singleCategoryData.max_age,
+        },
+        {
+          key: "min_grad",
+          label: t("categories.details.minimumRank"),
+          value: singleCategoryData.min_grad,
+          type: "graduation",
+        },
+        {
+          key: "max_grad",
+          label: t("categories.details.maximumRank"),
+          value: singleCategoryData.max_grad,
+          type: "graduation",
+        },
+        {
+          key: "min_weight",
+          label: t("categories.details.minimumWeight"),
+          value: singleCategoryData.min_weight,
+        },
+        {
+          key: "max_weight",
+          label: t("categories.details.maximumWeight"),
+          value: singleCategoryData.max_weight,
+        },
+        {
+          key: "max_athletes",
+          label: t("categories.details.maximumAthletes"),
+          value: singleCategoryData.max_athletes,
+        },
+      ]
+    : [];
 
   return (
     <Dialog
@@ -132,12 +177,15 @@ export default function CategoryInfoModal(
             </Grid>
             <Typography variant="h6" fontWeight={700} color="text.primary">
               {singleCategoryData
-                ? `Informações de ${singleCategoryData?.name}`
-                : "Informações de Categoria"}
+                ? t("categories.details.namedTitle", {
+                    name: singleCategoryData.name,
+                  })
+                : t("categories.details.title")}
             </Typography>
           </Grid>
           <IconButton
             onClick={props.handleModalClose}
+            aria-label={t("common.close")}
             sx={{
               bgcolor: "background.default",
               "&:hover": { bgcolor: "action.hover" },
@@ -157,14 +205,13 @@ export default function CategoryInfoModal(
         )}
         {!isSingleCategoryDataLoading &&
           singleCategoryData &&
-          buildRows(singleCategoryData).map((row, i, arr) => (
+          categoryRows.map((row, i, arr) => (
             <Box key={row.label}>
               <InfoRow
                 label={row.label}
                 value={row.value}
-                type={
-                  row.label.includes("Graduação") ? "graduation" : undefined
-                }
+                type={row.type}
+                emptyLabel={t("categories.details.notAvailable")}
               />
               {i < arr.length - 1 && (
                 <Divider sx={{ borderColor: "divider" }} />

@@ -30,6 +30,7 @@ import { categoriesHooks } from "../../hooks";
 import { getGraduationFromValue } from "../../config";
 import { useNavigate } from "react-router-dom";
 import AddBaseModal from "../base-modals/AddBaseModal";
+import { useTranslation } from "react-i18next";
 
 export default function CategoriesModal(
   props: Readonly<{
@@ -41,6 +42,7 @@ export default function CategoriesModal(
     setDisciplineCategories: any;
   }>,
 ) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [page, setPage] = useState<number>(1);
   const [checked, setChecked] = useState<string[]>([]);
@@ -133,8 +135,11 @@ export default function CategoriesModal(
     <AddBaseModal
       isModalOpen={props.isModalOpen}
       handleModalClose={props.handleModalClose}
-      title={`Selecionar Escalões para ${props.disciplineData}`}
+      title={t("events.categories.selectTitle", {
+        discipline: props.disciplineData,
+      })}
       size="sm"
+      submitLabel={t("events.categories.add")}
       onSubmit={handleSubmit}
       onSearchChange={() => setPage(1)}
       disableSubmit={
@@ -147,34 +152,34 @@ export default function CategoriesModal(
         return (
           <DialogActions sx={{ pr: 4, pb: 2 }}>
             <Typography variant="body2" mr={1} color="textSecondary">
-              Página:
+              {t("events.categories.page")}:
             </Typography>
             <Typography mr={1} variant="body2">
               {page}
             </Typography>
             <Typography variant="body2" mr={1} color="textSecondary">
-              de
+              {t("events.categories.of")}
             </Typography>
             <Typography variant="body2" mr={2}>
               {Math.ceil(availableCategories.length / itemsPerPage)}
             </Typography>
-            <Tooltip title="Página anterior">
+            <Tooltip title={t("events.categories.previousPage")}>
               <span>
                 <IconButton
                   onClick={handleBackButtonClick}
                   disabled={page === 1}
-                  aria-label="previous page"
+                  aria-label={t("events.categories.previousPage")}
                 >
                   <KeyboardArrowLeft />
                 </IconButton>
               </span>
             </Tooltip>
-            <Tooltip title="Próxima página">
+            <Tooltip title={t("events.categories.nextPage")}>
               <span>
                 <IconButton
                   onClick={handleNextButtonClick}
                   disabled={page * itemsPerPage >= availableCategories.length}
-                  aria-label="next page"
+                  aria-label={t("events.categories.nextPage")}
                 >
                   <KeyboardArrowRight />
                 </IconButton>
@@ -203,14 +208,16 @@ export default function CategoriesModal(
         }
 
         if (categoriesError) {
-          return <div>Ocorreu um erro</div>;
+          return <div>{t("events.categories.loadError")}</div>;
         }
 
         if (categoriesData?.results.length === 0) {
           return (
             <>
               <ListItem>
-                <ListItemText primary="Não tem Escalões adiconados na plataforma. Adicione um novo Escalão para o poder associar a esta Modalidade." />
+                <ListItemText
+                  primary={t("events.categories.noPlatformCategories")}
+                />
               </ListItem>
               <Button
                 sx={{ m: 1 }}
@@ -219,7 +226,7 @@ export default function CategoriesModal(
                 onClick={() => navigate("/categories/new_category")}
                 startIcon={<Add />}
               >
-                Adicionar Escalão
+                {t("events.categories.addCategory")}
               </Button>
             </>
           );
@@ -244,7 +251,7 @@ export default function CategoriesModal(
                 >
                   <Category color="disabled" />
                   <Typography variant="body2" color="text.secondary">
-                    Não existem escalões disponíveis para essa pesquisa.
+                    {t("events.categories.noSearchResults")}
                   </Typography>
                 </CardContent>
               </Card>
@@ -257,6 +264,9 @@ export default function CategoriesModal(
             {paginatedCategories.map((category) => {
               const categoryId = String(category.id);
               const labelId = `category-checkbox-${categoryId}`;
+              const gender = t(`members.genders.${category.gender}`, {
+                defaultValue: category.gender,
+              });
 
               return (
                 <ListItem
@@ -300,7 +310,7 @@ export default function CategoriesModal(
                     <ListItemText
                       primary={
                         <Typography id={labelId} variant="body1">
-                          {`${category.name} ${category.gender}`}
+                          {`${category.name} ${gender}`}
                         </Typography>
                       }
                       secondary={
@@ -323,18 +333,22 @@ export default function CategoriesModal(
                                 color="text.secondary"
                                 sx={{ minWidth: 72 }}
                               >
-                                Idade
+                                {t("events.categories.age")}
                               </Typography>
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Mín. ${category.min_age ?? "N/A"} anos`}
+                                label={t("events.categories.minimumAge", {
+                                  value: category.min_age ?? "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Máx. ${category.max_age ?? "N/A"} anos`}
+                                label={t("events.categories.maximumAge", {
+                                  value: category.max_age ?? "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                             </Stack>
@@ -351,26 +365,28 @@ export default function CategoriesModal(
                                 color="text.secondary"
                                 sx={{ minWidth: 72 }}
                               >
-                                Graduação
+                                {t("events.categories.rank")}
                               </Typography>
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Mín. ${
-                                  getGraduationFromValue(
-                                    Number(category.min_grad),
-                                  ) ?? "N/A"
-                                }`}
+                                label={t("events.categories.minimum", {
+                                  value:
+                                    getGraduationFromValue(
+                                      Number(category.min_grad),
+                                    ) ?? "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Máx. ${
-                                  getGraduationFromValue(
-                                    Number(category.max_grad),
-                                  ) ?? "N/A"
-                                }`}
+                                label={t("events.categories.maximum", {
+                                  value:
+                                    getGraduationFromValue(
+                                      Number(category.max_grad),
+                                    ) ?? "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                             </Stack>
@@ -387,26 +403,30 @@ export default function CategoriesModal(
                                 color="text.secondary"
                                 sx={{ minWidth: 72 }}
                               >
-                                Peso
+                                {t("events.categories.weight")}
                               </Typography>
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Mín. ${
-                                  category.min_weight
-                                    ? `${category.min_weight} Kg`
-                                    : "N/A"
-                                }`}
+                                label={t("events.categories.minimum", {
+                                  value: category.min_weight
+                                    ? t("events.categories.weightValue", {
+                                        value: category.min_weight,
+                                      })
+                                    : "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Máx. ${
-                                  category.max_weight
-                                    ? `${category.max_weight} Kg`
-                                    : "N/A"
-                                }`}
+                                label={t("events.categories.maximum", {
+                                  value: category.max_weight
+                                    ? t("events.categories.weightValue", {
+                                        value: category.max_weight,
+                                      })
+                                    : "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                             </Stack>
@@ -424,12 +444,17 @@ export default function CategoriesModal(
                                   color="text.secondary"
                                   sx={{ minWidth: 72 }}
                                 >
-                                  Equipa
+                                  {t("events.categories.team")}
                                 </Typography>
                                 <Chip
                                   size="small"
                                   variant="outlined"
-                                  label={`Máx. ${category.max_athletes} atletas`}
+                                  label={t(
+                                    category.max_athletes === 1
+                                      ? "events.categories.maximumAthletes_one"
+                                      : "events.categories.maximumAthletes_other",
+                                    { count: category.max_athletes },
+                                  )}
                                   sx={{ borderColor: "divider" }}
                                 />
                               </Stack>

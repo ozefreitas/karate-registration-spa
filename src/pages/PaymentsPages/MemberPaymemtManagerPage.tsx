@@ -29,11 +29,15 @@ import {
 import FormAccordion from "../../dashboard/FormAccordion";
 import CreateMemberPaymentPlanModal from "../../components/Modals/CreateMemberPaymentPlanModal";
 import { Controller, useForm } from "react-hook-form";
-import { MonthOptions } from "../../config";
+import { useTranslation } from "react-i18next";
 
 export default function MemberPaymemtManagerPage(
   props: Readonly<{ userRole: string }>,
 ) {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.resolvedLanguage?.startsWith("en")
+    ? "en-US"
+    : "pt-PT";
   const navigate = useNavigate();
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const [isShowable, setIsShowable] = useState<boolean>(true);
@@ -91,13 +95,13 @@ export default function MemberPaymemtManagerPage(
       is_default: <BooleanStatusChip enabled={plan.is_default!} />,
       name: plan.name,
     }));
-  }, [plansData]);
+  }, [plansData, t]);
 
   const getColumnMaping = () => {
     const columnMapping = [
-      { key: "name", label: "Designação" },
-      { key: "amount", label: "Montante" },
-      { key: "is_default", label: "Padrão" },
+      { key: "name", label: t("members.payments.planName") },
+      { key: "amount", label: t("members.payments.amount") },
+      { key: "is_default", label: t("paymentManager.member.isDefault") },
     ];
     return columnMapping;
   };
@@ -148,7 +152,7 @@ export default function MemberPaymemtManagerPage(
       <FormAccordion
         expanded={isExpanded}
         onChange={handleIsExpandedOpen}
-        title="Validação de Pagamentos"
+        title={t("paymentManager.member.validationTitle")}
         summary={
           <Grid container justifyContent={"flex-end"} spacing={2}>
             <Chip
@@ -171,7 +175,9 @@ export default function MemberPaymemtManagerPage(
                   handleSelected("error");
                 }
               }}
-              label={`${immediateAction} erro(s) - Atenção imediata`}
+              label={t("paymentManager.member.errors", {
+                count: immediateAction ?? 0,
+              })}
             ></Chip>
             <Chip
               sx={{
@@ -193,7 +199,9 @@ export default function MemberPaymemtManagerPage(
                   handleSelected("warning");
                 }
               }}
-              label={`${warnings} aviso(s) - Ação recomendada`}
+              label={t("paymentManager.member.warnings", {
+                count: warnings ?? 0,
+              })}
             ></Chip>
             <Chip
               sx={{
@@ -215,7 +223,9 @@ export default function MemberPaymemtManagerPage(
                   handleSelected("info");
                 }
               }}
-              label={`${infos} - Informações`}
+              label={t("paymentManager.member.information", {
+                count: infos,
+              })}
             ></Chip>
           </Grid>
         }
@@ -227,13 +237,15 @@ export default function MemberPaymemtManagerPage(
         ) : error ? (
           <Grid sx={{ mt: 3 }} container justifyContent="center" size={12}>
             <ListItem>
-              <ListItemText primary="Ocorreu um erro ao encontrar a informação do pagamento de quotas. Tente mais tarde ou contacte um administrador."></ListItemText>
+              <ListItemText
+                primary={t("paymentManager.member.loadError")}
+              ></ListItemText>
             </ListItem>
           </Grid>
         ) : isSelected.length === 0 ? (
           <Typography sx={{ color: "gray", my: 2 }}>
-            Selecione pelo menos um dos campos em cima para ver as validações de
-            pagamentos. {<KeyboardDoubleArrowUp />}
+            {t("paymentManager.member.selectValidation")}{" "}
+            {<KeyboardDoubleArrowUp />}
           </Typography>
         ) : isShowable ? (
           isSelected.length > 0 &&
@@ -259,11 +271,12 @@ export default function MemberPaymemtManagerPage(
                         </ListItemIcon>
                         <ListItemText
                           primary={payments.person.full_name}
-                          secondary={`Pagamento de ${
-                            MonthOptions.find(
-                              (item) => item.value === payments.month,
-                            )?.label
-                          } expirado`}
+                          secondary={t("paymentManager.member.monthlyExpired", {
+                            month: new Date(
+                              2024,
+                              Number(payments.month) - 1,
+                            ).toLocaleString(dateLocale, { month: "long" }),
+                          })}
                         />
                       </ListItemButton>
                     </ListItem>
@@ -294,11 +307,11 @@ export default function MemberPaymemtManagerPage(
           )
         ) : (
           <Typography color="textDisabled" my={2}>
-            Não foram encontrados registos para as validações selecionadas.
+            {t("paymentManager.member.noValidationResults")}
           </Typography>
         )}
       </FormAccordion>
-      <FormCard title="Gestão de Pagamentos">
+      <FormCard title={t("paymentManager.member.managementTitle")}>
         <Grid
           container
           p={2}
@@ -315,7 +328,7 @@ export default function MemberPaymemtManagerPage(
                 <TextField
                   color="warning"
                   variant={"outlined"}
-                  label="Dia"
+                  label={t("paymentManager.member.billingDay")}
                   type="number"
                   slotProps={{
                     htmlInput: { inputMode: "numeric", pattern: "[0-9]*" },
@@ -333,9 +346,7 @@ export default function MemberPaymemtManagerPage(
           </Grid>
           <Grid size={6}>
             <FormHelperText sx={{ color: "text.secondary", fontSize: 13 }}>
-              Selecione um dia do mês entre 1 e 28 para criar as quotas mensais.
-              Caso altere o dia, e as quotas do presente mês já tiverem sido
-              criadas, apenas serão criadas novas no mês seguinte.
+              {t("paymentManager.member.billingDayHelp")}
             </FormHelperText>
           </Grid>
         </Grid>
@@ -353,11 +364,11 @@ export default function MemberPaymemtManagerPage(
               }
             }}
           >
-            Guardar
+            {t("paymentManager.member.save")}
           </Button>
         </Grid>
       </FormCard>
-      <FormCard title="Planos de Pagamento">
+      <FormCard title={t("paymentManager.member.plansTitle")}>
         <Grid size={12}>
           {isPlansLoading ? (
             <Box sx={{ display: "flex", justifyContent: "center" }}>
@@ -366,7 +377,9 @@ export default function MemberPaymemtManagerPage(
           ) : plansError ? (
             <Grid mt={3} container justifyContent="center" size={12}>
               <ListItem>
-                <ListItemText primary="Ocorreu um erro ao encontrar a listagem de Planos de Pagamento. Tente mais tarde ou contacte um administrador."></ListItemText>
+                <ListItemText
+                  primary={t("paymentManager.member.planLoadError")}
+                ></ListItemText>
               </ListItem>
             </Grid>
           ) : plansData === undefined ||
@@ -393,7 +406,7 @@ export default function MemberPaymemtManagerPage(
               startIcon={<Add></Add>}
               onClick={handleCreatePlanModalOpen}
             >
-              Adicionar Plano
+              {t("paymentManager.member.addPlan")}
             </Button>
           </Grid>
         </Grid>

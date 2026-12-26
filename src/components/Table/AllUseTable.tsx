@@ -38,6 +38,7 @@ import ChooseEditModal from "../TeamModal/ChooseEditModal";
 import EditMemberActivePaymentModal from "../Modals/EditMemberActivePaymentModal";
 import EditPaymentPlanModal from "../Modals/EditPaymentPlanModal";
 import CategoryInfoModal from "../Categories/CategoryInfoModal";
+import { useTranslation } from "react-i18next";
 
 interface TablePaginationActionsProps {
   count: number;
@@ -51,6 +52,7 @@ interface TablePaginationActionsProps {
 
 function TablePaginationActions(props: Readonly<TablePaginationActionsProps>) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const { count, page, rowsPerPage, onPageChange } = props;
 
   const handleFirstPageButtonClick = (
@@ -91,7 +93,7 @@ function TablePaginationActions(props: Readonly<TablePaginationActionsProps>) {
         sx={{ p: { xs: 0.25, sm: 0.5 }, ml: { xs: 1, sm: 2 } }}
         onClick={handleFirstPageButtonClick}
         disabled={page === 0}
-        aria-label="first page"
+        aria-label={t("table.firstPage")}
       >
         {theme.direction === "rtl" ? (
           <LastPage fontSize="small" />
@@ -104,7 +106,7 @@ function TablePaginationActions(props: Readonly<TablePaginationActionsProps>) {
         sx={{ p: { xs: 0.25, sm: 0.5 } }}
         onClick={handleBackButtonClick}
         disabled={page === 0}
-        aria-label="previous page"
+        aria-label={t("table.previousPage")}
       >
         {theme.direction === "rtl" ? (
           <KeyboardArrowRight fontSize="small" />
@@ -117,7 +119,7 @@ function TablePaginationActions(props: Readonly<TablePaginationActionsProps>) {
         sx={{ p: { xs: 0.25, sm: 0.5 } }}
         onClick={handleNextButtonClick}
         disabled={page >= Math.ceil(count / rowsPerPage) - 1}
-        aria-label="next page"
+        aria-label={t("table.nextPage")}
       >
         {theme.direction === "rtl" ? (
           <KeyboardArrowLeft fontSize="small" />
@@ -130,7 +132,7 @@ function TablePaginationActions(props: Readonly<TablePaginationActionsProps>) {
         sx={{ p: { xs: 0.25, sm: 0.5 } }}
         onClick={handleLastPageButtonClick}
         disabled={page >= Math.ceil(count / rowsPerPage) - 1}
-        aria-label="last page"
+        aria-label={t("table.lastPage")}
       >
         {theme.direction === "rtl" ? (
           <FirstPage fontSize="small" />
@@ -184,6 +186,7 @@ export default function AllUseTable(
     onSelectionChange?: (selected: string[]) => void;
   }>,
 ) {
+  const { t } = useTranslation();
   const { id: eventId } = useParams<{ id: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -418,7 +421,7 @@ export default function AllUseTable(
     paddingLeft: 8,
     paddingRight: 8,
     [`&.${tableCellClasses.head}`]: {
-      fontSize: 14,
+      fontSize: 12,
       paddingTop: selection ? 0 : 10,
       paddingBottom: selection ? 0 : 10,
       color: theme.palette.text.primary,
@@ -545,7 +548,7 @@ export default function AllUseTable(
   const paginationObj = () => {
     const ola: any[] = [5, 10, 25, 100];
     if (["CategoriasReadOnly", "Pagamentos"].includes(props.type)) {
-      ola.push({ label: "Todas", value: -1 });
+      ola.push({ label: t("table.all"), value: -1 });
     }
     return ola;
   };
@@ -565,7 +568,7 @@ export default function AllUseTable(
           >
             <Table
               size="small"
-              aria-label="loading table"
+              aria-label={t("table.loading")}
               sx={{ minWidth: { xs: 600, sm: "100%" } }}
             >
               <TableHead>
@@ -619,7 +622,7 @@ export default function AllUseTable(
           >
             <Table
               size="small"
-              aria-label="simple table"
+              aria-label={t("table.label")}
               sx={{ minWidth: { xs: 600, sm: "100%" } }}
             >
               <TableHead>
@@ -631,7 +634,7 @@ export default function AllUseTable(
                     </StyledTableCell>
                   ))}
                   {props.actions ? (
-                    <StyledTableCell>Ações</StyledTableCell>
+                    <StyledTableCell>{t("table.actions")}</StyledTableCell>
                   ) : null}
                 </StyledTableRow>
               </TableHead>
@@ -645,7 +648,7 @@ export default function AllUseTable(
                     }
                   >
                     <Typography p={1} variant="subtitle1" color="textDisabled">
-                      Não existem registos
+                      {t("table.noRecords")}
                     </Typography>
                   </StyledTableCell>
                 </StyledTableRow>
@@ -661,7 +664,7 @@ export default function AllUseTable(
           >
             <Table
               size="small"
-              aria-label="simple table"
+              aria-label={t("table.label")}
               sx={{ minWidth: { xs: 600, sm: "100%" } }}
             >
               <TableHead>
@@ -682,7 +685,7 @@ export default function AllUseTable(
                           }
                           onChange={handleSelectAllClick}
                           slotProps={{
-                            input: { "aria-label": "select all members" },
+                            input: { "aria-label": t("table.selectAll") },
                           }}
                         />
                       </label>
@@ -694,7 +697,7 @@ export default function AllUseTable(
                     </StyledTableCell>
                   ))}
                   {props.actions ? (
-                    <StyledTableCell>Ações</StyledTableCell>
+                    <StyledTableCell>{t("table.actions")}</StyledTableCell>
                   ) : null}
                 </StyledTableRow>
               </TableHead>
@@ -724,7 +727,7 @@ export default function AllUseTable(
                             color="primary"
                             checked={isItemSelected}
                             slotProps={{
-                              input: { "aria-label": "select member" },
+                              input: { "aria-label": t("table.selectRow") },
                             }}
                           />
                         </StyledTableCell>
@@ -746,7 +749,7 @@ export default function AllUseTable(
                             }}
                           >
                             {props.notWatchable ? null : (
-                              <Tooltip arrow title="Consultar">
+                              <Tooltip arrow title={t("table.view")}>
                                 <span>
                                   <IconButton
                                     size="small"
@@ -783,7 +786,7 @@ export default function AllUseTable(
                               props.editable) ||
                             (props.userRole === "subed_club" &&
                               props.editable) ? (
-                              <Tooltip arrow title="Editar">
+                              <Tooltip arrow title={t("table.edit")}>
                                 <span>
                                   <IconButton
                                     size="small"
@@ -831,7 +834,7 @@ export default function AllUseTable(
                               props.userRole === "subed_club" ||
                               props.type === "Modalidades" ||
                               props.type === "Individuais") ? (
-                              <Tooltip arrow title="Remover">
+                              <Tooltip arrow title={t("table.remove")}>
                                 <span>
                                   <IconButton
                                     size="small"
@@ -897,7 +900,7 @@ export default function AllUseTable(
                 <TableRow>
                   {props.selection && !props.disallowDelete ? (
                     <StyledTableCell selection>
-                      <Tooltip arrow title="Remover Selecionados">
+                      <Tooltip arrow title={t("table.removeSelected")}>
                         <span>
                           <IconButton
                             size="small"
@@ -947,11 +950,20 @@ export default function AllUseTable(
                     slotProps={{
                       select: {
                         inputProps: {
-                          "aria-label": "entradas por pagina",
+                          "aria-label": t("table.rowsPerPage"),
                         },
                         native: true,
                       },
                     }}
+                    labelRowsPerPage={t("table.rowsPerPage")}
+                    labelDisplayedRows={({ from, to, count }) =>
+                      t(
+                        count === -1
+                          ? "table.displayedRowsUnknown"
+                          : "table.displayedRows",
+                        { from, to, count },
+                      )
+                    }
                     onPageChange={handleChangePage}
                     onRowsPerPageChange={handleChangeRowsPerPage}
                     ActionsComponent={TablePaginationActions}

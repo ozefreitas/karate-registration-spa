@@ -1,3 +1,4 @@
+import { useAuth } from "../../access/GlobalAuthProvider";
 import {
   TextField,
   MenuItem,
@@ -33,14 +34,15 @@ import {
 import { PaymentTypes } from "../../config";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import { Notifications } from "../../openapi";
+import { useTranslation } from "react-i18next";
 
-export default function NotificationManagerPage(
-  props: Readonly<{ userRole: string }>,
-) {
+export default function NotificationManagerPage() {
+  const { t } = useTranslation();
+  const { userRole } = useAuth();
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const { data: clubUserData } = adminHooks.useFetchClubUsersData(
     undefined,
-    props.userRole,
+    userRole,
   );
   const { data: notificationData, isLoading: isNotificationDataLoading } =
     notificationsHooks.useFetchNotificationsData(
@@ -89,15 +91,21 @@ export default function NotificationManagerPage(
       "rate_event",
     ].includes(formType);
     if (data.notification === "") {
-      setError("notification", { message: "Este campo é obrigatório" });
+      setError("notification", {
+        message: t("notifications.manager.required"),
+      });
       return;
     }
     if (!data.noti_all && data.club_user === "") {
-      setError("club_user", { message: "Este campo é obrigatório" });
+      setError("club_user", {
+        message: t("notifications.manager.required"),
+      });
       return;
     }
     if (shouldRefetch && data.target_event === "") {
-      setError("target_event", { message: "Este campo é obrigatório" });
+      setError("target_event", {
+        message: t("notifications.manager.required"),
+      });
       return;
     }
     if (data.noti_all) {
@@ -164,19 +172,16 @@ export default function NotificationManagerPage(
   return (
     <>
       <PageInfoCard
-        description="Aqui poderá registar gerir todas as notificações para os clubes
-          associadas. Caso queira apagar um notificação, basta clicar nela. Não
-          é, para já, possível editar notificações, para isso recomenda-se
-          apagar e criar uma nova."
-        title="Gestor de Notificações"
+        description={t("notifications.manager.description")}
+        title={t("notifications.manager.title")}
       ></PageInfoCard>
-      <Grid container spacing={2}>
-        <FormCard title="Notificações ativas">
+      <Grid container spacing={2} m={{ xs: 1, sm: 2, md: 4 }}>
+        <FormCard title={t("notifications.manager.active")}>
           <Grid size={12} p={2}>
             <TextField
               color="warning"
               variant={"outlined"}
-              label="Clube Associado"
+              label={t("notifications.manager.clubAssociated")}
               select
               fullWidth
               value={selectedUserId}
@@ -184,10 +189,12 @@ export default function NotificationManagerPage(
             >
               {clubUserData ? (
                 <MenuItem sx={{ color: "lightgrey" }} value="">
-                  -- Selecionar --
+                  {t("notifications.manager.select")}
                 </MenuItem>
               ) : (
-                <MenuItem disabled>Sem opções disponíveis.</MenuItem>
+                <MenuItem disabled>
+                  {t("notifications.manager.noOptions")}
+                </MenuItem>
               )}
               {clubUserData?.data.map((item: any, index: string) => (
                 <MenuItem key={index} value={item.id}>
@@ -212,7 +219,7 @@ export default function NotificationManagerPage(
                     }}
                   >
                     <Typography variant="body2" color="textDisabled">
-                      Selecione um Clube.
+                      {t("notifications.manager.selectClub")}
                     </Typography>
                   </CardContent>
                 </Card>
@@ -237,7 +244,7 @@ export default function NotificationManagerPage(
                   >
                     <NotificationsOff color="disabled"></NotificationsOff>
                     <Typography variant="body2" color="textDisabled">
-                      Este Clube não tem notificações em seu nome.
+                      {t("notifications.manager.noClubNotifications")}
                     </Typography>
                   </CardContent>
                 </Card>
@@ -251,7 +258,7 @@ export default function NotificationManagerPage(
                   {notificationData?.results.map(
                     (notification: Notifications, index: any) => (
                       <ListItem sx={{ m: 0, p: 0.5 }} key={index}>
-                        <Tooltip title="Eliminar">
+                        <Tooltip title={t("notifications.manager.delete")}>
                           <span style={{ width: "100%" }}>
                             <ListItemButton
                               sx={{ pr: 2 }}
@@ -276,7 +283,7 @@ export default function NotificationManagerPage(
             </List>
           </Grid>
         </FormCard>
-        <FormCard title="Criar Notificação">
+        <FormCard title={t("notifications.manager.create")}>
           <Grid m={2} container size={12} spacing={3} alignItems={"center"}>
             <Grid size={6}>
               <Controller
@@ -286,7 +293,7 @@ export default function NotificationManagerPage(
                   <TextField
                     color="warning"
                     variant={"outlined"}
-                    label="Clube para Notificar"
+                    label={t("notifications.manager.clubToNotify")}
                     type="text"
                     fullWidth
                     disabled={watch("noti_all")}
@@ -301,10 +308,12 @@ export default function NotificationManagerPage(
                   >
                     {clubUserData ? (
                       <MenuItem sx={{ color: "lightgrey" }} value="">
-                        -- Selecionar --
+                        {t("notifications.manager.select")}
                       </MenuItem>
                     ) : (
-                      <MenuItem disabled>Sem opções disponíveis.</MenuItem>
+                      <MenuItem disabled>
+                        {t("notifications.manager.noOptions")}
+                      </MenuItem>
                     )}
                     {clubUserData?.data
                       .sort((a: any, b: any) =>
@@ -339,7 +348,7 @@ export default function NotificationManagerPage(
                             name="noti_all"
                           />
                         }
-                        label="Notificar todos os Clubes associados"
+                        label={t("notifications.manager.notifyAllClubs")}
                         sx={{ justifyContent: "left", marginLeft: 0 }}
                       />
                       {!!errors.noti_all && (
@@ -360,7 +369,7 @@ export default function NotificationManagerPage(
                   <TextField
                     color="warning"
                     variant={"outlined"}
-                    label="Conteúdo"
+                    label={t("notifications.manager.content")}
                     type="text"
                     fullWidth
                     multiline
@@ -384,7 +393,7 @@ export default function NotificationManagerPage(
                   <TextField
                     color="warning"
                     variant={"outlined"}
-                    label="Tipo de Notificação"
+                    label={t("notifications.manager.type")}
                     type="text"
                     fullWidth
                     select
@@ -401,7 +410,9 @@ export default function NotificationManagerPage(
                         !["reset", "member_request"].includes(item.value),
                     ).map((item: any, index: any) => (
                       <MenuItem key={index} value={item.value}>
-                        {item.label}
+                        {t(`notifications.${item.value}`, {
+                          defaultValue: item.label,
+                        })}
                       </MenuItem>
                     ))}
                   </TextField>
@@ -419,7 +430,7 @@ export default function NotificationManagerPage(
                     <TextField
                       color="warning"
                       variant={"outlined"}
-                      label="Tipo de Pagamento"
+                      label={t("notifications.manager.paymentType")}
                       type="text"
                       fullWidth
                       select
@@ -432,11 +443,14 @@ export default function NotificationManagerPage(
                       helperText={errors.payment_object?.message}
                     >
                       <MenuItem sx={{ color: "lightgrey" }} value="none">
-                        -- Selecionar --
+                        {t("notifications.manager.select")}
                       </MenuItem>
                       {PaymentTypes.map((item: any, index: any) => (
                         <MenuItem key={index} value={item.value}>
-                          {item.label}
+                          {t(
+                            `notifications.manager.paymentTypes.${item.value}`,
+                            { defaultValue: item.label },
+                          )}
                         </MenuItem>
                       ))}
                     </TextField>
@@ -461,7 +475,7 @@ export default function NotificationManagerPage(
                     <TextField
                       color="warning"
                       variant="outlined"
-                      label="Evento Alvo"
+                      label={t("notifications.manager.targetEvent")}
                       fullWidth
                       select
                       required
@@ -482,7 +496,7 @@ export default function NotificationManagerPage(
                         : [
                             eventsData?.count === 0 ? (
                               <MenuItem key="empty" disabled>
-                                Sem opções disponíveis.
+                                {t("notifications.manager.noOptions")}
                               </MenuItem>
                             ) : (
                               <MenuItem
@@ -490,7 +504,7 @@ export default function NotificationManagerPage(
                                 sx={{ color: "lightgrey" }}
                                 value=""
                               >
-                                -- Selecionar --
+                                {t("notifications.manager.select")}
                               </MenuItem>
                             ),
                             ...(eventsData?.results ?? []).map((item: any) => (
@@ -523,7 +537,7 @@ export default function NotificationManagerPage(
                             name="can_remove"
                           />
                         }
-                        label="Pode ser dispensada pelo(s) Clube(s)"
+                        label={t("notifications.manager.canRemove")}
                         sx={{ justifyContent: "left", marginLeft: 0 }}
                       />
                       {!!errors.can_remove && (
@@ -551,7 +565,7 @@ export default function NotificationManagerPage(
               onClick={() => handleSubmit(onSubmit)()}
               startIcon={<Add />}
             >
-              Notificar
+              {t("notifications.manager.notify")}
             </Button>
           </CardActions>
         </FormCard>

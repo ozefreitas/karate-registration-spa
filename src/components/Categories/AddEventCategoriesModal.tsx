@@ -27,6 +27,7 @@ import * as React from "react";
 import { categoriesHooks, disciplinesHooks } from "../../hooks";
 import { getGraduationFromValue } from "../../config";
 import AddBaseModal from "../base-modals/AddBaseModal";
+import { useTranslation } from "react-i18next";
 
 export default function AddEventCategoriesModal(
   props: Readonly<{
@@ -35,6 +36,7 @@ export default function AddEventCategoriesModal(
     disciplineData: any;
   }>,
 ) {
+  const { t } = useTranslation();
   const [page, setPage] = useState<number>(1);
   const [checked, setChecked] = useState<string[]>([]);
   const {
@@ -89,8 +91,11 @@ export default function AddEventCategoriesModal(
     <AddBaseModal
       isModalOpen={props.isModalOpen}
       handleModalClose={props.handleModalClose}
-      title={`Selecionar Escalões para ${props.disciplineData.name}`}
+      title={t("events.categories.selectTitle", {
+        discipline: props.disciplineData.name,
+      })}
       size="sm"
+      submitLabel={t("events.categories.add")}
       onSubmit={handleSubmit}
       onSearchChange={() => setPage(1)}
       disableSubmit={
@@ -104,34 +109,34 @@ export default function AddEventCategoriesModal(
         return (
           <DialogActions sx={{ pr: 4, pb: 2 }}>
             <Typography variant="body2" mr={1} color="textSecondary">
-              Página:
+              {t("events.categories.page")}:
             </Typography>
             <Typography mr={1} variant="body2">
               {page}
             </Typography>
             <Typography variant="body2" mr={1} color="textSecondary">
-              de
+              {t("events.categories.of")}
             </Typography>
             <Typography mr={2} variant="body2">
               {Math.ceil(totalCount / pageSize)}
             </Typography>
-            <Tooltip title="Página anterior">
+            <Tooltip title={t("events.categories.previousPage")}>
               <span>
                 <IconButton
                   onClick={handleBackButtonClick}
                   disabled={page === 1}
-                  aria-label="previous page"
+                  aria-label={t("events.categories.previousPage")}
                 >
                   <KeyboardArrowLeft />
                 </IconButton>
               </span>
             </Tooltip>
-            <Tooltip title="Próxima página">
+            <Tooltip title={t("events.categories.nextPage")}>
               <span>
                 <IconButton
                   onClick={handleNextButtonClick}
                   disabled={page * pageSize >= totalCount}
-                  aria-label="next page"
+                  aria-label={t("events.categories.nextPage")}
                 >
                   <KeyboardArrowRight />
                 </IconButton>
@@ -160,14 +165,16 @@ export default function AddEventCategoriesModal(
         }
 
         if (categoriesNotinDisciplineError) {
-          return <div>Ocorreu um erro</div>;
+          return <div>{t("events.categories.loadError")}</div>;
         }
 
         if (categoriesNotinDisciplineData?.count === 0) {
           return (
             <List>
               <ListItem>
-                <ListItemText primary="Não tem Escalões que ainda não tenham sido adicionados a esta Modalidade." />
+                <ListItemText
+                  primary={t("events.categories.noUnassigned")}
+                />
               </ListItem>
             </List>
           );
@@ -192,7 +199,7 @@ export default function AddEventCategoriesModal(
                 >
                   <Category color="disabled" />
                   <Typography variant="body2" color="text.secondary">
-                    Não existem escalões disponíveis para essa pesquisa.
+                    {t("events.categories.noSearchResults")}
                   </Typography>
                 </CardContent>
               </Card>
@@ -205,6 +212,9 @@ export default function AddEventCategoriesModal(
             {filteredCategories.map((category) => {
               const categoryId = String(category.id);
               const labelId = `category-checkbox-${categoryId}`;
+              const gender = t(`members.genders.${category.gender}`, {
+                defaultValue: category.gender,
+              });
 
               return (
                 <ListItem
@@ -246,7 +256,7 @@ export default function AddEventCategoriesModal(
                     <ListItemText
                       primary={
                         <Typography id={labelId} variant="body1">
-                          {`${category.name} ${category.gender}`}
+                          {`${category.name} ${gender}`}
                         </Typography>
                       }
                       secondary={
@@ -269,18 +279,22 @@ export default function AddEventCategoriesModal(
                                 color="text.secondary"
                                 sx={{ minWidth: 72 }}
                               >
-                                Idade
+                                {t("events.categories.age")}
                               </Typography>
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Mín. ${category.min_age ?? "N/A"} anos`}
+                                label={t("events.categories.minimumAge", {
+                                  value: category.min_age ?? "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Máx. ${category.max_age ?? "N/A"} anos`}
+                                label={t("events.categories.maximumAge", {
+                                  value: category.max_age ?? "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                             </Stack>
@@ -297,26 +311,28 @@ export default function AddEventCategoriesModal(
                                 color="text.secondary"
                                 sx={{ minWidth: 72 }}
                               >
-                                Graduação
+                                {t("events.categories.rank")}
                               </Typography>
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Mín. ${
-                                  getGraduationFromValue(
-                                    Number(category.min_grad),
-                                  ) ?? "N/A"
-                                }`}
+                                label={t("events.categories.minimum", {
+                                  value:
+                                    getGraduationFromValue(
+                                      Number(category.min_grad),
+                                    ) ?? "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Máx. ${
-                                  getGraduationFromValue(
-                                    Number(category.max_grad),
-                                  ) ?? "N/A"
-                                }`}
+                                label={t("events.categories.maximum", {
+                                  value:
+                                    getGraduationFromValue(
+                                      Number(category.max_grad),
+                                    ) ?? "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                             </Stack>
@@ -333,26 +349,30 @@ export default function AddEventCategoriesModal(
                                 color="text.secondary"
                                 sx={{ minWidth: 72 }}
                               >
-                                Peso
+                                {t("events.categories.weight")}
                               </Typography>
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Mín. ${
-                                  category.min_weight
-                                    ? `${category.min_weight} Kg`
-                                    : "N/A"
-                                }`}
+                                label={t("events.categories.minimum", {
+                                  value: category.min_weight
+                                    ? t("events.categories.weightValue", {
+                                        value: category.min_weight,
+                                      })
+                                    : "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Máx. ${
-                                  category.max_weight
-                                    ? `${category.max_weight} Kg`
-                                    : "N/A"
-                                }`}
+                                label={t("events.categories.maximum", {
+                                  value: category.max_weight
+                                    ? t("events.categories.weightValue", {
+                                        value: category.max_weight,
+                                      })
+                                    : "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                             </Stack>
@@ -370,12 +390,17 @@ export default function AddEventCategoriesModal(
                                   color="text.secondary"
                                   sx={{ minWidth: 72 }}
                                 >
-                                  Equipa
+                                  {t("events.categories.team")}
                                 </Typography>
                                 <Chip
                                   size="small"
                                   variant="outlined"
-                                  label={`Máx. ${category.max_athletes} atletas`}
+                                  label={t(
+                                    category.max_athletes === 1
+                                      ? "events.categories.maximumAthletes_one"
+                                      : "events.categories.maximumAthletes_other",
+                                    { count: category.max_athletes },
+                                  )}
                                   sx={{ borderColor: "divider" }}
                                 />
                               </Stack>

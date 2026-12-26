@@ -1,3 +1,4 @@
+import { useAuth } from "../../access/GlobalAuthProvider";
 import { useParams, useSearchParams } from "react-router-dom";
 import { drawsHooks } from "../../hooks";
 import {
@@ -54,7 +55,8 @@ import MatchCard from "../../components/DynamicView/MatchCard";
 import BracketRegistrationsModal from "../../components/DrawModals/BracketRegistrationsModal";
 import MatchActions from "./MatchActions";
 
-export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
+export default function DynamicViewPage() {
+  const { userRole } = useAuth();
   const [tab, setTab] = useState(0);
 
   const handleChange = (_event: React.SyntheticEvent, newValue: number) => {
@@ -169,9 +171,9 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
   const selectedBracket = bracketsData?.find(
     (item) => watch("bracket") === String(item.id),
   );
-  const isClubUser = ["free_club", "subed_club"].includes(props.userRole);
+  const isClubUser = ["free_club", "subed_club"].includes(userRole);
   const isPrivateBracketForClub =
-    (isClubUser || props.userRole === undefined) &&
+    (isClubUser || userRole === undefined) &&
     selectedBracket?.public === false;
   const visibleBracketId =
     isClubUser && selectedBracket?.public !== true ? "" : watch("bracket");
@@ -205,9 +207,9 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
   const endBracket = drawsHooks.useOfficializeBracket();
   const patchBracketPublic = drawsHooks.usePatchBracketPublic();
 
-  const patchOngoingMatch = drawsHooks.usePatchMatch(props.userRole);
+  const patchOngoingMatch = drawsHooks.usePatchMatch(userRole);
   const patchOngoingScoringEntry = drawsHooks.usePatchScoringEntry(
-    props.userRole,
+    userRole,
   );
 
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -283,7 +285,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
   };
 
   const canEdit =
-    !["subed_club", "free_club", undefined].includes(props.userRole) &&
+    !["subed_club", "free_club", undefined].includes(userRole) &&
     !selectedBracket?.is_merge_archived;
 
   const renderMatchActions = (match: any) => (
@@ -464,7 +466,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
             />
           </Grid>
           {[undefined, "subed_club", "free_club"].includes(
-            props.userRole,
+            userRole,
           ) ? null : (
             <Grid
               size={12}
@@ -473,7 +475,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
               m={2}
               spacing={1}
             >
-              {["superuser", "main_admin"].includes(props.userRole) ? (
+              {["superuser", "main_admin"].includes(userRole) ? (
                 <>
                   <Button
                     startIcon={<SettingsBackupRestore> </SettingsBackupRestore>}
@@ -514,7 +516,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
                 </>
               ) : null}
               {["main_admin", "single_admin", "superuser"].includes(
-                props.userRole,
+                userRole,
               ) && (
                 <Button
                   startIcon={
@@ -675,10 +677,10 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
               contender_2_dorsal: match.contender_2_dorsal ?? null,
             }))}
             canEdit={
-              !["subed_club", "free_club", undefined].includes(props.userRole)
+              !["subed_club", "free_club", undefined].includes(userRole)
             }
             onOpenMatch={handleModalOpen}
-            userRole={props.userRole}
+            userRole={userRole}
           />
         )
       ) : isMatchesLoading || isScoringEntriesLoading ? (
@@ -1210,7 +1212,7 @@ export default function DynamicViewPage(props: Readonly<{ userRole: string }>) {
           bracketId={selectedBracket.id}
           bracketName={selectedBracket.name}
           isTeam={Boolean(selectedBracket.is_team)}
-          userRole={props.userRole}
+          userRole={userRole}
         />
       )}
     </>

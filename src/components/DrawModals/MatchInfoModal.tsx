@@ -13,7 +13,7 @@ import {
 import * as React from "react";
 import Slide from "@mui/material/Slide";
 import { TransitionProps } from "@mui/material/transitions";
-import { Close } from "@mui/icons-material";
+import { CheckCircle, Close, EmojiEvents } from "@mui/icons-material";
 import MatchDetailCard from "./MatchDetailCard";
 import MatchDetailEditCard from "./MatchDetailEditCard";
 import { useForm } from "react-hook-form";
@@ -460,50 +460,83 @@ export default function MatchInfoModal(
               </Typography>
             </Grid>
           ) : props.edit ? (
-            <Grid
-              container
-              justifyContent={"center"}
-              alignItems={"center"}
-              size={12}
-              p={2.5}
-              mt={3}
-              borderRadius={3}
-              bgcolor="action.hover"
-              border="1px solid"
-              borderColor="divider"
-              gap={3}
-            >
-              <Typography
-                variant="h6"
-                color="text.secondary"
-                sx={{ lineHeight: 1.7 }}
-              >
-                Vencedor:
-              </Typography>
+            <Grid size={12} p={2}>
+              <Stack spacing={0.5} mb={2.5} alignItems="center">
+                <Typography variant="h6" fontWeight={700}>
+                  Selecionar vencedor
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Escolha o lado vencedor. Clique novamente para limpar a
+                  seleção.
+                </Typography>
+              </Stack>
               <Grid container spacing={2}>
-                <Chip
-                  sx={{ p: 3, fontSize: 17 }}
-                  clickable
-                  onClick={() => {
-                    if (selectedWinner === "SHIRO") {
-                      setSelectedWinner("");
-                    } else setSelectedWinner("SHIRO");
-                  }}
-                  variant={selectedWinner === "SHIRO" ? "filled" : "outlined"}
-                  label={"SHIRO"}
-                ></Chip>
-                <Chip
-                  sx={{ p: 3, fontSize: 17 }}
-                  clickable
-                  onClick={() => {
-                    if (selectedWinner === "AKA") {
-                      setSelectedWinner("");
-                    } else setSelectedWinner("AKA");
-                  }}
-                  color="error"
-                  variant={selectedWinner === "AKA" ? "filled" : "outlined"}
-                  label={"AKA"}
-                ></Chip>
+                {(["SHIRO", "AKA"] as const).map((side) => {
+                  const isSelected = selectedWinner === side;
+                  const isAka = side === "AKA";
+
+                  return (
+                    <Grid key={side} size={{ xs: 12, sm: 6 }}>
+                      <Button
+                        fullWidth
+                        variant="outlined"
+                        aria-pressed={isSelected}
+                        onClick={() =>
+                          setSelectedWinner(isSelected ? "" : side)
+                        }
+                        sx={{
+                          minHeight: 112,
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 0.75,
+                          borderRadius: 2.5,
+                          borderWidth: isSelected ? 2 : 1,
+                          borderColor: isAka
+                            ? isSelected
+                              ? "error.main"
+                              : "error.light"
+                            : isSelected
+                              ? "text.primary"
+                              : "divider",
+                          color:
+                            isSelected && isAka
+                              ? "error.contrastText"
+                              : isAka
+                                ? "error.main"
+                                : "text.primary",
+                          bgcolor: isAka
+                            ? isSelected
+                              ? "error.main"
+                              : "background.paper"
+                            : isSelected
+                              ? "background.default"
+                              : "background.paper",
+                          "&:hover": {
+                            borderWidth: 2,
+                            borderColor: isAka ? "error.main" : "text.primary",
+                            bgcolor: isAka
+                              ? isSelected
+                                ? "error.dark"
+                                : "action.hover"
+                              : "action.hover",
+                          },
+                        }}
+                      >
+                        {isSelected ? (
+                          <CheckCircle fontSize="small" />
+                        ) : (
+                          <EmojiEvents fontSize="small" />
+                        )}
+                        <Typography variant="subtitle1" fontWeight={800}>
+                          {side}
+                        </Typography>
+                        {isSelected && (
+                          <Typography variant="caption">Selecionado</Typography>
+                        )}
+                      </Button>
+                    </Grid>
+                  );
+                })}
               </Grid>
             </Grid>
           ) : null}

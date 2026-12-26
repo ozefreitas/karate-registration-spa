@@ -20,16 +20,21 @@ import { useNavigate } from "react-router-dom";
 import { eventsHooks } from "../../hooks";
 import AddButton from "../Buttons/AddButton";
 import { EncounterOptions } from "../../config";
+import { useTranslation } from "react-i18next";
 
 export default function NextEventHomeComponent(
   props: Readonly<{ userRole: string }>,
 ) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const {
     data: nextCompData,
     isLoading: isNextCompLoading,
     error: nextCompError,
   } = eventsHooks.useFetchNextEventData();
+  const encounterOption = EncounterOptions.find(
+    (item) => item.value === nextCompData?.encounter_type,
+  );
 
   return (
     <Grid size={12}>
@@ -53,7 +58,7 @@ export default function NextEventHomeComponent(
                 <SportsMma sx={{ fontSize: 18 }} />
               </Grid>
               <Typography variant="h6" fontWeight={"bold"}>
-                Próximo Evento
+                {t("home.nextEvent")}
               </Typography>
             </Grid>
           }
@@ -67,13 +72,13 @@ export default function NextEventHomeComponent(
             <ListItem sx={{ m: 0 }}>
               <ListItemButton disabled sx={{ m: 0, pb: 0 }}>
                 <ListItemText
-                  primary={"Ocorreu um erro a procurar o próximo Evento."}
+                  primary={t("home.nextEventLoadError")}
                 />
               </ListItemButton>
             </ListItem>
           ) : nextCompData ? (
             <ListItem sx={{ m: 0, pb: 0 }}>
-              <Tooltip title={"Consultar"}>
+              <Tooltip title={t("home.view")}>
                 <span style={{ width: "100%" }}>
                   <ListItemButton
                     sx={{
@@ -120,10 +125,10 @@ export default function NextEventHomeComponent(
                               }
                               label={
                                 nextCompData?.is_open
-                                  ? "Inscrições Abertas"
+                                  ? t("home.registrationsOpen")
                                   : nextCompData?.is_retification
-                                    ? "Periodo Retificalções"
-                                    : "Inscrições Encerradas"
+                                    ? t("home.registrationsCorrection")
+                                    : t("home.registrationsClosed")
                               }
                             ></Chip>
                           ) : null}
@@ -135,17 +140,18 @@ export default function NextEventHomeComponent(
                           <Chip
                             size={"small"}
                             label={
-                              EncounterOptions.find(
-                                (item) =>
-                                  item.value === nextCompData?.encounter_type,
-                              )?.label
+                              encounterOption
+                                ? t(`home.encounter_${encounterOption.value}`, {
+                                    defaultValue: encounterOption.label,
+                                  })
+                                : undefined
                             }
                             variant="outlined"
                           ></Chip>
                           {nextCompData?.has_any_team ? (
                             <Chip
                               size={"small"}
-                              label="Equipas"
+                              label={t("home.teams")}
                               variant="outlined"
                             ></Chip>
                           ) : null}
@@ -159,7 +165,7 @@ export default function NextEventHomeComponent(
           ) : (
             <Grid container size={12} justifyContent={"center"} my={1}>
               <Typography variant="body2" color="textDisabled">
-                Não há Eventos disponíveis
+                {t("home.noEvents")}
               </Typography>
             </Grid>
           )}
@@ -175,14 +181,14 @@ export default function NextEventHomeComponent(
         >
           {props.userRole === "main_admin" ? (
             <AddButton
-              label="Adicionar"
+              label={t("home.add")}
               to="events/new_event/"
               size="small"
               borderless
             ></AddButton>
           ) : null}
           <InfoButton
-            label="Ver Todos"
+            label={t("home.viewAll")}
             to="events/"
             size="small"
             borderless

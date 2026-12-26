@@ -42,8 +42,10 @@ import { useAuth } from "../../access/GlobalAuthProvider";
 import InfoBaseModal from "../../components/base-modals/InfoBaseModal";
 import type { Users } from "../../openapi";
 import FormAccordion from "../../dashboard/FormAccordion";
+import { Trans, useTranslation } from "react-i18next";
 
 export default function MainSettingsPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const baseURL = import.meta.env.VITE_FRONTEND_URL || "http://localhost:5173";
@@ -250,7 +252,9 @@ export default function MainSettingsPage() {
         memberId: request.person.id,
         message:
           request.message === "" ? (
-            <Typography color="textDisabled">N/A</Typography>
+            <Typography color="textDisabled">
+              {t("adminSettings.requests.notAvailable")}
+            </Typography>
           ) : (
             <Button
               sx={{
@@ -268,13 +272,15 @@ export default function MainSettingsPage() {
                 handleClick(e, String(request.id), request.message!)
               }
             >
-              Ver
+              {t("adminSettings.requests.view")}
             </Button>
           ),
         fullName: request.person.full_name,
         reviewed_at:
           request.reviewed_at === null ? (
-            <Typography color="textDisabled">Por rever</Typography>
+            <Typography color="textDisabled">
+              {t("adminSettings.requests.pendingReview")}
+            </Typography>
           ) : (
             formatDateTime(request.reviewed_at!, "both")
           ),
@@ -289,8 +295,12 @@ export default function MainSettingsPage() {
               alignItems={"center"}
               justifyContent={"space-between"}
             >
-              <Chip color="error" label="Rejeitado" icon={<Block />}></Chip>
-              <Tooltip title="Remover">
+              <Chip
+                color="error"
+                label={t("adminSettings.requests.rejected")}
+                icon={<Block />}
+              ></Chip>
+              <Tooltip title={t("adminSettings.requests.remove")}>
                 <span>
                   <IconButton
                     onClick={() => {
@@ -307,8 +317,12 @@ export default function MainSettingsPage() {
             </Grid>
           ) : request.status === "approved" ? (
             <Grid container alignItems={"center"} justifyContent={"center"}>
-              <Chip color="success" label="Aprovado" icon={<ThumbUp />}></Chip>
-              <Tooltip title="Remover">
+              <Chip
+                color="success"
+                label={t("adminSettings.requests.approved")}
+                icon={<ThumbUp />}
+              ></Chip>
+              <Tooltip title={t("adminSettings.requests.remove")}>
                 <span>
                   <IconButton
                     onClick={() => {
@@ -325,7 +339,7 @@ export default function MainSettingsPage() {
             </Grid>
           ) : (
             <Grid>
-              <Tooltip arrow title="Aceitar">
+              <Tooltip arrow title={t("adminSettings.requests.accept")}>
                 <span>
                   <IconButton
                     onClick={() => {
@@ -341,7 +355,7 @@ export default function MainSettingsPage() {
                   </IconButton>
                 </span>
               </Tooltip>
-              <Tooltip arrow title="Rejeitar">
+              <Tooltip arrow title={t("adminSettings.requests.reject")}>
                 <span>
                   <IconButton
                     onClick={() => {
@@ -360,7 +374,7 @@ export default function MainSettingsPage() {
             </Grid>
           ),
       }));
-  }, [memberValidationRequestData]);
+  }, [memberValidationRequestData, t]);
 
   const openFile = (fileUrl: string) => {
     window.open(fileUrl, "_blank", "noopener,noreferrer");
@@ -375,7 +389,9 @@ export default function MainSettingsPage() {
         memberId: request.person.id,
         message:
           request.message === "" ? (
-            <Typography color="textDisabled">N/A</Typography>
+            <Typography color="textDisabled">
+              {t("adminSettings.requests.notAvailable")}
+            </Typography>
           ) : (
             <Button
               sx={{
@@ -393,13 +409,15 @@ export default function MainSettingsPage() {
                 handleClick(e, String(request.id), request.message!)
               }
             >
-              Ver
+              {t("adminSettings.requests.view")}
             </Button>
           ),
         fullName: request.person.full_name,
         reviewed_at:
           request.reviewed_at === null ? (
-            <Typography color="textDisabled">Por rever</Typography>
+            <Typography color="textDisabled">
+              {t("adminSettings.requests.pendingReview")}
+            </Typography>
           ) : (
             formatDateTime(request.reviewed_at!, "both")
           ),
@@ -411,7 +429,9 @@ export default function MainSettingsPage() {
           <Tooltip
             arrow
             title={
-              request.file === null ? "Ficheiro não disponível" : "Ver proposta"
+              request.file === null
+                ? t("adminSettings.requests.fileUnavailable")
+                : t("adminSettings.requests.viewProposal")
             }
           >
             <span>
@@ -435,8 +455,12 @@ export default function MainSettingsPage() {
               alignItems={"center"}
               justifyContent={"space-between"}
             >
-              <Chip color="error" label="Rejeitado" icon={<Block />}></Chip>
-              <Tooltip title="Remover">
+              <Chip
+                color="error"
+                label={t("adminSettings.requests.rejected")}
+                icon={<Block />}
+              ></Chip>
+              <Tooltip title={t("adminSettings.requests.remove")}>
                 <span>
                   <IconButton
                     onClick={() => {
@@ -453,8 +477,12 @@ export default function MainSettingsPage() {
             </Grid>
           ) : request.status === "approved" ? (
             <Grid container alignItems={"center"} justifyContent={"center"}>
-              <Chip color="success" label="Aprovado" icon={<ThumbUp />}></Chip>
-              <Tooltip title="Remover">
+              <Chip
+                color="success"
+                label={t("adminSettings.requests.approved")}
+                icon={<ThumbUp />}
+              ></Chip>
+              <Tooltip title={t("adminSettings.requests.remove")}>
                 <span>
                   <IconButton
                     onClick={() => {
@@ -471,7 +499,7 @@ export default function MainSettingsPage() {
             </Grid>
           ) : (
             <Grid>
-              <Tooltip arrow title="Aceitar">
+              <Tooltip arrow title={t("adminSettings.requests.accept")}>
                 <span>
                   <IconButton
                     onClick={() => {
@@ -487,7 +515,7 @@ export default function MainSettingsPage() {
                   </IconButton>
                 </span>
               </Tooltip>
-              <Tooltip arrow title="Rejeitar">
+              <Tooltip arrow title={t("adminSettings.requests.reject")}>
                 <span>
                   <IconButton
                     onClick={() => {
@@ -506,28 +534,42 @@ export default function MainSettingsPage() {
             </Grid>
           ),
       }));
-  }, [memberValidationRequestData]);
+  }, [memberValidationRequestData, t]);
 
   const getColumnMapping = (type: string) => {
-    const columnMapping = [{ key: "fullName", label: "Nome" }];
+    const columnMapping = [
+      { key: "fullName", label: t("adminSettings.requests.columns.name") },
+    ];
 
     if (type !== "exams") {
       columnMapping.push(
-        { key: "birthDate", label: "Data Nascimento" },
-        { key: "gender", label: "Género" },
+        {
+          key: "birthDate",
+          label: t("adminSettings.requests.columns.birthDate"),
+        },
+        { key: "gender", label: t("adminSettings.requests.columns.gender") },
       );
     }
     columnMapping.push(
-      { key: "username", label: "Clube" },
-      { key: "message", label: "Mensagem" },
-      { key: "created_at", label: "Criado" },
-      { key: "reviewed_at", label: "Revisto" },
+      { key: "username", label: t("adminSettings.requests.columns.club") },
+      { key: "message", label: t("adminSettings.requests.columns.message") },
+      { key: "created_at", label: t("adminSettings.requests.columns.created") },
+      {
+        key: "reviewed_at",
+        label: t("adminSettings.requests.columns.reviewed"),
+      },
     );
 
     if (type === "exams") {
-      columnMapping.push({ key: "file", label: "Ficheiro" });
+      columnMapping.push({
+        key: "file",
+        label: t("adminSettings.requests.columns.file"),
+      });
     }
-    columnMapping.push({ key: "actions", label: "Ações" });
+    columnMapping.push({
+      key: "actions",
+      label: t("adminSettings.requests.columns.actions"),
+    });
 
     return columnMapping;
   };
@@ -535,10 +577,8 @@ export default function MainSettingsPage() {
   return (
     <Grid>
       <PageInfoCard
-        description="Aqui poderá configurar esta plataforma, e da forma como é
-          apresentada para as contas associadas, assim como controlo sobre essas
-          mesmas contas, controlar a forma como quotas são criadas, entre outras coisas."
-        title="Administrador"
+        description={t("paymentManager.settings.adminDescription")}
+        title={t("paymentManager.settings.adminTitle")}
       ></PageInfoCard>
 
       {/* Tabs */}
@@ -567,9 +607,18 @@ export default function MainSettingsPage() {
           variant="fullWidth"
           textColor="inherit"
         >
-          <Tab value="accounts_manager" label="Gestor de Contas" />
-          <Tab value="payments_settings" label="Definições de Pagamentos" />
-          <Tab value="members_manager" label="Gestor de Membros" />
+          <Tab
+            value="accounts_manager"
+            label={t("paymentManager.settings.accountsTab")}
+          />
+          <Tab
+            value="payments_settings"
+            label={t("paymentManager.settings.paymentsTab")}
+          />
+          <Tab
+            value="members_manager"
+            label={t("paymentManager.settings.membersTab")}
+          />
         </Tabs>
       </Paper>
 
@@ -579,7 +628,7 @@ export default function MainSettingsPage() {
           {["main_admin", "single_admin", "superuser"].includes(
             user?.role ?? "",
           ) && (
-            <FormAccordion title="Contas associadas">
+            <FormAccordion title={t("adminSettings.accounts.title")}>
               <Grid size={12}>
                 {isChildAccountsLoading ? (
                   <Grid container justifyContent="center" py={2}>
@@ -593,10 +642,10 @@ export default function MainSettingsPage() {
                     p={2}
                   >
                     <Typography color="error">
-                      Não foi possível carregar as contas associadas.
+                      {t("adminSettings.accounts.loadError")}
                     </Typography>
                     <Button onClick={() => refetchChildAccounts()}>
-                      Tentar novamente
+                      {t("adminSettings.accounts.retry")}
                     </Button>
                   </Grid>
                 ) : childAccounts?.length ? (
@@ -607,28 +656,34 @@ export default function MainSettingsPage() {
                         divider={index < childAccounts.length - 1}
                         secondaryAction={
                           <Grid container spacing={1}>
-                            <Tooltip title="Detalhes de Conta">
+                            <Tooltip title={t("adminSettings.accounts.details")}>
                               <span>
                                 <IconButton
                                   color="info"
-                                  aria-label={`view account ${account.username}`}
+                                  aria-label={t(
+                                    "adminSettings.accounts.viewAccountAria",
+                                    { username: account.username },
+                                  )}
                                   onClick={() =>
                                     navigate(`/profile/detail/${account.id}/`)
                                   }
                                 >
-                                  <Visibility />
+                                  <Visibility fontSize="small" />
                                 </IconButton>
                               </span>
                             </Tooltip>
                             {user?.role === "main_admin" && (
-                              <Tooltip title="Remover Conta">
+                              <Tooltip title={t("adminSettings.accounts.remove")}>
                                 <span>
                                   <IconButton
                                     color="error"
-                                    aria-label={`remove account ${account.username}`}
+                                    aria-label={t(
+                                      "adminSettings.accounts.removeAccountAria",
+                                      { username: account.username },
+                                    )}
                                     onClick={() => setAccountToRemove(account)}
                                   >
-                                    <Delete />
+                                    <Delete fontSize="small" />
                                   </IconButton>
                                 </span>
                               </Tooltip>
@@ -642,7 +697,7 @@ export default function MainSettingsPage() {
                   </List>
                 ) : (
                   <Typography color="textDisabled" p={2}>
-                    Esta conta não tem contas associadas.
+                    {t("adminSettings.accounts.noAccounts")}
                   </Typography>
                 )}
               </Grid>
@@ -969,15 +1024,15 @@ export default function MainSettingsPage() {
           </FormCard> */}
 
           <FormCard
-            title="Pedidos de Recuperação de Password"
-            subheader="Selecione um pedido para inspecionar a conta e criar um link de reposição."
+            title={t("adminSettings.passwordRequests.title")}
+            subheader={t("adminSettings.passwordRequests.description")}
           >
             <Grid container size={12} spacing={2} p={{ xs: 1, sm: 2 }}>
               <Grid size={12}>
                 <TextField
                   color="warning"
                   variant="outlined"
-                  label="Conta a inspecionar"
+                  label={t("adminSettings.passwordRequests.inspectAccount")}
                   select
                   fullWidth
                   disabled={
@@ -994,7 +1049,7 @@ export default function MainSettingsPage() {
                         sx={{ color: "text.secondary" }}
                         value=""
                       >
-                        -- Selecionar conta --
+                        {t("adminSettings.passwordRequests.selectAccount")}
                       </MenuItem>,
                       ...requestingPasswordsData.map((item: any) => (
                         <MenuItem key={item.id} value={item.id}>
@@ -1015,15 +1070,15 @@ export default function MainSettingsPage() {
                   ) : (
                     <MenuItem disabled value="">
                       {isPasswordRequestsLoading
-                        ? "A carregar pedidos..."
-                        : "Sem pedidos disponíveis."}
+                        ? t("adminSettings.passwordRequests.loading")
+                        : t("adminSettings.passwordRequests.noRequests")}
                     </MenuItem>
                   )}
                 </TextField>
                 {!isPasswordRequestsLoading &&
                   !requestingPasswordsData?.length && (
                     <FormHelperText>
-                      Não existem pedidos pendentes de recuperação de password.
+                      {t("adminSettings.passwordRequests.noPending")}
                     </FormHelperText>
                   )}
               </Grid>
@@ -1048,7 +1103,7 @@ export default function MainSettingsPage() {
                               display="block"
                               mb={0.5}
                             >
-                              Conta
+                              {t("adminSettings.passwordRequests.account")}
                             </Typography>
                             <Typography variant="body1" fontWeight={700}>
                               {passwordRequestedDetails.username}
@@ -1061,7 +1116,7 @@ export default function MainSettingsPage() {
                               display="block"
                               mb={0.5}
                             >
-                              Email de recuperação
+                              {t("adminSettings.passwordRequests.recoveryEmail")}
                             </Typography>
                             <Typography
                               variant="body2"
@@ -1072,7 +1127,8 @@ export default function MainSettingsPage() {
                               }
                               sx={{ overflowWrap: "anywhere" }}
                             >
-                              {passwordRequestedDetails.email || "Não indicado"}
+                              {passwordRequestedDetails.email ||
+                                t("adminSettings.passwordRequests.notProvided")}
                             </Typography>
                           </Grid>
                           <Grid
@@ -1094,8 +1150,8 @@ export default function MainSettingsPage() {
                               }
                             >
                               {generatePasswordResetURL.isPending
-                                ? "A criar link..."
-                                : "Criar link"}
+                                ? t("adminSettings.passwordRequests.creatingLink")
+                                : t("adminSettings.passwordRequests.createLink")}
                             </Button>
                           </Grid>
                         </Grid>
@@ -1113,22 +1169,23 @@ export default function MainSettingsPage() {
                         }}
                       >
                         <Typography variant="subtitle1" fontWeight={700} mb={1}>
-                          Link de reposição criado
+                          {t("adminSettings.passwordRequests.linkCreated")}
                         </Typography>
                         <Typography
                           variant="body2"
                           color="text.secondary"
                           mb={2}
                         >
-                          Envie este link ao utilizador para que possa repor a
-                          palavra-passe.
+                          {t("adminSettings.passwordRequests.linkDescription")}
                         </Typography>
                         <Grid container spacing={1} alignItems="flex-start">
                           <Grid size={{ xs: 12, md: 10 }}>
                             <TextField
                               color="warning"
                               variant="outlined"
-                              label="Link para reposição de palavra-passe"
+                              label={t(
+                                "adminSettings.passwordRequests.linkLabel",
+                              )}
                               fullWidth
                               value={createdPasswordURL}
                               slotProps={{
@@ -1144,7 +1201,9 @@ export default function MainSettingsPage() {
                             container
                             alignItems="center"
                           >
-                            <Tooltip title="Copiar para a área de transferência">
+                            <Tooltip
+                              title={t("adminSettings.passwordRequests.copy")}
+                            >
                               <span>
                                 <Button
                                   fullWidth
@@ -1153,7 +1212,7 @@ export default function MainSettingsPage() {
                                   onClick={() => {
                                     copyToClipboard(createdPasswordURL);
                                     enqueueSnackbar(
-                                      "Copiado para área de transferência!",
+                                      t("adminSettings.passwordRequests.copied"),
                                       {
                                         variant: "success",
                                         anchorOrigin: {
@@ -1166,15 +1225,18 @@ export default function MainSettingsPage() {
                                     );
                                   }}
                                 >
-                                  Copiar
+                                  {t(
+                                    "adminSettings.passwordRequests.copyButton",
+                                  )}
                                 </Button>
                               </span>
                             </Tooltip>
                           </Grid>
                         </Grid>
                         <FormHelperText sx={{ mt: 1 }}>
-                          Este token é de uso único e expira após a reposição da
-                          palavra-passe ou ao fim de 3 dias.
+                          {t(
+                            "adminSettings.passwordRequests.tokenExpiration",
+                          )}
                         </FormHelperText>
                       </Paper>
                     </Grid>
@@ -1186,15 +1248,15 @@ export default function MainSettingsPage() {
         </Grid>
       ) : section === "payments_settings" ? (
         <Grid m={5}>
-          As quotas são criadas automaticamente no primeiro dia de setembro de
-          cada ano. <p></p>
-          Pode alterar aqui o montante pré-definido das quotas. Neste momento, a
-          todos os Clubes será pedido o mesmo valor. <p></p>
-          Ao serem criadas as quotas, cada Clube é automaticamente notificado.
+          {t("paymentManager.settings.annualSchedule")} <p></p>
+          {t("paymentManager.settings.defaultAmount")} <p></p>
+          {t("paymentManager.settings.notifyClubs")}
         </Grid>
       ) : isMemberValidationRequestsLoading ? null : (
         <Grid container spacing={2} size={12} mx={{ xs: 1, sm: 2, md: 4 }}>
-          <FormCard title="Verificação de Membros">
+          <FormCard
+            title={t("adminSettings.requests.memberVerificationTitle")}
+          >
             <Grid
               container
               size={12}
@@ -1203,7 +1265,7 @@ export default function MainSettingsPage() {
             >
               {requestsVerifyRows?.length === 0 ? (
                 <Typography color="textDisabled" py={2}>
-                  Não existem pedidos de verificação de membros.
+                  {t("adminSettings.requests.noMemberVerifications")}
                 </Typography>
               ) : (
                 <AllUseTable
@@ -1219,7 +1281,7 @@ export default function MainSettingsPage() {
               )}
             </Grid>
           </FormCard>
-          <FormCard title="Pedidos de Propostas a Exame">
+          <FormCard title={t("adminSettings.requests.examProposalTitle")}>
             <Grid
               container
               size={12}
@@ -1228,7 +1290,7 @@ export default function MainSettingsPage() {
             >
               {requestsExamsRows?.length === 0 ? (
                 <Typography color="textDisabled" py={2}>
-                  Não existem pedidos de propostas a exame.
+                  {t("adminSettings.requests.noExamProposals")}
                 </Typography>
               ) : (
                 <AllUseTable
@@ -1262,17 +1324,20 @@ export default function MainSettingsPage() {
       <InfoBaseModal
         isModalOpen={accountToRemove !== null}
         handleModalClose={() => setAccountToRemove(null)}
-        title="Remover conta"
+        title={t("adminSettings.accounts.removeTitle")}
         size="xs"
-        subheader="Esta ação não pode ser anulada."
-        chipName="Confirmação"
+        subheader={t("adminSettings.accounts.removeWarning")}
+        chipName={t("common.confirm")}
         confirmColor="error"
         disableConfirm={removeChildAccount.isPending}
         onSubmit={handleChildAccountRemoval}
       >
         <Typography variant="body2">
-          Tem a certeza de que pretende remover a conta{" "}
-          <strong>{accountToRemove?.username}</strong>?
+          <Trans
+            i18nKey="adminSettings.accounts.removeConfirmation"
+            values={{ username: accountToRemove?.username }}
+            components={{ account: <strong /> }}
+          />
         </Typography>
       </InfoBaseModal>
       <Popover

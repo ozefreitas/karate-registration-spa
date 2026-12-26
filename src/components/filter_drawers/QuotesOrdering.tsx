@@ -1,5 +1,6 @@
 import FilterDrawer from "./FilterDrawer";
 import QuotesOrderingContent from "./QuotesOrderingContent";
+import { useTranslation } from "react-i18next";
 
 export default function QuotesOrdering(
   props: Readonly<{
@@ -12,9 +13,10 @@ export default function QuotesOrdering(
     setOrderFields: any;
   }>,
 ) {
+  const { t } = useTranslation();
   return (
     <FilterDrawer
-      label="Ordem"
+      label={t("members.filters.ordering")}
       changedCount={props.changedCount}
       isLoading={props.isLoading}
     >

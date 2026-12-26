@@ -1,3 +1,4 @@
+import { useAuth } from "../../access/GlobalAuthProvider";
 import { useState, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import {
@@ -16,7 +17,8 @@ import { disciplinesHooks, eventsHooks } from "../../hooks";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import { formatDateTime } from "../../utils/utils";
 
-export default function CoachesPage(props: Readonly<{ userRole: string }>) {
+export default function CoachesPage() {
+  const { userRole } = useAuth();
   const { id: eventId } = useParams<{ id: string }>();
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
@@ -137,17 +139,17 @@ export default function CoachesPage(props: Readonly<{ userRole: string }>) {
           <AllUseTable
             type="Treinadores"
             data={registrationRows}
-            count={disciplinesData?.results[0].individuals.length!}
+            count={disciplinesData?.results[0].individuals.length ?? 0}
             discipline={disciplinesData?.results[0].id}
             columnsHeaders={columnMaping}
             actions
             selection={["main_admin", "superuser", "subed_club"].includes(
-              props.userRole,
+              userRole,
             )}
             deletable={["main_admin", "superuser", "subed_club"].includes(
-              props.userRole,
+              userRole,
             )}
-            userRole={props.userRole}
+            userRole={userRole}
           ></AllUseTable>
         )}
       </Grid>
@@ -168,7 +170,7 @@ export default function CoachesPage(props: Readonly<{ userRole: string }>) {
         isModalOpen={isModalOpen}
         handleModalClose={handleModalClose}
         eventData={singleEventData}
-        disciplineId={String(disciplinesData?.results[0].id!)}
+        disciplineId={String(disciplinesData?.results[0].id ?? "")}
       ></CoachesModal>
     </>
   );

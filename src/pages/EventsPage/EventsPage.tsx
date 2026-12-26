@@ -1,3 +1,4 @@
+import { useAuth } from "../../access/GlobalAuthProvider";
 import {
   Card,
   CardContent,
@@ -40,8 +41,14 @@ import { useForm } from "react-hook-form";
 import Calendar from "../../components/Callendars/Calendar";
 import { useNavigate } from "react-router-dom";
 import { getFullDate } from "../../utils/utils";
+import { useTranslation } from "react-i18next";
 
-export default function EventsPage(props: Readonly<{ userRole: string }>) {
+export default function EventsPage() {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.resolvedLanguage?.startsWith("en")
+    ? "en-US"
+    : "pt-PT";
+  const { userRole } = useAuth();
   const navigate = useNavigate();
   const [query, setQuery] = useState<string>("");
   const [debouncedQuery, setDebouncedQuery] = useState<string>("");
@@ -107,17 +114,17 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
   const [orderFields, setOrderFields] = useState([
     {
       key: "name",
-      label: "Nome",
+      label: "events.list.name",
       options: ["name", "-name"],
     },
     {
       key: "event_date",
-      label: "Data",
+      label: "events.list.eventDate",
       options: ["event_date", "-event_date"],
     },
     {
       key: "start_registration",
-      label: "Início de inscrições",
+      label: "events.list.startRegistration",
       options: ["start_registration", "-start_registration"],
     },
   ]);
@@ -145,49 +152,38 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
     undefined,
     undefined,
     filtersWatch("isOngoing") === false ? undefined : true,
-    // props.userRole === "technician" ? true : undefined,
+    // userRole === "technician" ? true : undefined,
     currentView === "list",
     debouncedQuery,
   );
 
   const infoCard: ReactNode =
-    props.userRole === "free_club" ? (
-      <>
-        Aqui poderá consultar todos os Eventos que se encontram abertos a
-        receber inscrições, ou que se irão realizar dentro dos próximos 7 dias.
-        <p></p>Consultando cada cartão de Evento, pode observar toda a
-        informação relevante sobre esse Evento, assim como os passos para
-        inscrever os seus Membros.
-      </>
-    ) : props.userRole === "technician" ? (
-      <>A lista de Eventos que estão a decorrer neste momento (hoje).</>
-    ) : (
-      <>
-        Aqui poderá consultar todos os Eventos disponíveis no momento. Mais
-        tarde será também possível ver Estágios e outras provas de interesse.{" "}
-        <p></p> Consultando cada cartão de Evento, pode observar toda a
-        informação relevante sobre esse Evento, assim como os passos para
-        inscrever os seus Membros.
-      </>
-    );
+    userRole === "free_club"
+      ? t("events.list.freeClubDescription")
+      : userRole === "technician"
+        ? t("events.list.technicianDescription")
+        : t("events.list.description");
 
   const canAddEvents = [
     "main_admin",
     "superuser",
     "single_admin",
     "subed_club",
-  ].includes(props.userRole);
-  const canManageEvents = props.userRole !== "technician";
+  ].includes(userRole);
+  const canManageEvents = userRole !== "technician";
   const canSwitchEventView =
-    props.userRole !== "technician" && props.userRole !== undefined;
-  const canViewCalendar = canSwitchEventView && props.userRole !== "free_club";
+    userRole !== "technician" && userRole !== undefined;
+  const canViewCalendar = canSwitchEventView && userRole !== "free_club";
   const showEventSearch = canManageEvents && currentView === "list";
 
   return (
     <>
-      <PageInfoCard description={infoCard} title="Eventos"></PageInfoCard>
+      <PageInfoCard
+        description={infoCard}
+        title={t("events.list.title")}
+      ></PageInfoCard>
       <Grid container size={12} m={{ xs: 1, sm: 2, md: 4 }} mt={0}>
-        {eventsError || props.userRole === "technician" ? null : (
+        {eventsError || userRole === "technician" ? null : (
           <Grid
             size={12}
             container
@@ -202,12 +198,12 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
                 <Grid sx={{ display: { xs: "none", sm: "flex" } }}>
                   <AddButton
                     borderless
-                    label="Adicionar"
+                    label={t("events.list.add")}
                     to="new_event/"
                   ></AddButton>
                 </Grid>
                 <Grid sx={{ display: { xs: "flex", sm: "none" } }}>
-                  <Tooltip placement="top" title="Adicionar">
+                  <Tooltip placement="top" title={t("events.list.add")}>
                     <IconButton
                       onClick={() => navigate("new_event/")}
                       sx={{
@@ -217,7 +213,7 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
                         "&:hover": { bgcolor: "#2e7d32" },
                       }}
                       color="success"
-                      aria-label="Adicionar evento"
+                      aria-label={t("events.list.add")}
                     >
                       <Add sx={{ color: "white" }} />
                     </IconButton>
@@ -238,7 +234,7 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
                     fullWidth
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Nome do Evento/Descrição/Localização..."
+                    placeholder={t("events.list.searchPlaceholder")}
                     variant="outlined"
                     size="small"
                     sx={{
@@ -264,7 +260,7 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
                             <IconButton
                               onClick={() => setQuery("")}
                               edge="end"
-                              aria-label="remove event query"
+                              aria-label={t("events.list.clearSearch")}
                             >
                               <Clear color="error"></Clear>
                             </IconButton>
@@ -306,10 +302,10 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
                 ) : null}
                 {canSwitchEventView ? (
                   <Grid container spacing={1} alignItems="center">
-                    <Tooltip placement="top" title="Vista de Lista">
+                    <Tooltip placement="top" title={t("events.list.listView")}>
                       <span>
                         <Button
-                          aria-label="Vista de lista"
+                          aria-label={t("events.list.listView")}
                           aria-pressed={currentView === "list"}
                           sx={{
                             width: 38,
@@ -340,10 +336,13 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
                       </span>
                     </Tooltip>
                     {canViewCalendar ? (
-                      <Tooltip placement="top" title="Vista de Calendário">
+                      <Tooltip
+                        placement="top"
+                        title={t("events.list.calendarView")}
+                      >
                         <span>
                           <Button
-                            aria-label="Vista de calendário"
+                            aria-label={t("events.list.calendarView")}
                             aria-pressed={currentView === "calendar"}
                             sx={{
                               width: 38,
@@ -387,7 +386,7 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
         ) : eventsError && currentView === "list" ? (
           <Grid my={3} container justifyContent="center" size={12}>
             <ListItem sx={{ textAlign: "center" }}>
-              <ListItemText primary="Ocorreu um erro ao encontrar os Eventos disponíveis, tente mais tarde ou contacte um administrador."></ListItemText>
+              <ListItemText primary={t("events.list.loadError")}></ListItemText>
             </ListItem>
             <Button
               onClick={() => {
@@ -397,7 +396,7 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
                 refetch();
               }}
             >
-              Refrescar
+              {t("events.list.refresh")}
             </Button>
           </Grid>
         ) : eventsData?.count === 0 && currentView === "list" ? (
@@ -417,7 +416,7 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
             >
               <SportsMma color="disabled" />
               <Typography variant="body2" color="textDisabled">
-                Não foram encontrados Eventos.
+                {t("events.list.noResults")}
               </Typography>
             </CardContent>
           </Card>
@@ -429,7 +428,9 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
               mb={1}
               sx={{ color: "text.secondary" }}
             >
-              {eventsData?.count} Evento(s).
+              {t("events.list.eventCount", {
+                count: eventsData?.count ?? 0,
+              })}
             </Typography>
             {eventsData?.results.map((comp, index: number) => (
               <Grid size={12} key={index} px={{ xs: 0.5, sm: 1, md: 0 }} py={1}>
@@ -510,15 +511,17 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
                           >
                             <Grid size={{ xs: 12, md: 6 }}>
                               <CompInfoToolTip
-                                title="Dia do Evento"
-                                text={comp.event_date}
+                                title={t("events.list.day")}
+                                text={new Date(
+                                  `${comp.event_date}T00:00:00`,
+                                ).toLocaleDateString(dateLocale)}
                                 icon={<Today />}
                               ></CompInfoToolTip>
                             </Grid>
                             <Grid size={{ xs: 12, md: 6 }}>
                               {comp.has_registrations ? (
                                 <CompInfoToolTip
-                                  title="Número de Inscritos"
+                                  title={t("events.list.registrationCount")}
                                   text={comp.number_registrations.toString()}
                                   icon={<HowToReg />}
                                 ></CompInfoToolTip>
@@ -532,15 +535,15 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
                           >
                             <Grid size={{ xs: 12, md: 6 }}>
                               <CompInfoToolTip
-                                title="Estado"
+                                title={t("events.list.status")}
                                 text={
                                   comp.event_date < getFullDate()
-                                    ? "Realizado"
+                                    ? t("events.list.completed")
                                     : comp.is_open || comp.is_retification
-                                      ? "Inscrições em Progresso"
+                                      ? t("events.list.registrationsInProgress")
                                       : comp.is_closed
-                                        ? "Inscrições Encerradas"
-                                        : "Por Iniciar"
+                                        ? t("events.list.registrationsClosed")
+                                        : t("events.list.notStarted")
                                 }
                                 icon={<AccessTime />}
                               ></CompInfoToolTip>
@@ -548,8 +551,8 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
                             <Grid size={{ xs: 12, md: 6 }}>
                               {comp.has_any_team ? (
                                 <CompInfoToolTip
-                                  title="Equipas"
-                                  text="Disponíveis"
+                                  title={t("events.list.teams")}
+                                  text={t("events.list.available")}
                                   icon={<Groups />}
                                 ></CompInfoToolTip>
                               ) : null}
@@ -557,7 +560,7 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
                           </Grid>
                           <Grid size={12}>
                             <CompInfoToolTip
-                              title="Localização"
+                              title={t("events.list.location")}
                               text={comp.location}
                               icon={<LocationPin />}
                             ></CompInfoToolTip>
@@ -570,7 +573,10 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
                           size={{ xs: 12, md: 1.5 }}
                           pt={{ xs: 1, md: 0 }}
                         >
-                          <Tooltip placement="top" title="Ir para">
+                          <Tooltip
+                            placement="top"
+                            title={t("events.list.goTo")}
+                          >
                             <span>
                               <IconButton
                                 sx={{
@@ -603,7 +609,7 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
           </Grid>
         ) : null}
         {currentView === "calendar" &&
-        ![undefined, "free_club"].includes(props.userRole) ? (
+        ![undefined, "free_club"].includes(userRole) ? (
           <Calendar
             filters={filtersWatch}
             resetFilters={filtersReset}
@@ -613,7 +619,7 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
           mt={1}
           container
           justifyContent={
-            props.userRole === "main_admin" ? "space-between" : "flex-end"
+            userRole === "main_admin" ? "space-between" : "flex-end"
           }
           alignItems="center"
           size={12}
@@ -624,7 +630,7 @@ export default function EventsPage(props: Readonly<{ userRole: string }>) {
           currentView === "calendar" ? null : (
             <Grid size={12} mt={3} container justifyContent={"center"}>
               <Pagination
-                count={Math.ceil(eventsData?.count! / 5)}
+                count={Math.ceil((eventsData?.count ?? 0) / 5)}
                 page={page}
                 onChange={handleChange}
                 color="primary"

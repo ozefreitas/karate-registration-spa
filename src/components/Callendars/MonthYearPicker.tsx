@@ -11,6 +11,7 @@ import {
   Grid,
 } from "@mui/material";
 import { MonthOptions } from "../../config";
+import { useTranslation } from "react-i18next";
 import {
   Close,
   ChevronLeft,
@@ -33,6 +34,8 @@ export default function MonthYearPicker({
   currentYear,
   onConfirm,
 }: Readonly<MonthYearPickerProps>) {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.resolvedLanguage?.startsWith("en") ? "en-US" : "pt-PT";
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
   const [selectedYear, setSelectedYear] = useState(currentYear);
 
@@ -86,13 +89,14 @@ export default function MonthYearPicker({
               <CalendarMonth sx={{ fontSize: 25 }} />
             </Box>
             <Typography variant="h5" fontWeight={700} sx={{ color: "#1a1a1a" }}>
-              Selecionar Mês e Ano
+              {t("events.calendar.selectMonthYear")}
             </Typography>
           </Grid>
           <IconButton
             size="small"
             color="error"
             onClick={handleClose}
+            aria-label={t("common.close")}
             sx={{ color: "#9e9e9e" }}
           >
             <Close fontSize="small" />
@@ -112,6 +116,7 @@ export default function MonthYearPicker({
           <IconButton
             size="small"
             onClick={() => setSelectedYear((y) => y - 1)}
+            aria-label={t("events.calendar.previousYear")}
             sx={{ bgcolor: "#f5f5f5", "&:hover": { bgcolor: "#eeeeee" } }}
           >
             <ChevronLeft fontSize="small" />
@@ -124,6 +129,7 @@ export default function MonthYearPicker({
           <IconButton
             size="small"
             onClick={() => setSelectedYear((y) => y + 1)}
+            aria-label={t("events.calendar.nextYear")}
             sx={{ bgcolor: "#f5f5f5", "&:hover": { bgcolor: "#eeeeee" } }}
           >
             <ChevronRight fontSize="small" />
@@ -163,7 +169,9 @@ export default function MonthYearPicker({
                     },
                   }}
                 >
-                  {month.label.slice(0, 3)}
+                  {new Date(2024, month.value - 1, 1)
+                    .toLocaleString(dateLocale, { month: "short" })
+                    .replace(".", "")}
                 </Box>
               </Grid>
             );
@@ -175,7 +183,7 @@ export default function MonthYearPicker({
         sx={{ px: 2.5, p: 2.5, gap: 3, borderTop: "1px solid #eeeeee" }}
       >
         <Button onClick={handleClose} disableElevation sx={{}}>
-          Cancelar
+          {t("events.calendar.cancel")}
         </Button>
         <Button
           onClick={handleConfirm}
@@ -185,7 +193,7 @@ export default function MonthYearPicker({
             px: 2,
           }}
         >
-          Confirmar
+          {t("events.calendar.confirm")}
         </Button>
       </DialogActions>
     </Dialog>

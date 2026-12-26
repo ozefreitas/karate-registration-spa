@@ -1,6 +1,7 @@
 import { Typography, Grid } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
+import { useTranslation } from "react-i18next";
 
 export default function WeightConfirmModal(
   props: Readonly<{
@@ -10,6 +11,7 @@ export default function WeightConfirmModal(
   }>,
 ) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   return (
     <InfoBaseModal
@@ -17,13 +19,13 @@ export default function WeightConfirmModal(
       handleModalClose={() => {
         props.handleModalClose();
       }}
-      title="Novo peso adicionado"
+      title={t("members.requests.weightAdded")}
       onSubmit={() => navigate(`/events/${props.id}/individuals/`)}
       size="sm"
     >
       <Grid px={2}>
         <Typography>
-          Peso adicionado com sucesso. Deseja voltar à página de Inscrições?
+          {t("members.requests.weightAddedSuccess")}
         </Typography>
       </Grid>
     </InfoBaseModal>

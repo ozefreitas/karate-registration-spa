@@ -1,16 +1,18 @@
 import { Check, Close } from "@mui/icons-material";
 import Chip from "@mui/material/Chip";
 import { alpha } from "@mui/material/styles";
+import { useTranslation } from "react-i18next";
 
 export default function BooleanStatusChip({
   enabled,
 }: Readonly<{ enabled: boolean }>) {
+  const { t } = useTranslation();
   return (
     <Chip
       size="small"
       variant="outlined"
       icon={enabled ? <Check /> : <Close />}
-      label={enabled ? "Sim" : "Não"}
+      label={enabled ? t("common.yes") : t("common.no")}
       sx={(theme) => {
         const statusColor = enabled
           ? theme.palette.success

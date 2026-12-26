@@ -10,6 +10,7 @@ import {
 import { monthlyPaymentsHooks } from "../../hooks";
 import { Controller, useForm } from "react-hook-form";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
+import { useTranslation } from "react-i18next";
 
 export default function CreateMemberPaymentPlanModal(
   props: Readonly<{
@@ -17,6 +18,7 @@ export default function CreateMemberPaymentPlanModal(
     handleClose: any;
   }>,
 ) {
+  const { t } = useTranslation();
   const createMemberMonthlyPaymentConfig =
     monthlyPaymentsHooks.useCreateMemberMonthlyPaymentPlan();
 
@@ -36,7 +38,8 @@ export default function CreateMemberPaymentPlanModal(
 
   const onSubmit = (data: any) => {
     if (data.name === "") {
-      setError("name", { message: "Este campo é obrigatório" });
+      setError("name", { message: t("members.payments.required") });
+      return;
     }
     createMemberMonthlyPaymentConfig.mutate(data, {
       onSuccess: () => props.handleClose(),
@@ -45,19 +48,17 @@ export default function CreateMemberPaymentPlanModal(
 
   return (
     <InfoBaseModal
-    size="sm"
+      size="sm"
       isModalOpen={props.isOpen}
       handleModalClose={() => {
         props.handleClose();
         reset();
       }}
-      title="Criar novo plano de pagamento"
+      title={t("members.payments.createPlanTitle")}
       onSubmit={handleSubmit(onSubmit)}
     >
       <Grid container direction={"column"} spacing={2} mx={2}>
-        <Typography>
-          Insira o nome (descritivo) do novo plano, e montante respetivo.
-        </Typography>
+        <Typography>{t("members.payments.createPlanDescription")}</Typography>
         <Grid>
           <Controller
             name="name"
@@ -66,7 +67,7 @@ export default function CreateMemberPaymentPlanModal(
               <TextField
                 color="warning"
                 variant={"outlined"}
-                label="Nome"
+                label={t("members.payments.planName")}
                 fullWidth
                 required
                 {...field}
@@ -87,7 +88,7 @@ export default function CreateMemberPaymentPlanModal(
               <TextField
                 color="warning"
                 variant={"outlined"}
-                label="Montante"
+                label={t("members.payments.amount")}
                 type="number"
                 slotProps={{
                   htmlInput: {
@@ -116,15 +117,14 @@ export default function CreateMemberPaymentPlanModal(
                 variant="standard"
               >
                 <FormLabel sx={{ mb: 1, fontSize: 13 }}>
-                  Selecione este campo caso deseje que este plano se torne o
-                  padrão aquando da criação automática de quotas.
+                  {t("members.payments.defaultPlanInstruction")}
                 </FormLabel>
                 <FormControlLabel
-                  sx={{ m:0, justifyContent: "flex-end" }}
+                  sx={{ m: 0, justifyContent: "flex-end" }}
                   labelPlacement="start"
                   label={
                     <Typography sx={{ fontSize: 12, pr: 2 }}>
-                      Tornar padrão:
+                      {t("members.payments.makeDefault")}
                     </Typography>
                   }
                   control={

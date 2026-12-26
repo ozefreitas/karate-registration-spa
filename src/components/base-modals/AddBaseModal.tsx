@@ -1,6 +1,7 @@
 import { Button, type ButtonProps } from "@mui/material";
 import * as React from "react";
 import SearchBaseComponent from "./SearchBaseComponent";
+import { useTranslation } from "react-i18next";
 
 export default function AddBaseModal(
   props: Readonly<{
@@ -21,6 +22,8 @@ export default function AddBaseModal(
     size?: "xs" | "sm" | "md" | "lg" | "xl";
   }>,
 ) {
+  const { t } = useTranslation();
+
   return (
     <SearchBaseComponent
       isModalOpen={props.isModalOpen}
@@ -41,7 +44,7 @@ export default function AddBaseModal(
             onClick={props.onSubmit}
             disabled={props.disableSubmit}
           >
-            {props.submitLabel ?? "Adicionar"}
+            {props.submitLabel ?? t("common.add")}
           </Button>
         )
       }

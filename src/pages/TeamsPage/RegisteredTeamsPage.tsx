@@ -1,3 +1,4 @@
+import { useAuth } from "../../access/GlobalAuthProvider";
 import {
   Box,
   Button,
@@ -22,9 +23,8 @@ import { useState } from "react";
 import CategoriesReadOnlyModal from "../../components/Categories/CategoriesReadOnlyModal";
 import NewTeamPageModal from "./NewTeamPageModal";
 
-export default function RegisteredTeamsPage(
-  props: Readonly<{ userRole: string }>,
-) {
+export default function RegisteredTeamsPage() {
+  const { userRole } = useAuth();
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [disciplineToDuplicate, setDisciplineToDuplicate] =
     useState<string>("");
@@ -234,7 +234,7 @@ export default function RegisteredTeamsPage(
                     ) : null}
                     {singleEventData !== undefined &&
                     singleEventData.event_date < getFullDate() &&
-                    ["superuser", "subed_club"].includes(props.userRole) &&
+                    ["superuser", "subed_club"].includes(userRole) &&
                     disciplineTeams.length !== 0 ? (
                       <Grid size={1}>
                         <Tooltip title="Copiar Inscrições">
@@ -263,7 +263,7 @@ export default function RegisteredTeamsPage(
                   actions
                   selection
                   deletable
-                  userRole={props.userRole}
+                  userRole={userRole}
                 ></AllUseTable>
                 <Grid container justifyContent="flex-end" m={2}>
                   <Button
@@ -309,7 +309,7 @@ export default function RegisteredTeamsPage(
           disciplineData={disciplinesData?.results.find(
             (disicpline: any) => disicpline.name === disciplineToDuplicate,
           )}
-          eventName={singleEventData?.name!}
+          eventName={singleEventData?.name ?? ""}
         ></DuplicateRegistrationsModal>
       )}
       {currentDiscipline === "" ? null : (

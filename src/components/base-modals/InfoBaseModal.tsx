@@ -15,6 +15,7 @@ import * as React from "react";
 import Slide from "@mui/material/Slide";
 import { TransitionProps } from "@mui/material/transitions";
 import { Close } from "@mui/icons-material";
+import { useTranslation } from "react-i18next";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -40,6 +41,8 @@ export default function InfoBaseModal(
     confirmColor?: ButtonProps["color"];
   }>,
 ) {
+  const { t } = useTranslation();
+
   return (
     <Dialog
       fullWidth
@@ -128,7 +131,7 @@ export default function InfoBaseModal(
               },
             }}
           >
-            Voltar
+            {t("common.back")}
           </Button>
           {!props.hideConfirm && (
             <Button
@@ -143,7 +146,7 @@ export default function InfoBaseModal(
                 },
               }}
             >
-              Confirmar
+              {t("common.confirm")}
             </Button>
           )}
         </Stack>

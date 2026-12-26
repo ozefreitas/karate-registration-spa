@@ -12,6 +12,7 @@ import { Controller } from "react-hook-form";
 import type { Dispatch, SetStateAction } from "react";
 import { notificationOrderingOptions } from "../../dashboard/filters";
 import FilterDrawer from "./FilterDrawer";
+import { useTranslation } from "react-i18next";
 
 type OrderField = {
   key: string;
@@ -29,6 +30,7 @@ export default function NotificationsOrdering(
     setOrderFields: Dispatch<SetStateAction<OrderField[]>>;
   }>,
 ) {
+  const { t } = useTranslation();
   const moveField = (index: number, direction: -1 | 1) => {
     const targetIndex = index + direction;
     if (targetIndex < 0 || targetIndex >= props.orderFields.length) return;
@@ -43,13 +45,13 @@ export default function NotificationsOrdering(
 
   return (
     <FilterDrawer
-      label="Ordem"
+      label={t("notifications.ordering.title")}
       changedCount={props.changedCount}
       isLoading={props.isLoading}
     >
       <List sx={{ p: 1, pr: 2, mt: 2 }}>
         <Typography variant="h6" pl={2}>
-          Ordenação
+          {t("notifications.ordering.heading")}
         </Typography>
         <Grid
           container
@@ -78,7 +80,7 @@ export default function NotificationsOrdering(
                       {...field}
                       color="warning"
                       variant="outlined"
-                      label={item.label}
+                      label={t(item.label)}
                       fullWidth
                       select
                       sx={{
@@ -93,12 +95,20 @@ export default function NotificationsOrdering(
                       size="small"
                       onChange={(event) => field.onChange(event.target.value)}
                     >
-                      <MenuItem value="">-- Selecionar --</MenuItem>
+                      <MenuItem value="">
+                        {t("notifications.ordering.select")}
+                      </MenuItem>
                       {notificationOrderingOptions
                         .filter((option) => item.options.includes(option.value))
                         .map((option) => (
                           <MenuItem key={option.value} value={option.value}>
-                            {option.label}
+                            {t(
+                              option.value === "-created_at"
+                                ? "notifications.ordering.descendingDefault"
+                                : option.value.startsWith("-")
+                                  ? "notifications.ordering.descending"
+                                  : "notifications.ordering.ascending",
+                            )}
                           </MenuItem>
                         ))}
                     </TextField>
@@ -108,7 +118,9 @@ export default function NotificationsOrdering(
               <Grid size={2} container justifyContent="center">
                 <IconButton
                   size="small"
-                  aria-label={`Mover ${item.label} para cima`}
+                  aria-label={t("notifications.ordering.moveUp", {
+                    field: t(item.label),
+                  })}
                   disabled={index === 0}
                   onClick={() => moveField(index, -1)}
                 >
@@ -118,7 +130,9 @@ export default function NotificationsOrdering(
               <Grid size={2} container justifyContent="center">
                 <IconButton
                   size="small"
-                  aria-label={`Mover ${item.label} para baixo`}
+                  aria-label={t("notifications.ordering.moveDown", {
+                    field: t(item.label),
+                  })}
                   disabled={index === props.orderFields.length - 1}
                   onClick={() => moveField(index, 1)}
                 >
@@ -137,7 +151,7 @@ export default function NotificationsOrdering(
           variant="contained"
           disabled={props.changedCount === 0}
         >
-          Limpar
+          {t("notifications.filters.clear")}
         </Button>
       </Grid>
     </FilterDrawer>

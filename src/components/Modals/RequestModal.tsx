@@ -14,6 +14,7 @@ import { membersHooks } from "../../hooks";
 import { RequestTypeEnum } from "../../openapi";
 import { ColoredIconBox } from "../icon-utils/boxes";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
+import { useTranslation } from "react-i18next";
 
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
@@ -35,6 +36,7 @@ export default function RequestModal(
     requestType: RequestTypeEnum;
   }>,
 ) {
+  const { t } = useTranslation();
   const [requestText, setRequestText] = useState("");
   const [selectedFile, setSelectedFile] = useState<File>();
   const createMemberValidationRequest =
@@ -52,17 +54,17 @@ export default function RequestModal(
 
   const title =
     props.requestType === "exams"
-      ? "Pedido de Proposta de Exame"
+        ? t("members.requests.examTitle")
       : props.requestType === "verify"
-        ? "Pedido de Validação de Membro"
-        : "Pedido Geral";
+          ? t("members.requests.validationTitle")
+          : t("members.requests.generalTitle");
 
   const subheader =
     props.requestType === "exams"
-      ? "Envie a proposta assinada e uma mensagem ao administrador."
+        ? t("members.requests.examDescription")
       : props.requestType === "verify"
-        ? "Peça ao administrador para validar os dados deste membro."
-        : "Escreva uma mensagem para enviar ao administrador.";
+          ? t("members.requests.validationDescription")
+          : t("members.requests.generalDescription");
 
   return (
     <InfoBaseModal
@@ -78,20 +80,16 @@ export default function RequestModal(
         {props.requestType === "verify" ? (
           <>
             <Typography color="text.secondary">
-              A validação torna este membro parte integrante da lista oficial.
-              Confirme que os dados estão corretos, pois alguns campos sensíveis
-              não poderão ser alterados após a validação.
+              {t("members.requests.validationDetails")}
             </Typography>
             <Typography color="text.secondary">
-              Use a mensagem para partilhar qualquer informação relevante com o
-              administrador.
+              {t("members.requests.messageAdmin")}
             </Typography>
           </>
         ) : props.requestType === "exams" ? (
           <>
             <Typography color="text.secondary">
-              Anexe o ficheiro da proposta de exame assinado pelos responsáveis
-              do clube.
+              {t("members.requests.attachProposal")}
             </Typography>
             {selectedFile ? (
               <Box
@@ -127,12 +125,14 @@ export default function RequestModal(
                       {selectedFile.name}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                      Tamanho: {selectedFile.size} bytes
+                      {t("members.requests.fileSize", {
+                        size: selectedFile.size,
+                      })}
                     </Typography>
                   </Box>
                 </Stack>
                 <IconButton
-                  aria-label="Remover ficheiro"
+                  aria-label={t("members.requests.removeFile")}
                   onClick={() => setSelectedFile(undefined)}
                 >
                   <Delete color="error" />
@@ -145,7 +145,7 @@ export default function RequestModal(
                 startIcon={<CloudUpload />}
                 sx={{ alignSelf: "flex-start" }}
               >
-                Escolher ficheiro
+                {t("members.requests.chooseFile")}
                 <VisuallyHiddenInput
                   type="file"
                   onChange={(event) => {
@@ -158,20 +158,19 @@ export default function RequestModal(
               </Button>
             )}
             <Typography color="text.secondary">
-              Pode acrescentar uma mensagem com informação complementar à
-              proposta.
+              {t("members.requests.additionalProposalInfo")}
             </Typography>
           </>
         ) : (
           <Typography color="text.secondary">
-            Escreva a mensagem que pretende enviar ao administrador.
+            {t("members.requests.generalDescription")}
           </Typography>
         )}
         <Grid container>
           <TextField
             color="warning"
             variant="outlined"
-            label="Mensagem"
+            label={t("members.requests.messageLabel")}
             fullWidth
             multiline
             maxRows={4}

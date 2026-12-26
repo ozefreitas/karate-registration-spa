@@ -11,6 +11,7 @@ import {
 import { Controller } from "react-hook-form";
 import { memberOrderingOptions } from "../../../dashboard/filters";
 import { ArrowUpward, ArrowDownward } from "@mui/icons-material";
+import { useTranslation } from "react-i18next";
 
 export default function MemberOrderingContent(
   props: Readonly<{
@@ -21,6 +22,7 @@ export default function MemberOrderingContent(
     setOrderFields: any;
   }>,
 ) {
+  const { t } = useTranslation();
   const moveUp = (index: number) => {
     if (index === 0) return;
     const updated = [...props.orderFields];
@@ -39,7 +41,7 @@ export default function MemberOrderingContent(
     <>
       <List sx={{ p: 1, pr: 2, mt: 2 }}>
         <Typography variant="h6" pl={2}>
-          Ordenação
+          {t("members.filters.sortBy")}
         </Typography>
         <Grid
           container
@@ -60,7 +62,7 @@ export default function MemberOrderingContent(
                     <TextField
                       color="warning"
                       variant="outlined"
-                      label={item.label}
+                      label={t(item.label)}
                       fullWidth
                       select
                       size="small"
@@ -78,13 +80,17 @@ export default function MemberOrderingContent(
                       onChange={(e) => field.onChange(e.target.value)}
                     >
                       <MenuItem sx={{ color: "lightgrey" }} value="">
-                        -- Selecionar --
+                        {t("members.filters.select")}
                       </MenuItem>
                       {memberOrderingOptions
                         .filter((opt) => item.options.includes(opt.value))
                         .map((opt) => (
                           <MenuItem key={opt.value} value={opt.value}>
-                            {opt.label}
+                            {t(
+                              opt.label === "Ascendente"
+                                ? "members.filters.ascending"
+                                : "members.filters.descending",
+                            )}
                           </MenuItem>
                         ))}
                     </TextField>
@@ -134,7 +140,7 @@ export default function MemberOrderingContent(
           variant="contained"
           disabled={props.changedCount === 0}
         >
-          Limpar
+          {t("members.filters.clear")}
         </Button>
       </Grid>
     </>

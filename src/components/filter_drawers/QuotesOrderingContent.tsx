@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import { Controller } from "react-hook-form";
 import { quotesOrderingOptions } from "../../dashboard/filters";
+import { useTranslation } from "react-i18next";
 
 export default function QuotesOrderingContent(
   props: Readonly<{
@@ -20,6 +21,7 @@ export default function QuotesOrderingContent(
     setOrderFields: any;
   }>,
 ) {
+  const { t } = useTranslation();
   const moveUp = (index: number) => {
     if (index === 0) return;
     const updated = [...props.orderFields];
@@ -38,7 +40,7 @@ export default function QuotesOrderingContent(
     <>
       <List sx={{ p: 1, pr: 2, mt: 2 }}>
         <Typography variant="h6" pl={2}>
-          Ordenação
+          {t("members.filters.sortBy")}
         </Typography>
         <Grid
           container
@@ -67,7 +69,7 @@ export default function QuotesOrderingContent(
                       {...field}
                       color="warning"
                       variant="outlined"
-                      label={item.label}
+                      label={t(item.label)}
                       fullWidth
                       select
                       size="small"
@@ -82,14 +84,26 @@ export default function QuotesOrderingContent(
                       slotProps={{ input: { style: { fontSize: 13 } } }}
                       onChange={(event) => field.onChange(event.target.value)}
                     >
-                      <MenuItem value="">-- Selecionar --</MenuItem>
+                      <MenuItem value="">{t("members.filters.select")}</MenuItem>
                       {quotesOrderingOptions
                         .filter((option) =>
                           item.options.includes(option.value),
                         )
                         .map((option) => (
                           <MenuItem key={option.value} value={option.value}>
-                            {option.label}
+                            {t(
+                              option.value === "paid"
+                                ? "members.filters.ascendingOverdueFirst"
+                                : option.value === "-paid"
+                                  ? "members.filters.descendingPaidFirst"
+                                  : option.value === "paid_at"
+                                    ? "members.filters.latestFirst"
+                                    : option.value === "-paid_at"
+                                      ? "members.filters.oldestFirst"
+                                      : option.value.startsWith("-")
+                                        ? "members.filters.descending"
+                                        : "members.filters.ascending",
+                            )}
                           </MenuItem>
                         ))}
                     </TextField>
@@ -99,7 +113,9 @@ export default function QuotesOrderingContent(
               <Grid size={1} container justifyContent="center">
                 <IconButton
                   size="small"
-                  aria-label={`Mover ${item.label} para cima`}
+                  aria-label={t("members.filters.moveUp", {
+                    field: t(item.label),
+                  })}
                   disabled={index === 0}
                   onClick={() => moveUp(index)}
                 >
@@ -109,7 +125,9 @@ export default function QuotesOrderingContent(
               <Grid size={1} container justifyContent="center">
                 <IconButton
                   size="small"
-                  aria-label={`Mover ${item.label} para baixo`}
+                  aria-label={t("members.filters.moveDown", {
+                    field: t(item.label),
+                  })}
                   disabled={index === props.orderFields.length - 1}
                   onClick={() => moveDown(index)}
                 >
@@ -129,7 +147,7 @@ export default function QuotesOrderingContent(
           variant="contained"
           disabled={props.changedCount === 0}
         >
-          Limpar
+          {t("members.filters.clear")}
         </Button>
       </Grid>
     </>

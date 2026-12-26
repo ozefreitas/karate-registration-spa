@@ -16,6 +16,7 @@ import { Controller } from "react-hook-form";
 import { SeasonOptions } from "../../config";
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 export default function EventFilteringContent(
   props: Readonly<{
@@ -25,6 +26,7 @@ export default function EventFilteringContent(
     setPage: any;
   }>,
 ) {
+  const { t } = useTranslation();
   const [currentView] = useState(() => {
     return localStorage.getItem("eventsView") ?? "list";
   });
@@ -33,7 +35,7 @@ export default function EventFilteringContent(
     <>
       <List sx={{ p: 1, mt: 2 }}>
         <Typography variant="h6" pl={2} mb={3}>
-          Filtragem
+          {t("events.filters.title")}
         </Typography>
 
         <Grid container px={3} spacing={2}>
@@ -46,7 +48,7 @@ export default function EventFilteringContent(
                   <TextField
                     color="warning"
                     variant={"outlined"}
-                    label="Época"
+                    label={t("events.filters.season")}
                     type="number"
                     slotProps={{
                       htmlInput: {
@@ -101,7 +103,7 @@ export default function EventFilteringContent(
                           name="has_registrations"
                         />
                       }
-                      label="Tem Inscrições"
+                      label={t("events.filters.hasRegistrations")}
                       sx={{ justifyContent: "space-between", marginLeft: 0 }}
                     />
                   </Stack>
@@ -136,7 +138,7 @@ export default function EventFilteringContent(
                           name="has_teams"
                         />
                       }
-                      label="Tem Equipas"
+                      label={t("events.filters.hasTeams")}
                       sx={{ justifyContent: "space-between", marginLeft: 0 }}
                     />
                   </Stack>
@@ -171,7 +173,7 @@ export default function EventFilteringContent(
                           name="has_categories"
                         />
                       }
-                      label="Tem Escalões"
+                      label={t("events.filters.hasCategories")}
                       sx={{ justifyContent: "space-between", marginLeft: 0 }}
                     />
                   </Stack>
@@ -206,7 +208,7 @@ export default function EventFilteringContent(
                           name="is_open"
                         />
                       }
-                      label="Inscrições abertas"
+                      label={t("events.filters.registrationsOpen")}
                       sx={{ justifyContent: "space-between", marginLeft: 0 }}
                     />
                   </Stack>
@@ -241,7 +243,7 @@ export default function EventFilteringContent(
                           name="is_retification"
                         />
                       }
-                      label="Em periodo de retificações"
+                      label={t("events.filters.rectificationPeriod")}
                       sx={{ justifyContent: "space-between", marginLeft: 0 }}
                     />
                   </Stack>
@@ -276,7 +278,7 @@ export default function EventFilteringContent(
                           name="is_closed"
                         />
                       }
-                      label="Inscrições Encerradas"
+                      label={t("events.filters.registrationsClosed")}
                       sx={{ justifyContent: "space-between", marginLeft: 0 }}
                     />
                   </Stack>
@@ -311,7 +313,7 @@ export default function EventFilteringContent(
                           name="has_ended"
                         />
                       }
-                      label="Apenas já realizados"
+                      label={t("events.filters.completed")}
                       sx={{ justifyContent: "space-between", marginLeft: 0 }}
                     />
                   </Stack>
@@ -346,7 +348,7 @@ export default function EventFilteringContent(
                           name="has_ended"
                         />
                       }
-                      label="Apenas ainda não realizados"
+                      label={t("events.filters.notCompleted")}
                       sx={{ justifyContent: "space-between", marginLeft: 0 }}
                     />
                   </Stack>
@@ -381,7 +383,7 @@ export default function EventFilteringContent(
                           name="has_ended"
                         />
                       }
-                      label="A decorrer hoje"
+                      label={t("events.filters.ongoingToday")}
                       sx={{ justifyContent: "space-between", marginLeft: 0 }}
                     />
                   </Stack>
@@ -400,7 +402,7 @@ export default function EventFilteringContent(
           variant="contained"
           disabled={props.changedCount === 0}
         >
-          Limpar
+          {t("events.filters.clear")}
         </Button>
       </Grid>
     </>

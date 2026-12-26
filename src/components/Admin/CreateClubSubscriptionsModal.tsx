@@ -1,6 +1,7 @@
 import { Grid, TextField, Typography } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
+import { useTranslation } from "react-i18next";
 import { clubsHooks } from "../../hooks";
 
 type FormData = {
@@ -14,6 +15,7 @@ export default function CreateClubSubscriptionsModal(
     availableYears: number[];
   }>,
 ) {
+  const { t } = useTranslation();
   const createSubscriptions =
     clubsHooks.useCreateClubSubscriptionsForAllUsers();
   const {
@@ -33,18 +35,18 @@ export default function CreateClubSubscriptionsModal(
 
   const onSubmit = ({ year }: FormData) => {
     if (year === "" || !Number.isInteger(year)) {
-      setError("year", { message: "Selecione um ano válido." });
+      setError("year", { message: t("paymentManager.admin.validYear") });
       return;
     }
     if (year < new Date().getFullYear()) {
       setError("year", {
-        message: "Não pode criar quotas para um ano anterior ao atual.",
+        message: t("paymentManager.admin.pastYear"),
       });
       return;
     }
     if (props.availableYears.includes(year)) {
       setError("year", {
-        message: "Já existem quotas criadas para este ano.",
+        message: t("paymentManager.admin.existingYear"),
       });
       return;
     }
@@ -62,16 +64,15 @@ export default function CreateClubSubscriptionsModal(
       size="sm"
       isModalOpen={props.isOpen}
       handleModalClose={closeModal}
-      title="Criar quotas anuais"
-      subheader="As quotas e notificações serão criadas para todos os clubes associados."
+      title={t("paymentManager.admin.createTitle")}
+      subheader={t("paymentManager.admin.createSubheader")}
       onSubmit={handleSubmit(onSubmit)}
       disableConfirm={createSubscriptions.isPending}
     >
       <Grid container spacing={2} sx={{ py: 2 }}>
         <Grid size={12}>
           <Typography color="text.secondary">
-            Indique o ano de início da época para a qual pretende criar as
-            quotas.
+            {t("paymentManager.admin.createPrompt")}
           </Typography>
         </Grid>
         <Grid size={12}>
@@ -81,7 +82,7 @@ export default function CreateClubSubscriptionsModal(
             render={({ field }) => (
               <TextField
                 {...field}
-                label="Ano"
+                label={t("paymentManager.admin.year")}
                 type="number"
                 color="warning"
                 fullWidth

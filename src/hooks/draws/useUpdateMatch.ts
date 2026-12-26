@@ -154,7 +154,7 @@ export const usePatchMatchWinner = () => {
           ? `VENCEDOR de ${data.discipline} de ${data.category} encontrado! Conclua o Escalão para oficializar o pódio.`
           : data.is_third_place
             ? "3º Lugar encontrado!"
-            : "Vencedor atualizado e movido para ronda seguinte!",
+            : "Vencedor atualizado!",
         "success",
       );
       channel.postMessage({ type: "MATCH_UPDATED" });

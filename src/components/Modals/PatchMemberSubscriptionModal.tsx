@@ -14,6 +14,7 @@ import {
 import { alpha } from "@mui/material/styles";
 import { monthlyPaymentsHooks } from "../../hooks";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
+import { useTranslation } from "react-i18next";
 
 type Payment = Readonly<{
   id: string | number;
@@ -29,6 +30,7 @@ export default function PatchMemberSubscriptionModal(
     paymentObj: Payment;
   }>,
 ) {
+  const { t } = useTranslation();
   const patchMemberSubscription =
     monthlyPaymentsHooks.usePatchMonthlyMemberSubscriptionData();
   const nextState = !props.paymentObj.paid;
@@ -47,8 +49,8 @@ export default function PatchMemberSubscriptionModal(
     <InfoBaseModal
       isModalOpen={props.isOpen}
       handleModalClose={props.handleClose}
-      title="Alteração de estado"
-      subheader="Confirme a atualização do pagamento mensal deste membro."
+      title={t("paymentManager.status.changeTitle")}
+      subheader={t("paymentManager.status.memberConfirmation")}
       onSubmit={handleSubmit}
       size="sm"
       disableConfirm={patchMemberSubscription.isPending}
@@ -60,10 +62,13 @@ export default function PatchMemberSubscriptionModal(
             color="text.secondary"
             sx={{ lineHeight: 1.5 }}
           >
-            Período do pagamento
+            {t("paymentManager.status.period")}
           </Typography>
           <Typography variant="h6" fontWeight={700}>
-            {props.paymentObj.month} de {props.paymentObj.year}
+            {t("members.payments.period", {
+              month: props.paymentObj.month,
+              year: props.paymentObj.year,
+            })}
           </Typography>
         </Box>
         <Stack
@@ -71,7 +76,10 @@ export default function PatchMemberSubscriptionModal(
           alignItems="stretch"
           spacing={1.5}
         >
-          <StatusPanel paid={props.paymentObj.paid} label="Estado atual" />
+          <StatusPanel
+            paid={props.paymentObj.paid}
+            label={t("paymentManager.status.current")}
+          />
           <Box
             sx={{
               display: "grid",
@@ -82,10 +90,13 @@ export default function PatchMemberSubscriptionModal(
           >
             <ArrowForward />
           </Box>
-          <StatusPanel paid={nextState} label="Novo estado" />
+          <StatusPanel
+            paid={nextState}
+            label={t("paymentManager.status.next")}
+          />
         </Stack>
         <Alert severity="info" icon={<InfoOutlined />}>
-          Poderá alterar o estado novamente mais tarde.
+          {t("paymentManager.status.canChangeAgain")}
         </Alert>
       </Stack>
     </InfoBaseModal>
@@ -96,8 +107,11 @@ function StatusPanel({
   paid,
   label,
 }: Readonly<{ paid: boolean; label: string }>) {
+  const { t } = useTranslation();
   const StatusIcon = paid ? CheckCircleOutline : ErrorOutline;
-  const statusLabel = paid ? "Pago" : "Em falta";
+  const statusLabel = t(
+    paid ? "paymentManager.status.paid" : "paymentManager.status.unpaid",
+  );
 
   return (
     <Box

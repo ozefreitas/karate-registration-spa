@@ -1,3 +1,4 @@
+import { useAuth } from "../../access/GlobalAuthProvider";
 import { Grid, Button } from "@mui/material";
 import {
   Casino,
@@ -15,7 +16,8 @@ import { eventsHooks, drawsHooks } from "../../hooks";
 import FormCard from "../../dashboard/FormCard";
 import ComunicateProblemModal from "../../components/Modals/ComunicateProblemModal";
 
-export default function RulesPage(props: Readonly<{ userRole: string }>) {
+export default function RulesPage() {
+  const { userRole } = useAuth();
   const navigate = useNavigate();
   const { id: eventId } = useParams();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
@@ -59,7 +61,7 @@ export default function RulesPage(props: Readonly<{ userRole: string }>) {
       <PageInfoCard
         description={
           ["main_admin", "superuser", "single_admin"].includes(
-            props.userRole,
+            userRole,
           ) ? (
             <>
               Aqui poderá fazer download dos Sorteios disponibilizados para o
@@ -118,7 +120,7 @@ export default function RulesPage(props: Readonly<{ userRole: string }>) {
             >
               Vista Dinâmica
             </Button>
-            {["main_admin", "superuser"].includes(props.userRole) ? (
+            {["main_admin", "superuser"].includes(userRole) ? (
               <>
                 <Button
                   color="secondary"

@@ -21,6 +21,7 @@ import {
 } from "@mui/icons-material";
 import { getGraduationFromValue } from "../../config";
 import SearchBaseComponent from "../base-modals/SearchBaseComponent";
+import { useTranslation } from "react-i18next";
 
 export default function CategoriesReadOnlyModal(
   props: Readonly<{
@@ -30,6 +31,7 @@ export default function CategoriesReadOnlyModal(
     currentDisicpline: string;
   }>,
 ) {
+  const { t } = useTranslation();
   type Category = {
     id: string;
     name: string;
@@ -79,7 +81,9 @@ export default function CategoriesReadOnlyModal(
         props.handleModalClose();
         setPage(1);
       }}
-      title={`Escalões para ${props.currentDisicpline}`}
+      title={t("categories.details.forDiscipline", {
+        discipline: props.currentDisicpline,
+      })}
       size="xs"
       onSearchChange={() => setPage(1)}
       actions={(searchQuery) => {
@@ -89,34 +93,34 @@ export default function CategoriesReadOnlyModal(
         return (
           <DialogActions sx={{ pr: 4, pb: 2 }}>
             <Typography variant="body2" mr={1} color="textSecondary">
-              Página:
+              {t("categories.details.page")}:
             </Typography>
             <Typography variant="body2" mr={1}>
               {page}
             </Typography>
             <Typography variant="body2" mr={1} color="textSecondary">
-              de
+              {t("categories.details.of")}
             </Typography>
             <Typography variant="body2" mr={2}>
               {Math.ceil(filteredCategories.length / itemsPerPage)}
             </Typography>
-            <Tooltip title="Página anterior">
+            <Tooltip title={t("categories.details.previousPage")}>
               <span>
                 <IconButton
                   onClick={handleBackButtonClick}
                   disabled={page === 1}
-                  aria-label="previous page"
+                  aria-label={t("categories.details.previousPage")}
                 >
                   <KeyboardArrowLeft />
                 </IconButton>
               </span>
             </Tooltip>
-            <Tooltip title="Próxima página">
+            <Tooltip title={t("categories.details.nextPage")}>
               <span>
                 <IconButton
                   onClick={handleNextButtonClick}
                   disabled={page * itemsPerPage >= filteredCategories.length}
-                  aria-label="next page"
+                  aria-label={t("categories.details.nextPage")}
                 >
                   <KeyboardArrowRight />
                 </IconButton>
@@ -154,7 +158,7 @@ export default function CategoriesReadOnlyModal(
                   >
                     <Category color="disabled" />
                     <Typography variant="body2" color="text.secondary">
-                      Não existem escalões para essa pesquisa.
+                      {t("categories.details.noSearchResults")}
                     </Typography>
                   </CardContent>
                 </Card>
@@ -178,7 +182,10 @@ export default function CategoriesReadOnlyModal(
                     <Category />
                   </ListItemIcon>
                   <ListItemText
-                    primary={`${category.name} ${category.gender}`}
+                    primary={`${category.name} ${t(
+                      `members.genders.${category.gender}`,
+                      { defaultValue: category.gender },
+                    )}`}
                     secondary={
                       <Typography
                         component="div"
@@ -199,18 +206,26 @@ export default function CategoriesReadOnlyModal(
                               color="text.secondary"
                               sx={{ minWidth: 72 }}
                             >
-                              Idade
+                              {t("categories.details.age")}
                             </Typography>
                             <Chip
                               size="small"
                               variant="outlined"
-                              label={`Mín. ${category.min_age ?? "N/A"} anos`}
+                              label={t("categories.details.minimumAgeValue", {
+                                value:
+                                  category.min_age ??
+                                  t("categories.details.notAvailable"),
+                              })}
                               sx={{ borderColor: "divider" }}
                             />
                             <Chip
                               size="small"
                               variant="outlined"
-                              label={`Máx. ${category.max_age ?? "N/A"} anos`}
+                              label={t("categories.details.maximumAgeValue", {
+                                value:
+                                  category.max_age ??
+                                  t("categories.details.notAvailable"),
+                              })}
                               sx={{ borderColor: "divider" }}
                             />
                           </Stack>
@@ -227,26 +242,28 @@ export default function CategoriesReadOnlyModal(
                               color="text.secondary"
                               sx={{ minWidth: 72 }}
                             >
-                              Graduação
+                              {t("categories.details.rank")}
                             </Typography>
                             <Chip
                               size="small"
                               variant="outlined"
-                              label={`Mín. ${
-                                getGraduationFromValue(
-                                  Number(category.min_grad),
-                                ) ?? "N/A"
-                              }`}
+                              label={t("categories.details.minimumValue", {
+                                value:
+                                  getGraduationFromValue(
+                                    Number(category.min_grad),
+                                  ) ?? t("categories.details.notAvailable"),
+                              })}
                               sx={{ borderColor: "divider" }}
                             />
                             <Chip
                               size="small"
                               variant="outlined"
-                              label={`Máx. ${
-                                getGraduationFromValue(
-                                  Number(category.max_grad),
-                                ) ?? "N/A"
-                              }`}
+                              label={t("categories.details.maximumValue", {
+                                value:
+                                  getGraduationFromValue(
+                                    Number(category.max_grad),
+                                  ) ?? t("categories.details.notAvailable"),
+                              })}
                               sx={{ borderColor: "divider" }}
                             />
                           </Stack>
@@ -263,26 +280,30 @@ export default function CategoriesReadOnlyModal(
                               color="text.secondary"
                               sx={{ minWidth: 72 }}
                             >
-                              Peso
+                              {t("categories.details.weight")}
                             </Typography>
                             <Chip
                               size="small"
                               variant="outlined"
-                              label={`Mín. ${
-                                category.min_weight
-                                  ? `${category.min_weight} Kg`
-                                  : "N/A"
-                              }`}
+                              label={t("categories.details.minimumValue", {
+                                value: category.min_weight
+                                  ? t("categories.details.weightValue", {
+                                      value: category.min_weight,
+                                    })
+                                  : t("categories.details.notAvailable"),
+                              })}
                               sx={{ borderColor: "divider" }}
                             />
                             <Chip
                               size="small"
                               variant="outlined"
-                              label={`Máx. ${
-                                category.max_weight
-                                  ? `${category.max_weight} Kg`
-                                  : "N/A"
-                              }`}
+                              label={t("categories.details.maximumValue", {
+                                value: category.max_weight
+                                  ? t("categories.details.weightValue", {
+                                      value: category.max_weight,
+                                    })
+                                  : t("categories.details.notAvailable"),
+                              })}
                               sx={{ borderColor: "divider" }}
                             />
                           </Stack>
@@ -300,12 +321,17 @@ export default function CategoriesReadOnlyModal(
                                 color="text.secondary"
                                 sx={{ minWidth: 72 }}
                               >
-                                Equipa
+                                {t("categories.details.team")}
                               </Typography>
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Máx. ${category.max_athletes} atletas`}
+                                label={t(
+                                  Number(category.max_athletes) === 1
+                                    ? "categories.details.maximumAthletes_one"
+                                    : "categories.details.maximumAthletes_other",
+                                  { count: category.max_athletes },
+                                )}
                                 sx={{ borderColor: "divider" }}
                               />
                             </Stack>

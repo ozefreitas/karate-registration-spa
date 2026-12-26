@@ -18,11 +18,13 @@ import { Groups } from "@mui/icons-material";
 import InfoButton from "../Buttons/InfoButton";
 import { useNavigate } from "react-router-dom";
 import { teamsHooks } from "../../hooks";
+import { useTranslation } from "react-i18next";
 
 export default function TeamsHomeComponent(
   props: Readonly<{ userRole: string }>,
 ) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const {
     data: lastFiveTeamsData,
@@ -54,9 +56,9 @@ export default function TeamsHomeComponent(
               </Grid>
               <Grid size={10} container direction={"column"}>
                 <Typography variant="h6" fontWeight={"bold"}>
-                  Equipas editadas recentemente
+                  {t("home.teamsTitle")}
                 </Typography>
-                <Typography>A mostrar 5 últimas Equipas</Typography>
+                <Typography>{t("home.showingFiveTeams")}</Typography>
               </Grid>
             </Grid>
           }
@@ -65,7 +67,7 @@ export default function TeamsHomeComponent(
           {props.userRole === undefined ? (
             <Grid container size={12} justifyContent={"center"} my={1}>
               <Typography variant="body2" color="textDisabled">
-                Sem sessão iniciada. Faça Login
+                {t("home.signInRequired")}
               </Typography>
             </Grid>
           ) : isLastFiveTeamsLoading ? (
@@ -76,7 +78,7 @@ export default function TeamsHomeComponent(
             <ListItem sx={{ m: 0 }}>
               <ListItemButton disabled sx={{ m: 0, pb: 0 }}>
                 <ListItemText
-                  primary={"Ocorreu um erro ao carregar as Equipas."}
+                  primary={t("home.teamsLoadError")}
                 />
               </ListItemButton>
             </ListItem>
@@ -84,13 +86,13 @@ export default function TeamsHomeComponent(
             <ListItem sx={{ m: 0 }}>
               <ListItemButton disabled sx={{ m: 0, pb: 0 }}>
                 <ListItemText
-                  primary={"Não registou nenhuma Equipa recentemente."}
+                  primary={t("home.noRecentTeams")}
                 />
               </ListItemButton>
             </ListItem>
           ) : (
             lastFiveTeamsData?.map((team, index: any) => (
-              <Tooltip key={index} title={"Consultar"}>
+              <Tooltip key={index} title={t("home.view")}>
                 <span style={{ width: "100%" }}>
                   <ListItem sx={{ m: 0, pb: 0 }}>
                     <ListItemButton
@@ -132,25 +134,33 @@ export default function TeamsHomeComponent(
                             <Chip
                               size={"small"}
                               variant="outlined"
-                              label={team.gender}
+                              label={t(`home.gender.${team.gender}`, {
+                                defaultValue: team.gender,
+                              })}
                             ></Chip>
                             <Chip
                               size={"small"}
                               variant="outlined"
                               color="warning"
-                              label={`Nº: ${team.team_number}`}
+                              label={t("home.teamNumber", {
+                                number: team.team_number,
+                              })}
                             ></Chip>
                             <Chip
                               size={"small"}
                               variant="outlined"
                               color="primary"
-                              label={`Evento: ${team.events}`}
+                              label={t("home.eventLabel", {
+                                event: team.events,
+                              })}
                             ></Chip>
                             <Chip
                               size={"small"}
                               variant="outlined"
                               color="secondary"
-                              label={`Modalidade: ${team.disciplines}`}
+                              label={t("home.disciplineLabel", {
+                                discipline: team.disciplines,
+                              })}
                             ></Chip>
                           </Grid>
                         }
@@ -166,7 +176,7 @@ export default function TeamsHomeComponent(
               <ListItemButton disabled sx={{ m: 0, pb: 0 }}>
                 <ListItemText
                   primary={
-                    "Comece uma subscrição para ter acesso a esta funcionalidade."
+                    t("home.subscriptionRequired")
                   }
                 />
               </ListItemButton>
@@ -179,7 +189,7 @@ export default function TeamsHomeComponent(
           {props.userRole === "free_club" ||
           props.userRole === undefined ? null : (
             <InfoButton
-              label="Ver Todos"
+              label={t("home.viewAll")}
               to="teams/"
               size="small"
               borderless

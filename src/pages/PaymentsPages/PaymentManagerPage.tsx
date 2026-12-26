@@ -1,3 +1,4 @@
+import { useAuth } from "../../access/GlobalAuthProvider";
 import {
   AccountBalanceWalletOutlined,
   CalendarMonthOutlined,
@@ -5,30 +6,35 @@ import {
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import AdminPaymentManagerPage from "./AdminPaymentManagerPage";
 import MemberPaymemtManagerPage from "./MemberPaymemtManagerPage";
+import { useTranslation } from "react-i18next";
 
-export default function PaymentManagerPage(
-  props: Readonly<{ userRole: string }>,
-) {
-  const isAdminManager = props.userRole === "main_admin";
+export default function PaymentManagerPage() {
+  const { t } = useTranslation();
+  const { userRole } = useAuth();
+  const isAdminManager = userRole === "main_admin";
 
   return (
     <>
       <PageInfoCard
-        title="Gestor de Pagamentos"
+        title={t("paymentManager.title")}
         icon={<AccountBalanceWalletOutlined />}
-        chipLabel={isAdminManager ? "Gestão anual" : "Gestão mensal"}
+        chipLabel={t(
+          isAdminManager
+            ? "paymentManager.annualMode"
+            : "paymentManager.monthlyMode",
+        )}
         chipIcon={<CalendarMonthOutlined />}
         chipColor="error"
         description={
           isAdminManager
-            ? "Acompanhe as quotas anuais dos clubes e ajuste prazos e montantes. As notificações são enviadas automaticamente conforme as definições de Gestão de Pagamentos no painel de administrador."
-            : "Acompanhe as quotas e validações de pagamento dos membros. Configure o dia de cobrança e os planos de pagamento nas secções abaixo."
+            ? t("paymentManager.annualDescription")
+            : t("paymentManager.monthlyDescription")
         }
       />
       {isAdminManager ? (
-        <AdminPaymentManagerPage userRole={props.userRole} />
+        <AdminPaymentManagerPage userRole={userRole} />
       ) : (
-        <MemberPaymemtManagerPage userRole={props.userRole} />
+        <MemberPaymemtManagerPage userRole={userRole} />
       )}
     </>
   );

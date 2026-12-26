@@ -33,10 +33,15 @@ import { membersHooks, adminHooks } from "../../hooks";
 import FormAccordion from "../../dashboard/FormAccordion";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import { Clear } from "@mui/icons-material";
+import { useTranslation } from "react-i18next";
+import "dayjs/locale/en";
+import "dayjs/locale/pt";
 
 export default function NewMemberPage() {
   const { enqueueSnackbar } = useSnackbar();
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.resolvedLanguage?.startsWith("en") ? "en" : "pt";
   const { user } = useAuth();
   const userRole = user?.role;
   const [loading, setLoading] = useState<boolean>(false);
@@ -153,7 +158,7 @@ export default function NewMemberPage() {
 
   const onSubmit = async (data: any, mode: "redirect" | "scroll") => {
     if (data.member_type.length <= 1 && userRole !== "main_admin") {
-      enqueueSnackbar("Tem de selecionar um Tipo de Praticante!", {
+      enqueueSnackbar(t("members.form.chooseTypeWarning"), {
         variant: "warning",
         anchorOrigin: {
           vertical: "top",
@@ -227,23 +232,16 @@ export default function NewMemberPage() {
       <PageInfoCard
         description={
           <>
-            Aqui poderá registar cada Atleta/Aluno. Todos têm um conjunto de
-            informação que é obrigatória. Criar um atleta sem número SKIP irá
-            incrementar ao maior número que encontrar na base de dados.<p></p>
-            <strong>Importante</strong>: A regras em vigor ditam que a idade
-            considerada para determinação de escalão é a idade que uma atleta
-            tem no primeiro dia do último ano da presente época. <br /> Por
-            exemplo: Um atleta nascido no dia 16 de dezembro de 2010 terá,
-            paExemplo: Um atleta nascido a 16 de dezembro de 2010 é considerado
-            Cadete na época 2024/2025, pois a idade tida em conta é a que terá a
-            1 de janeiro de 2025 (14 anos), mesmo que ainda tenha 13 anos em
-            provas realizadas em 2024.
+            {t("members.form.description", {
+              platform: import.meta.env.VITE_DISPLAY_BUTTON_SIGLA,
+            })}
+            <p>{t("members.form.ageRule")}</p>
           </>
         }
-        title="Novo Atleta"
+        title={t("members.form.title")}
       ></PageInfoCard>
       <Grid container spacing={2} mx={4}>
-        <FormCard title="Dados Pessoais">
+        <FormCard title={t("members.form.personalData")}>
           <Grid p={2} size={6}>
             <Controller
               name="first_name"
@@ -252,7 +250,7 @@ export default function NewMemberPage() {
                 <TextField
                   color="warning"
                   variant={"outlined"}
-                  label="Primeiro Nome"
+                  label={t("members.form.firstName")}
                   fullWidth
                   required
                   {...field}
@@ -264,7 +262,7 @@ export default function NewMemberPage() {
                             disabled={watch("first_name") === ""}
                             onClick={() => setValue("first_name", "")}
                             edge="end"
-                            aria-label="toggle password visibility"
+                            aria-label={t("members.form.clearField")}
                           >
                             <Clear
                               color={
@@ -295,7 +293,7 @@ export default function NewMemberPage() {
                 <TextField
                   color="warning"
                   variant={"outlined"}
-                  label="Último Nome"
+                  label={t("members.form.lastName")}
                   fullWidth
                   required
                   {...field}
@@ -307,7 +305,7 @@ export default function NewMemberPage() {
                             disabled={watch("last_name") === ""}
                             onClick={() => setValue("last_name", "")}
                             edge="end"
-                            aria-label="toggle password visibility"
+                            aria-label={t("members.form.clearField")}
                           >
                             <Clear
                               color={
@@ -345,7 +343,7 @@ export default function NewMemberPage() {
                   }}
                   color="warning"
                   variant={"outlined"}
-                  label="Graduação"
+                  label={t("members.form.graduation")}
                   select
                   fullWidth
                   required
@@ -358,7 +356,7 @@ export default function NewMemberPage() {
                             disabled={watch("graduation") === ""}
                             onClick={() => setValue("graduation", "")}
                             edge="end"
-                            aria-label="toggle password visibility"
+                            aria-label={t("members.form.clearField")}
                           >
                             <Clear
                               color={
@@ -392,11 +390,14 @@ export default function NewMemberPage() {
               name="birth_date"
               control={control}
               render={({ field }) => (
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <LocalizationProvider
+                  dateAdapter={AdapterDayjs}
+                  adapterLocale={dateLocale}
+                >
                   <DatePicker
                     {...field}
                     format="YYYY-MM-DD"
-                    label="Data de Nascimento *"
+                    label={`${t("members.form.birthDate")} *`}
                     onChange={(date) => {
                       field.onChange(date ? date.format("YYYY-MM-DD") : "");
                     }}
@@ -435,7 +436,7 @@ export default function NewMemberPage() {
                   }}
                   color="warning"
                   variant={"outlined"}
-                  label="Género"
+                  label={t("members.form.gender")}
                   select
                   fullWidth
                   required
@@ -448,7 +449,7 @@ export default function NewMemberPage() {
                             disabled={watch("gender") === ""}
                             onClick={() => setValue("gender", "")}
                             edge="end"
-                            aria-label="toggle password visibility"
+                            aria-label={t("members.form.clearField")}
                           >
                             <Clear
                               color={
@@ -467,13 +468,15 @@ export default function NewMemberPage() {
                   helperText={errors.gender?.message}
                 >
                   <MenuItem sx={{ color: "lightgrey" }} value="">
-                    -- Selecionar --
+                    {t("members.form.select")}
                   </MenuItem>
                   {GenderOptions.filter((item) =>
                     ["Masculino", "Feminino"].includes(item.value),
                   ).map((item, index) => (
                     <MenuItem key={index} value={item.value}>
-                      {item.label}
+                      {t(`members.genders.${item.value}`, {
+                        defaultValue: item.label,
+                      })}
                     </MenuItem>
                   ))}
                 </TextField>
@@ -488,9 +491,9 @@ export default function NewMemberPage() {
               render={({ field }) => (
                 <FormControl component="fieldset" variant="standard">
                   <FormLabel sx={{ mb: 2 }}>
-                    Insira o Nº de identificação{" "}
-                    {import.meta.env.VITE_DISPLAY_BUTTON_SIGLA}. Caso ainda não
-                    tenha um atribuído, ligue o botão abaixo.
+                    {t("members.form.enterId", {
+                      platform: import.meta.env.VITE_DISPLAY_BUTTON_SIGLA,
+                    })}
                   </FormLabel>
                   <Stack spacing={1}>
                     <FormControlLabel
@@ -506,9 +509,9 @@ export default function NewMemberPage() {
                           name="force_ident"
                         />
                       }
-                      label={`Não tem Nº ${
-                        import.meta.env.VITE_DISPLAY_BUTTON_SIGLA
-                      }`}
+                      label={t("members.form.noId", {
+                        platform: import.meta.env.VITE_DISPLAY_BUTTON_SIGLA,
+                      })}
                       sx={{ justifyContent: "left", marginLeft: 0 }}
                     />
                     {!!errors.force_ident && (
@@ -529,7 +532,9 @@ export default function NewMemberPage() {
                 <TextField
                   color="warning"
                   variant={"outlined"}
-                  label={`Nº ${import.meta.env.VITE_DISPLAY_BUTTON_SIGLA}`}
+                  label={t("members.form.idNumber", {
+                    platform: import.meta.env.VITE_DISPLAY_BUTTON_SIGLA,
+                  })}
                   slotProps={{
                     input: {
                       endAdornment: (
@@ -538,7 +543,7 @@ export default function NewMemberPage() {
                             disabled={watch("id_number") === ""}
                             onClick={() => setValue("id_number", "")}
                             edge="end"
-                            aria-label="toggle password visibility"
+                            aria-label={t("members.form.clearField")}
                           >
                             <Clear
                               color={
@@ -570,8 +575,7 @@ export default function NewMemberPage() {
               render={({ field }) => (
                 <FormControl component="fieldset" variant="standard">
                   <FormLabel sx={{ mb: 2 }}>
-                    Insira a data em que o registo deste membro foi efetivado.
-                    Caso esteja a data seja a atual, ligue o botão abaixo.
+                    {t("members.form.registrationDateHelp")}
                   </FormLabel>
                   <Stack spacing={1}>
                     <FormControlLabel
@@ -587,7 +591,7 @@ export default function NewMemberPage() {
                           name="force_registration_date"
                         />
                       }
-                      label="Data de registo é a atual"
+                      label={t("members.form.registrationDateToday")}
                       sx={{ justifyContent: "left" }}
                     />
                     {!!errors.force_registration_date && (
@@ -605,12 +609,15 @@ export default function NewMemberPage() {
               name="registration_date"
               control={control}
               render={({ field }) => (
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <LocalizationProvider
+                  dateAdapter={AdapterDayjs}
+                  adapterLocale={dateLocale}
+                >
                   <DatePicker
                     disabled={is_force_registration_date}
                     {...field}
                     format="YYYY-MM-DD"
-                    label="Data de Registo em Clube"
+                    label={t("members.form.clubRegistrationDate")}
                     onChange={(date) => {
                       field.onChange(date ? date.format("YYYY-MM-DD") : "");
                     }}
@@ -633,7 +640,10 @@ export default function NewMemberPage() {
             />
           </Grid>
         </FormCard>
-        <FormAccordion expanded={undefined} title="Dados Opcionais">
+        <FormAccordion
+          expanded={undefined}
+          title={t("members.form.optionalData")}
+        >
           <Grid p={2} size={6}>
             <Controller
               name="national_card_number"
@@ -643,7 +653,7 @@ export default function NewMemberPage() {
                   color="warning"
                   variant={"outlined"}
                   type="number"
-                  label="Nª C.C./B.I."
+                  label={t("members.form.nationalId")}
                   fullWidth
                   {...field}
                   slotProps={{
@@ -654,7 +664,7 @@ export default function NewMemberPage() {
                             disabled={watch("national_card_number") === ""}
                             onClick={() => setValue("national_card_number", "")}
                             edge="end"
-                            aria-label="toggle password visibility"
+                            aria-label={t("members.form.clearField")}
                           >
                             <Clear
                               color={
@@ -686,7 +696,7 @@ export default function NewMemberPage() {
                   color="warning"
                   variant={"outlined"}
                   type="number"
-                  label="NIF"
+                  label={t("members.form.taxId")}
                   fullWidth
                   {...field}
                   slotProps={{
@@ -697,7 +707,7 @@ export default function NewMemberPage() {
                             disabled={watch("taxpayer_number") === ""}
                             onClick={() => setValue("taxpayer_number", "")}
                             edge="end"
-                            aria-label="toggle password visibility"
+                            aria-label={t("members.form.clearField")}
                           >
                             <Clear
                               color={
@@ -728,7 +738,7 @@ export default function NewMemberPage() {
                 <TextField
                   color="warning"
                   variant={"outlined"}
-                  label="Morada"
+                  label={t("members.form.address")}
                   fullWidth
                   {...field}
                   slotProps={{
@@ -739,7 +749,7 @@ export default function NewMemberPage() {
                             disabled={watch("address") === ""}
                             onClick={() => setValue("address", "")}
                             edge="end"
-                            aria-label="toggle password visibility"
+                            aria-label={t("members.form.clearField")}
                           >
                             <Clear
                               color={
@@ -769,7 +779,7 @@ export default function NewMemberPage() {
                   color="warning"
                   variant={"outlined"}
                   type="number"
-                  label="Código Postal"
+                  label={t("members.form.postalCode")}
                   fullWidth
                   {...field}
                   slotProps={{
@@ -780,7 +790,7 @@ export default function NewMemberPage() {
                             disabled={watch("post_code") === ""}
                             onClick={() => setValue("post_code", "")}
                             edge="end"
-                            aria-label="toggle password visibility"
+                            aria-label={t("members.form.clearField")}
                           >
                             <Clear
                               color={
@@ -803,7 +813,7 @@ export default function NewMemberPage() {
           </Grid>
         </FormAccordion>
         {userRole === "main_admin" ? null : (
-          <FormCard title="Tipo de Praticante">
+          <FormCard title={t("members.form.memberType")}>
             <Grid sx={{ p: 3, pt: 1 }} container size={6}>
               <Controller
                 name="member_type"
@@ -834,8 +844,7 @@ export default function NewMemberPage() {
                   return (
                     <FormControl component="fieldset" variant="standard">
                       <FormLabel sx={{ mb: 2 }}>
-                        Escolha pelo menos um tipo de membro. Não pode ser aluno
-                        e competidor em simultâneo .
+                        {t("members.form.chooseMemberType")}
                       </FormLabel>
                       <Stack spacing={1}>
                         {MemberTypes.map((type) => (
@@ -848,7 +857,9 @@ export default function NewMemberPage() {
                                 onChange={() => handleToggle(type.value)}
                               />
                             }
-                            label={type.label}
+                            label={t(`members.types.${type.value}`, {
+                              defaultValue: type.label,
+                            })}
                             sx={{ justifyContent: "left", marginLeft: 0 }}
                           />
                         ))}
@@ -881,7 +892,7 @@ export default function NewMemberPage() {
                     }}
                     color="warning"
                     variant={"outlined"}
-                    label="Razão da Prática"
+                    label={t("members.form.practiceReason")}
                     select
                     fullWidth
                     disabled={!watch("member_type").includes("student")}
@@ -910,10 +921,14 @@ export default function NewMemberPage() {
                       field.onChange(e);
                     }}
                   >
-                    <MenuItem value="None">Prefere não dizer</MenuItem>
+                    <MenuItem value="None">
+                      {t("members.form.preferNotToSay")}
+                    </MenuItem>
                     {ReasonOptions.map((item, index) => (
                       <MenuItem key={index} value={item.value}>
-                        {item.label}
+                        {t(`members.form.reasons.${item.value}`, {
+                          defaultValue: item.label,
+                        })}
                       </MenuItem>
                     ))}
                   </TextField>
@@ -924,9 +939,9 @@ export default function NewMemberPage() {
         )}
         {userRole === "subed_club" ? (
           <FormAccordion
-            title="Competições"
+            title={t("members.form.competitions")}
             expanded={watch("member_type").includes("athlete")}
-            tooltipMessage="Apenas poderá abrir esta secção, se este Membro for do tipo Competidor."
+            tooltipMessage={t("members.form.competitionRequiresAthlete")}
           >
             <Grid sx={{ p: 2 }} size={6}>
               <Controller
@@ -937,7 +952,7 @@ export default function NewMemberPage() {
                     color="warning"
                     variant={"outlined"}
                     type="number"
-                    label="Peso"
+                    label={t("members.form.weight")}
                     required
                     slotProps={{
                       input: {
@@ -976,8 +991,8 @@ export default function NewMemberPage() {
           </FormAccordion>
         ) : userRole === "main_admin" ? (
           <FormCard
-            title="Associar Clube/Associação"
-            subheader="Aqui aparecerão todos os Clubes disponíveis na plataforma, quer já tenham criado uma conta ou não."
+            title={t("members.form.associateClub")}
+            subheader={t("members.form.availableClubs")}
           >
             <Grid size={12} sx={{ p: 2 }}>
               <Controller
@@ -987,7 +1002,7 @@ export default function NewMemberPage() {
                   <TextField
                     color="warning"
                     variant={"outlined"}
-                    label="Clube"
+                    label={t("members.form.club")}
                     fullWidth
                     select
                     required
@@ -1000,10 +1015,12 @@ export default function NewMemberPage() {
                   >
                     {clubUserData ? (
                       <MenuItem sx={{ color: "lightgrey" }} value="">
-                        -- Selecionar --
+                        {t("members.form.select")}
                       </MenuItem>
                     ) : (
-                      <MenuItem disabled>Sem opções disponíveis.</MenuItem>
+                      <MenuItem disabled>
+                        {t("members.form.noOptions")}
+                      </MenuItem>
                     )}
                     {clubUserData?.data.map((item: any, index: string) => (
                       <MenuItem key={index} value={item.id}>
@@ -1017,9 +1034,7 @@ export default function NewMemberPage() {
           </FormCard>
         ) : null}
         <Grid
-          m={2}
-          mr={0}
-          mb={0}
+          mt={2}
           justifyContent="flex-end"
           alignItems="center"
           spacing={2}
@@ -1034,7 +1049,7 @@ export default function NewMemberPage() {
             loadingPosition="start"
             onClick={handleSubmit((data) => onSubmit(data, "redirect"))}
           >
-            Submeter e voltar
+            {t("members.form.submitAndReturn")}
           </Button>
           <Button
             id="add_another_button"
@@ -1045,7 +1060,7 @@ export default function NewMemberPage() {
             loadingPosition="start"
             onClick={handleSubmit((data) => onSubmit(data, "scroll"))}
           >
-            Submeter e Adicionar outro
+            {t("members.form.submitAndAddAnother")}
           </Button>
           <Button
             variant="outlined"
@@ -1053,7 +1068,7 @@ export default function NewMemberPage() {
               navigate("/members/");
             }}
           >
-            Voltar
+            {t("members.form.back")}
           </Button>
         </Grid>
       </Grid>

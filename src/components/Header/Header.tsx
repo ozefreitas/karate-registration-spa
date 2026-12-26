@@ -21,6 +21,7 @@ import {
   CircularProgress,
   ListItemIcon,
   Chip,
+  Select,
 } from "@mui/material";
 import fighttecLogo from "./../../assets/FightTecLogo-white-font-removebg-cropped.png";
 import skipLogo from "./../../assets/skip-logo.png";
@@ -35,7 +36,7 @@ import {
   DarkMode,
   LightMode,
 } from "@mui/icons-material";
-import { useLocation, useNavigate, Link } from "react-router-dom";
+import { matchPath, useLocation, useNavigate, Link } from "react-router-dom";
 import {
   breadcrumbsConvertion,
   getNotificationTypeIcon,
@@ -47,25 +48,101 @@ import { adminHooks, notificationsHooks, authHooks } from "../../hooks";
 import { formatTimeDifference } from "../../utils/utils";
 import { ColoredIconBox } from "../icon-utils/boxes";
 import { useThemeMode } from "../../theme/useThemeMode";
+import { useTranslation } from "react-i18next";
+import i18n, { changeAppLanguage, type AppLanguage } from "../../i18n";
+
+function LanguageFlag({ language }: Readonly<{ language: AppLanguage }>) {
+  if (language === "en") {
+    return (
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        width="20"
+        height="14"
+        viewBox="0 0 60 40"
+      >
+        <rect width="60" height="40" fill="#012169" />
+        <path d="M0 0h7l53 33v7h-7L0 7zm60 0h-7L0 33v7h7L60 7z" fill="#fff" />
+        <path
+          d="M0 0h3l57 36v4h-3L0 4zm60 0h-3L0 36v4h3L60 4z"
+          fill="#c8102e"
+        />
+        <path d="M24 0h12v40H24zM0 14h60v12H0z" fill="#fff" />
+        <path d="M27 0h6v40h-6zM0 17h60v6H0z" fill="#c8102e" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      width="20"
+      height="14"
+      viewBox="0 0 60 40"
+    >
+      <rect width="24" height="40" fill="#046a38" />
+      <rect x="24" width="36" height="40" fill="#da291c" />
+      <circle cx="24" cy="20" r="7" fill="none" stroke="#ffcd00" />
+      <path
+        d="M20 15h8v7c0 3-4 5-4 5s-4-2-4-5z"
+        fill="#fff"
+        stroke="#da291c"
+        strokeWidth="0.8"
+      />
+      <path
+        d="M21.5 17h1.5v1.5h-1.5zm3.5 0h1.5v1.5H25zm-3.5 3h1.5v1.5h-1.5zm3.5 0h1.5v1.5H25zm-1.75 3h1.5v1.5h-1.5z"
+        fill="#003399"
+      />
+    </svg>
+  );
+}
 
 export default function Header(props: Readonly<{ me: any }>) {
   const navigate = useNavigate();
   const routeLocation = useLocation();
   const { mode, toggleColorMode } = useThemeMode();
+  const { t } = useTranslation();
+  const currentLanguage: AppLanguage = i18n.resolvedLanguage?.startsWith("en")
+    ? "en"
+    : "pt";
+  const dateLocale = currentLanguage === "en" ? "en-US" : "pt-PT";
   const [currentSeason, setCurrentSeason] = useState<string>("");
   const isLoginPage = routeLocation.pathname.replace(/\/+$/, "") === "/login";
 
   const { user, isAuthenticated } = useAuth();
 
   let shouldStop = false;
-  const paths = globalThis.location.pathname.split("/").slice(1);
+  const paths = routeLocation.pathname.split("/").slice(1);
+  const isMemberDetailPage =
+    matchPath({ path: "/members/:id", end: true }, routeLocation.pathname) !==
+      null &&
+    matchPath(
+      { path: "/members/new_member", end: true },
+      routeLocation.pathname,
+    ) === null;
+  const isProfileDetailPage =
+    matchPath(
+      { path: "/profile/detail/:id", end: true },
+      routeLocation.pathname,
+    ) !== null;
   const breadcrumbs: { title: string; link: string }[] = [];
   paths.forEach((p, index) => {
     const routeTo = p;
     if (shouldStop) return;
+    if (isMemberDetailPage && index === 1) {
+      breadcrumbs.push({
+        title: t("breadcrumbs.memberDetails"),
+        link: `${paths.slice(0, index + 1).join("/")}/`,
+      });
+      return;
+    }
+    if (isProfileDetailPage && index === 2) return;
     if (p == "signup" || p == "reset") {
       breadcrumbs.push({
-        title: `${breadcrumbsConvertion[routeTo]}`,
+        title: t(`breadcrumbs.${routeTo}`, {
+          defaultValue: String(breadcrumbsConvertion[routeTo]),
+        }),
         link: `${paths.slice(0, index + 1).join("/")}/`,
       });
       shouldStop = true;
@@ -73,7 +150,9 @@ export default function Header(props: Readonly<{ me: any }>) {
     }
     if (p !== "" && breadcrumbsConvertion[routeTo]) {
       breadcrumbs.push({
-        title: `${breadcrumbsConvertion[routeTo]}`,
+        title: t(`breadcrumbs.${routeTo}`, {
+          defaultValue: String(breadcrumbsConvertion[routeTo]),
+        }),
         link: `${paths.slice(0, index + 1).join("/")}/`,
       });
     } else if (breadcrumbsConvertion[routeTo] === undefined) {
@@ -128,7 +207,7 @@ export default function Header(props: Readonly<{ me: any }>) {
   };
 
   const shouldRender = breadcrumbs.some(
-    (item) => item.title === "Não permitido" && item.link === "unauthorized/",
+    (item) => item.link === "unauthorized/",
   );
 
   return (
@@ -196,17 +275,63 @@ export default function Header(props: Readonly<{ me: any }>) {
                 boxSizing: "border-box",
               }}
             >
+              <Select
+                size="small"
+                variant="outlined"
+                value={currentLanguage}
+                onChange={(event) => {
+                  const language = event.target.value;
+                  if (language === "en" || language === "pt") {
+                    void changeAppLanguage(language);
+                  }
+                }}
+                inputProps={{ "aria-label": t("language.label") }}
+                sx={{
+                  color: "white",
+                  minWidth: 86,
+                  ".MuiSelect-icon": { color: "white" },
+                  "&:before": { borderColor: "rgba(255, 255, 255, 0.7)" },
+                  "&:after": { borderColor: "white" },
+                }}
+              >
+                <MenuItem value="en">
+                  <Box
+                    sx={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 1,
+                    }}
+                  >
+                    EN <LanguageFlag language="en" />
+                  </Box>
+                </MenuItem>
+                <MenuItem value="pt">
+                  <Box
+                    sx={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 1,
+                    }}
+                  >
+                    PT <LanguageFlag language="pt" />
+                  </Box>
+                </MenuItem>
+              </Select>
               <Tooltip
-                title={
-                  mode === "dark" ? "Ativar modo claro" : "Ativar modo escuro"
-                }
+                title={t(
+                  mode === "dark"
+                    ? "header.enableLightMode"
+                    : "header.enableDarkMode",
+                )}
               >
                 <IconButton
                   onClick={toggleColorMode}
                   color="inherit"
-                  aria-label={
-                    mode === "dark" ? "Ativar modo claro" : "Ativar modo escuro"
-                  }
+                  aria-label={t(
+                    mode === "dark"
+                      ? "header.enableLightMode"
+                      : "header.enableDarkMode",
+                  )}
                 >
                   {mode === "dark" ? <LightMode /> : <DarkMode />}
                 </IconButton>
@@ -216,7 +341,7 @@ export default function Header(props: Readonly<{ me: any }>) {
                   sx={{ p: 1 }}
                   color="info"
                   size="small"
-                  label={`Época: ${currentSeason}`}
+                  label={t("header.season", { season: currentSeason })}
                 ></Chip>
               )}
               <Grid container spacing={1}>
@@ -235,7 +360,10 @@ export default function Header(props: Readonly<{ me: any }>) {
                     aria-expanded={openNotifications ? "true" : undefined}
                   >
                     {isAuthenticated && user?.role !== "technician" ? (
-                      <Tooltip title="Notificações" placement="top">
+                      <Tooltip
+                        title={t("header.notifications")}
+                        placement="top"
+                      >
                         <span>
                           <Badge
                             color="error"
@@ -296,10 +424,10 @@ export default function Header(props: Readonly<{ me: any }>) {
                     aria-expanded={open ? "true" : undefined}
                   >
                     <Grid container>
-                      <Tooltip title="A sua Conta" placement="top">
+                      <Tooltip title={t("header.account")} placement="top">
                         <span>
                           <Avatar
-                            {...stringAvatar(user?.username!, 32, "allow")}
+                            {...stringAvatar(user?.username ?? "", 32, "allow")}
                           ></Avatar>
                         </span>
                       </Tooltip>
@@ -327,7 +455,7 @@ export default function Header(props: Readonly<{ me: any }>) {
                         },
                       }}
                     >
-                      Iniciar sessão
+                      {t("header.signIn")}
                     </Button>
                   </Grid>
                 ) : null}
@@ -385,7 +513,7 @@ export default function Header(props: Readonly<{ me: any }>) {
         >
           <Grid container spacing={1}>
             <Grid container spacing={0}>
-              <Typography>Bem-vindo&nbsp;</Typography>
+              <Typography>{t("header.welcome")}&nbsp;</Typography>
               <Typography style={{ fontWeight: 1000 }}>
                 {user?.username}
               </Typography>
@@ -394,14 +522,14 @@ export default function Header(props: Readonly<{ me: any }>) {
             <Typography color="textDisabled">
               {props.me?.role === "main_admin" ||
               props.me?.role === "single_admin"
-                ? `ADMIN - ${import.meta.env.VITE_DISPLAY_BUTTON_SIGLA}`
+                ? `${t("header.admin")} - ${import.meta.env.VITE_DISPLAY_BUTTON_SIGLA}`
                 : props.me?.role === "superuser"
-                  ? "SUPER ADMIN"
+                  ? t("header.superAdmin")
                   : props.me?.role === "free_club"
-                    ? "CLUBE - GRÁTIS"
+                    ? t("header.freeClub")
                     : props.me?.role === "subed_club"
-                      ? `CLUBE - PREMIUM - ${props.me.tier}`
-                      : "TÉCNICO"}
+                      ? t("header.premiumClub", { tier: props.me.tier })
+                      : t("header.technician")}
             </Typography>
           </Grid>
         </MenuItem>
@@ -414,10 +542,10 @@ export default function Header(props: Readonly<{ me: any }>) {
             navigate("/profile/");
           }}
         >
-          <Avatar /> Perfil
+          <Avatar /> {t("header.profile")}
         </MenuItem>
         <MenuItem sx={{ p: 2 }} onClick={handleLogOut}>
-          <Logout sx={{ m: 0, mr: 1 }} /> Terminar Sessão
+          <Logout sx={{ m: 0, mr: 1 }} /> {t("header.logOut")}
         </MenuItem>
       </Menu>
       <Menu
@@ -474,11 +602,11 @@ export default function Header(props: Readonly<{ me: any }>) {
             flexWrap: "wrap",
           }}
         >
-          Notificações Recentes
+          {t("header.recentNotifications")}
           {(!isNotificationLoading && notificationData?.total === 0) ||
           notificationError ? null : (
             <Typography color="textDisabled">
-              (a mostrar 5 primeiras)
+              {t("header.showingFirstFive")}
             </Typography>
           )}
           {notificationError ? (
@@ -494,31 +622,25 @@ export default function Header(props: Readonly<{ me: any }>) {
         ) : notificationError ? (
           axios.isAxiosError(notificationError) &&
           notificationError.response?.status === 401 ? (
-            <Typography>Sem sessão iniciada. Faça Login</Typography>
+            <Typography>{t("header.notSignedIn")}</Typography>
           ) : axios.isAxiosError(notificationError) &&
             notificationError.response?.status === 403 ? (
             <MenuItem divider>
               <ListItemButton disabled sx={{ m: 0, pb: 0 }}>
-                <ListItemText
-                  primary={
-                    "Comece uma subscrição para ter acesso a esta funcionalidade."
-                  }
-                />
+                <ListItemText primary={t("header.subscriptionRequired")} />
               </ListItemButton>
             </MenuItem>
           ) : (
             <MenuItem divider>
               <ListItemButton disabled>
-                <ListItemText
-                  primary={"Ocorreu um erro ao carregar as suas notificações."}
-                />
+                <ListItemText primary={t("header.notificationLoadError")} />
               </ListItemButton>
             </MenuItem>
           )
         ) : notificationData?.total === 0 ? (
           <MenuItem disabled divider>
             <Typography color="textDisabled" p={1} variant="subtitle1">
-              De momento não tem notificações
+              {t("header.noNotifications")}
             </Typography>
           </MenuItem>
         ) : (
@@ -570,14 +692,15 @@ export default function Header(props: Readonly<{ me: any }>) {
                         alignItems={"center"}
                       >
                         <Typography>
-                          {noti.type === "none"
-                            ? "Geral"
-                            : NotificationTypeOptions.find(
+                          {t(`notifications.${noti.type ?? "none"}`, {
+                            defaultValue:
+                              NotificationTypeOptions.find(
                                 (item) => item.value === noti.type,
-                              )?.label}
+                              )?.label ?? t("notifications.none"),
+                          })}
                         </Typography>
                         <Typography variant="caption" color="textDisabled">
-                          {formatTimeDifference(noti.created_at)}
+                          {formatTimeDifference(noti.created_at, dateLocale)}
                         </Typography>
                       </Grid>
                     }
@@ -593,11 +716,12 @@ export default function Header(props: Readonly<{ me: any }>) {
           onClick={() => navigate("/profile/list_notifications/")}
           sx={{ p: 1.5, display: "flex", justifyContent: "center", gap: 2 }}
         >
-          <Typography>Abrir todas as Notificações </Typography>
+          <Typography>{t("header.openAllNotifications")}</Typography>
           <OpenInNew fontSize="small"></OpenInNew>
-          {notificationData?.total! > 5 ? (
+          {notificationData?.total !== undefined &&
+          notificationData?.total > 5 ? (
             <Typography color="textDisabled">
-              (+ {notificationData?.total! - 5})
+              (+ {notificationData?.total - 5})
             </Typography>
           ) : null}
         </MenuItem>

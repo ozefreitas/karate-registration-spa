@@ -12,6 +12,7 @@ import { Controller } from "react-hook-form";
 import { categoryOrderingOptions } from "../../dashboard/filters";
 import { ArrowUpward, ArrowDownward } from "@mui/icons-material";
 import FilterDrawer from "./FilterDrawer";
+import { useTranslation } from "react-i18next";
 
 export default function CategoriesOrdering(
   props: Readonly<{
@@ -24,6 +25,7 @@ export default function CategoriesOrdering(
     setOrderFields: any;
   }>,
 ) {
+  const { t } = useTranslation();
   const moveUp = (index: any) => {
     if (index === 0) return; // already at top
     const updated = [...props.orderFields];
@@ -42,7 +44,7 @@ export default function CategoriesOrdering(
     <>
       <List sx={{ p: 1, pr: 2, mt: 2 }}>
         <Typography variant="h6" pl={2} mb={3}>
-          Ordenação
+          {t("categories.ordering.title")}
         </Typography>
         <Grid
           container
@@ -63,7 +65,7 @@ export default function CategoriesOrdering(
                     <TextField
                       color="warning"
                       variant="outlined"
-                      label={item.label}
+                      label={t(item.label)}
                       fullWidth
                       select
                       size="small"
@@ -80,13 +82,17 @@ export default function CategoriesOrdering(
                       onChange={(e) => field.onChange(e.target.value)}
                     >
                       <MenuItem sx={{ color: "lightgrey" }} value="">
-                        -- Selecionar --
+                        {t("categories.ordering.select")}
                       </MenuItem>
                       {categoryOrderingOptions
                         .filter((opt) => item.options.includes(opt.value))
                         .map((opt) => (
                           <MenuItem key={opt.value} value={opt.value}>
-                            {opt.label}
+                            {t(
+                              opt.value.startsWith("-")
+                                ? "categories.ordering.descending"
+                                : "categories.ordering.ascending",
+                            )}
                           </MenuItem>
                         ))}
                     </TextField>
@@ -104,6 +110,7 @@ export default function CategoriesOrdering(
                   size="small"
                   disabled={index === 0}
                   onClick={() => moveUp(index)}
+                  aria-label={t("categories.ordering.moveUp")}
                 >
                   <ArrowUpward fontSize="small" />
                 </IconButton>
@@ -119,6 +126,7 @@ export default function CategoriesOrdering(
                   size="small"
                   disabled={index === props.orderFields.length - 1}
                   onClick={() => moveDown(index)}
+                  aria-label={t("categories.ordering.moveDown")}
                 >
                   <ArrowDownward fontSize="small" />
                 </IconButton>
@@ -135,7 +143,7 @@ export default function CategoriesOrdering(
           variant="contained"
           disabled={props.changedCount === 0}
         >
-          Limpar
+          {t("categories.filters.clear")}
         </Button>
       </Grid>
     </>
@@ -143,7 +151,7 @@ export default function CategoriesOrdering(
 
   return (
     <FilterDrawer
-      label="Ordem"
+      label={t("categories.ordering.title")}
       changedCount={props.changedCount}
       isLoading={props.isLoading}
     >

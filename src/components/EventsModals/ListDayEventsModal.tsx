@@ -19,6 +19,7 @@ import { Close, Add } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import EventsListSingleCard from "./EventsListSingleCard";
 import InfoRow from "../General/InfoRow";
+import { useTranslation } from "react-i18next";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -37,7 +38,12 @@ export default function ListDayEventsModal(
     eventsData?: any;
   }>,
 ) {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.resolvedLanguage?.startsWith("en") ? "en-US" : "pt-PT";
   const navigate = useNavigate();
+  const displayDate = new Date(`${props.date}T00:00:00`).toLocaleDateString(
+    dateLocale,
+  );
   return (
     <Dialog
       fullWidth
@@ -62,7 +68,7 @@ export default function ListDayEventsModal(
         >
           <Grid>
             <Typography fontWeight={"bold"} m={2} ml={1} mt={0} variant="h4">
-              Lista de Eventos em {props.date}
+              {t("events.calendar.eventList", { date: displayDate })}
             </Typography>
             {/* <Typography fontWeight={"bold"} m={2} ml={1} variant="h4">
 
@@ -70,6 +76,7 @@ export default function ListDayEventsModal(
           </Grid>
           <IconButton
             onClick={props.handleModalClose}
+            aria-label={t("common.close")}
             sx={{ bgcolor: "#f0f0f0", "&:hover": { bgcolor: "#e0e0e0" } }}
           >
             <Close />
@@ -83,7 +90,7 @@ export default function ListDayEventsModal(
             : props.eventsData.map((item: any, index: string) => (
                 <Tooltip
                   key={index}
-                  title={"Ir para página de Evento"}
+                  title={t("events.calendar.goToEvent")}
                   placement="bottom-end"
                 >
                   <ListItem
@@ -108,7 +115,7 @@ export default function ListDayEventsModal(
           >
             <InfoRow
               icon={<Add />}
-              value="Adicionar Evento"
+              value={t("events.calendar.addEvent")}
               color="green"
               clickable
             ></InfoRow>
@@ -130,7 +137,7 @@ export default function ListDayEventsModal(
           }}
         >
           <Button sx={{ p: 1 }} size="small" onClick={props.handleModalClose}>
-            Voltar
+            {t("common.back")}
           </Button>
         </Stack>
       </DialogActions>

@@ -21,6 +21,7 @@ import React from "react";
 import Slide from "@mui/material/Slide";
 import { TransitionProps } from "@mui/material/transitions";
 import { clubsHooks } from "../../hooks";
+import { useTranslation } from "react-i18next";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -40,6 +41,7 @@ export default function PatchClubSubscriptionModal(
     username: string;
   }>,
 ) {
+  const { t } = useTranslation();
   const patchClubSubscription = clubsHooks.usePatchClubSubscriptionData();
   const nextState = !props.currentState;
 
@@ -71,10 +73,10 @@ export default function PatchClubSubscriptionModal(
         }}
       >
         <Typography variant="h5" fontWeight={700}>
-          Alteração de estado
+          {t("paymentManager.status.changeTitle")}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-          Confirme a atualização do pagamento do clube.
+          {t("paymentManager.status.clubConfirmation")}
         </Typography>
       </DialogTitle>
       <DialogContent dividers sx={{ px: { xs: 2, sm: 3 }, py: 2.5 }}>
@@ -85,7 +87,7 @@ export default function PatchClubSubscriptionModal(
               color="text.secondary"
               sx={{ lineHeight: 1.5 }}
             >
-              Clube
+              {t("paymentManager.admin.club")}
             </Typography>
             <Typography
               variant="h6"
@@ -100,7 +102,10 @@ export default function PatchClubSubscriptionModal(
             alignItems="stretch"
             spacing={1.5}
           >
-            <StatusPanel paid={props.currentState} label="Estado atual" />
+            <StatusPanel
+              paid={props.currentState}
+              label={t("paymentManager.status.current")}
+            />
             <Box
               sx={{
                 display: "grid",
@@ -111,10 +116,13 @@ export default function PatchClubSubscriptionModal(
             >
               <ArrowForward />
             </Box>
-            <StatusPanel paid={nextState} label="Novo estado" />
+            <StatusPanel
+              paid={nextState}
+              label={t("paymentManager.status.next")}
+            />
           </Stack>
           <Alert severity="info" icon={<InfoOutlined />}>
-            Poderá alterar o estado novamente mais tarde.
+            {t("paymentManager.status.canChangeAgain")}
           </Alert>
         </Stack>
       </DialogContent>
@@ -129,13 +137,13 @@ export default function PatchClubSubscriptionModal(
             variant="contained"
             disabled={patchClubSubscription.isPending}
           >
-            Confirmar
+            {t("common.confirm")}
           </Button>
           <Button
             onClick={props.handleClose}
             disabled={patchClubSubscription.isPending}
           >
-            Cancelar
+            {t("common.cancel")}
           </Button>
         </Stack>
       </DialogActions>
@@ -147,8 +155,11 @@ function StatusPanel({
   paid,
   label,
 }: Readonly<{ paid: boolean; label: string }>) {
+  const { t } = useTranslation();
   const StatusIcon = paid ? CheckCircleOutline : ErrorOutline;
-  const statusLabel = paid ? "Pago" : "Em falta";
+  const statusLabel = t(
+    paid ? "paymentManager.status.paid" : "paymentManager.status.unpaid",
+  );
 
   return (
     <Box

@@ -12,6 +12,7 @@ import { Controller, useForm } from "react-hook-form";
 import { MonthOptions, YearOptions } from "../../config";
 import { monthlyPaymentsHooks } from "../../hooks";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
+import { useTranslation } from "react-i18next";
 
 export default function AddMemberPaymentModal(
   props: Readonly<{
@@ -21,6 +22,8 @@ export default function AddMemberPaymentModal(
     currentQuotesConfig: any;
   }>,
 ) {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.resolvedLanguage?.startsWith("en") ? "en-US" : "pt-PT";
   const {
     control,
     handleSubmit,
@@ -55,15 +58,15 @@ export default function AddMemberPaymentModal(
     let hasErrors = false;
 
     if (data.year === "") {
-      setError("year", { message: "Este campo é obrigatório" });
+      setError("year", { message: t("members.payments.required") });
       hasErrors = true;
     }
     if (data.month === "") {
-      setError("month", { message: "Este campo é obrigatório" });
+      setError("month", { message: t("members.payments.required") });
       hasErrors = true;
     }
     if (data.plan === "" && !data.is_default && !data.custom) {
-      setError("plan", { message: "Este campo é obrigatório" });
+      setError("plan", { message: t("members.payments.required") });
       hasErrors = true;
     }
 
@@ -95,16 +98,16 @@ export default function AddMemberPaymentModal(
     <InfoBaseModal
       isModalOpen={props.isOpen}
       handleModalClose={closeAndReset}
-      title="Criar quota mensal"
-      subheader="Selecione o período e defina o montante desta quota."
-      chipName="Quota de membro"
+      title={t("members.payments.createTitle")}
+      subheader={t("members.payments.createSubheader")}
+      chipName={t("members.payments.memberDues")}
       size="sm"
       onSubmit={handleSubmit(onSubmit)}
       disableConfirm={createMonthlyMemberSubscription.isPending}
     >
       <Grid container direction="column" spacing={2} sx={{ py: 1 }}>
         <Typography color="text.secondary">
-          Insira o mês e o ano para os quais pretende criar a quota.
+          {t("members.payments.periodPrompt")}
         </Typography>
         <Grid container spacing={3}>
           <Grid size={{ xs: 12, sm: 6 }}>
@@ -116,7 +119,7 @@ export default function AddMemberPaymentModal(
                   {...field}
                   color="warning"
                   variant="outlined"
-                  label="Mês"
+                  label={t("members.payments.month")}
                   select
                   fullWidth
                   required
@@ -124,10 +127,13 @@ export default function AddMemberPaymentModal(
                   helperText={errors.month?.message}
                   onChange={(event) => field.onChange(event.target.value)}
                 >
-                  <MenuItem value="">-- Selecionar --</MenuItem>
+                  <MenuItem value="">{t("members.form.select")}</MenuItem>
                   {MonthOptions.map((option) => (
                     <MenuItem key={option.value} value={option.value}>
-                      {option.label}
+                      {new Date(2024, option.value - 1).toLocaleString(
+                        dateLocale,
+                        { month: "long" },
+                      )}
                     </MenuItem>
                   ))}
                 </TextField>
@@ -143,7 +149,7 @@ export default function AddMemberPaymentModal(
                   {...field}
                   color="warning"
                   variant="outlined"
-                  label="Ano"
+                  label={t("members.payments.year")}
                   select
                   fullWidth
                   required
@@ -151,7 +157,7 @@ export default function AddMemberPaymentModal(
                   helperText={errors.year?.message}
                   onChange={(event) => field.onChange(event.target.value)}
                 >
-                  <MenuItem value="">-- Selecionar --</MenuItem>
+                  <MenuItem value="">{t("members.form.select")}</MenuItem>
                   {YearOptions.map((option) => (
                     <MenuItem key={option.value} value={option.value}>
                       {option.label}
@@ -170,11 +176,11 @@ export default function AddMemberPaymentModal(
             render={({ field }) => (
               <FormControl fullWidth component="fieldset" variant="standard">
                 <FormLabel sx={{ mb: 1 }}>
-                  Utilize o montante definido como padrão para as quotas.
+                  {t("members.payments.defaultAmountInstruction")}
                 </FormLabel>
                 <FormControlLabel
                   labelPlacement="start"
-                  label="Usar montante padrão"
+                  label={t("members.payments.useDefaultAmount")}
                   control={
                     <Switch
                       {...field}
@@ -200,7 +206,7 @@ export default function AddMemberPaymentModal(
                 {...field}
                 color="warning"
                 variant="outlined"
-                label="Plano"
+                label={t("members.payments.plan")}
                 fullWidth
                 select
                 disabled={isDefault || isCustom}
@@ -209,9 +215,9 @@ export default function AddMemberPaymentModal(
                 onChange={(event) => field.onChange(event.target.value)}
               >
                 {monthlyPaymentPlansData?.length === 0 ? (
-                  <MenuItem disabled>Sem opções disponíveis.</MenuItem>
+                  <MenuItem disabled>{t("members.payments.noPlans")}</MenuItem>
                 ) : (
-                  <MenuItem value="">-- Selecionar --</MenuItem>
+                  <MenuItem value="">{t("members.form.select")}</MenuItem>
                 )}
                 {monthlyPaymentPlansData?.map((item: any) => (
                   <MenuItem key={item.id} value={item.id}>
@@ -230,12 +236,11 @@ export default function AddMemberPaymentModal(
             render={({ field }) => (
               <FormControl fullWidth component="fieldset" variant="standard">
                 <FormLabel sx={{ mb: 1 }}>
-                  Defina um montante exclusivo para este membro; não será
-                  guardado como um plano.
+                  {t("members.payments.customAmountInstruction")}
                 </FormLabel>
                 <FormControlLabel
                   labelPlacement="start"
-                  label="Montante personalizado"
+                  label={t("members.payments.customAmount")}
                   control={
                     <Switch
                       {...field}
@@ -261,7 +266,7 @@ export default function AddMemberPaymentModal(
                 {...field}
                 color="warning"
                 variant="outlined"
-                label="Novo montante"
+                label={t("members.payments.newAmount")}
                 type="number"
                 fullWidth
                 disabled={!isCustom || isDefault}

@@ -1,3 +1,4 @@
+import { useAuth } from "../../access/GlobalAuthProvider";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import {
@@ -34,7 +35,8 @@ import {
   Cell,
 } from "recharts";
 
-export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
+export default function IndividualsPage() {
+  const { userRole } = useAuth();
   const { id: eventId } = useParams<{ id: string }>();
   const { enqueueSnackbar } = useSnackbar();
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
@@ -59,7 +61,7 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
   const { data: categoryStats } =
     eventsHooks.useRegistrationsPerEventPerCategoryData(
       eventId!,
-      props.userRole,
+      userRole,
     );
 
   const chartData = categoryStats
@@ -86,7 +88,7 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
       false,
       false,
       Boolean(singleEventData?.has_any_team) &&
-        ["main_admin", "superuser", "single_admin"].includes(props.userRole) ===
+        ["main_admin", "superuser", "single_admin"].includes(userRole) ===
           true
         ? undefined
         : false,
@@ -102,7 +104,7 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
     // Base columns except the one that must be last
     const baseColumns = [{ key: "full_name", label: "Nome" }];
 
-    if (["main_admin", "single_admin", "superuser"].includes(props.userRole)) {
+    if (["main_admin", "single_admin", "superuser"].includes(userRole)) {
       baseColumns.push(
         { key: "age", label: "Idade" },
         { key: "weight", label: "Peso" },
@@ -119,7 +121,7 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
       baseColumns.push({ key: "category", label: "Escalão" });
     }
     baseColumns.push({ key: "gender", label: "Género" });
-    if (["main_admin", "single_admin", "superuser"].includes(props.userRole)) {
+    if (["main_admin", "single_admin", "superuser"].includes(userRole)) {
       baseColumns.push({ key: "club", label: "Clube" });
     }
     // Always add this one last
@@ -152,7 +154,7 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
   if (
     eventDate &&
     eventDate < getFullDate() &&
-    !["main_admin", "single_admin"].includes(props.userRole)
+    !["main_admin", "single_admin"].includes(userRole)
   ) {
     return <UnAuthorizedPage />;
   }
@@ -194,7 +196,7 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
   };
 
   const canManage = ["main_admin", "superuser", "subed_club"].includes(
-    props.userRole,
+    userRole,
   );
   const hasRegisteredIndividuals =
     disciplinesData?.results.some(
@@ -301,7 +303,7 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
             Inscrever
           </Button>
         )}
-        {props.userRole === "subed_club" && hasRegisteredIndividuals && (
+        {userRole === "subed_club" && hasRegisteredIndividuals && (
           <Button
             variant="contained"
             color="success"
@@ -334,12 +336,12 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
             actions
             selection={canManage}
             deletable={canManage}
-            userRole={props.userRole}
+            userRole={userRole}
           />
         ) : (
           <>
             {["main_admin", "superuser", "single_admin"].includes(
-              props.userRole,
+              userRole,
             ) && (
               <Grid size={12} width="100%">
                 <Card sx={{ mt: 5 }}>
@@ -601,7 +603,7 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
                       selection
                       deletable
                       notWatchable
-                      userRole={props.userRole}
+                      userRole={userRole}
                     />
                   ) : disciplineTeams.length !== 0 ? (
                     <AllUseTable
@@ -613,7 +615,7 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
                       actions
                       selection
                       deletable
-                      userRole={props.userRole}
+                      userRole={userRole}
                     />
                   ) : (
                     <AllUseTable
@@ -625,7 +627,7 @@ export default function IndividualsPage(props: Readonly<{ userRole: string }>) {
                       actions
                       selection
                       deletable
-                      userRole={props.userRole}
+                      userRole={userRole}
                     />
                   )}
                 </Grid>

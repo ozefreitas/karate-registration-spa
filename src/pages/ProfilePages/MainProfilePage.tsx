@@ -23,6 +23,7 @@ import { useEffect, useRef, useState } from "react";
 import stringAvatar from "../../dashboard/utils/avatarColor";
 import { useNavigate } from "react-router-dom";
 import { authHooks, profileHooks } from "../../hooks";
+import { useTranslation } from "react-i18next";
 
 type ProfileFormData = {
   first_name: string;
@@ -39,6 +40,7 @@ type ProfileFormData = {
 };
 
 const MainProfilePage = (props: { user: any }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [showOldPassword, setShowOldPassword] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
@@ -137,15 +139,15 @@ const MainProfilePage = (props: { user: any }) => {
     new_password2: string;
   }) => {
     if (watch("old_password") === "") {
-      setError("old_password", { message: "Este campo é obrigatório." });
+      setError("old_password", { message: t("accountProfile.requiredField") });
       return;
     }
     if (watch("new_password") === "") {
-      setError("new_password", { message: "Este campo é obrigatório." });
+      setError("new_password", { message: t("accountProfile.requiredField") });
       return;
     }
     if (watch("new_password2") === "") {
-      setError("new_password2", { message: "Este campo é obrigatório." });
+      setError("new_password2", { message: t("accountProfile.requiredField") });
       return;
     }
     updatePassword.mutate(
@@ -164,8 +166,8 @@ const MainProfilePage = (props: { user: any }) => {
   return (
     <Grid>
       <PageInfoCard
-        description="Aqui poderá alterar algumas das definições do seu perfil, assim como alterar a sua palavra-passe e ver as suas notificações."
-        title="Meu Perfil"
+        description={t("accountProfile.description")}
+        title={t("accountProfile.title")}
       ></PageInfoCard>
       <Grid
         container
@@ -179,13 +181,13 @@ const MainProfilePage = (props: { user: any }) => {
           color="info"
           onClick={() => navigate("list_notifications/")}
         >
-          Notificações
+          {t("accountProfile.notifications")}
         </Button>
       </Grid>
       <Grid container spacing={2} mx={{ xs: 1, sm: 2, md: 4 }}>
         <FormCard
-          title="Informações do Clube"
-          subheader="Modifique as credênciais do seu Clube"
+          title={t("accountProfile.clubInformation")}
+          subheader={t("accountProfile.clubInformationHelp")}
           actions={true}
           handleSubmit={handleSubmit(onSubmit)}
         >
@@ -202,8 +204,8 @@ const MainProfilePage = (props: { user: any }) => {
               disableHoverListener={props.user?.role === "main_admin"}
               title={
                 props.user?.profile_image || previewUrl
-                  ? "Alterar Foto"
-                  : "Adicionar Foto"
+                  ? t("accountProfile.changePhoto")
+                  : t("accountProfile.addPhoto")
               }
             >
               <Avatar
@@ -248,7 +250,7 @@ const MainProfilePage = (props: { user: any }) => {
                   }}
                   clickable
                   icon={<Check />}
-                  label="Confirmar"
+                  label={t("accountProfile.confirm")}
                 ></Chip>
                 <Chip
                   color="error"
@@ -257,7 +259,7 @@ const MainProfilePage = (props: { user: any }) => {
                   }}
                   clickable
                   icon={<Cancel />}
-                  label="Cancelar"
+                  label={t("accountProfile.cancel")}
                 ></Chip>
               </Grid>
             ) : null}
@@ -279,7 +281,7 @@ const MainProfilePage = (props: { user: any }) => {
                     disabled
                     color="warning"
                     variant={"outlined"}
-                    label="Nome de Utilizador (Nome do Clube)"
+                    label={t("accountProfile.username")}
                     fullWidth
                     {...field}
                     onChange={(e) => {
@@ -298,7 +300,7 @@ const MainProfilePage = (props: { user: any }) => {
                   <TextField
                     color="warning"
                     variant={"outlined"}
-                    label="Primeiro Nome"
+                    label={t("accountProfile.firstName")}
                     fullWidth
                     required
                     {...field}
@@ -310,7 +312,9 @@ const MainProfilePage = (props: { user: any }) => {
                               disabled={watch("first_name") === ""}
                               onClick={() => setValue("first_name", "")}
                               edge="end"
-                              aria-label="toggle password visibility"
+                              aria-label={t("accountProfile.clearField", {
+                                field: t("accountProfile.firstName"),
+                              })}
                             >
                               <Clear
                                 color={
@@ -341,7 +345,7 @@ const MainProfilePage = (props: { user: any }) => {
                   <TextField
                     color="warning"
                     variant={"outlined"}
-                    label="Último Nome"
+                    label={t("accountProfile.lastName")}
                     fullWidth
                     required
                     {...field}
@@ -353,7 +357,9 @@ const MainProfilePage = (props: { user: any }) => {
                               disabled={watch("last_name") === ""}
                               onClick={() => setValue("last_name", "")}
                               edge="end"
-                              aria-label="toggle password visibility"
+                              aria-label={t("accountProfile.clearField", {
+                                field: t("accountProfile.lastName"),
+                              })}
                             >
                               <Clear
                                 color={
@@ -384,7 +390,7 @@ const MainProfilePage = (props: { user: any }) => {
                   <TextField
                     color="warning"
                     variant={"outlined"}
-                    label="Email de contacto"
+                    label={t("accountProfile.emailContact")}
                     fullWidth
                     {...field}
                     slotProps={{
@@ -395,7 +401,9 @@ const MainProfilePage = (props: { user: any }) => {
                               disabled={watch("email_contact") === ""}
                               onClick={() => setValue("email_contact", "")}
                               edge="end"
-                              aria-label="toggle password visibility"
+                              aria-label={t("accountProfile.clearField", {
+                                field: t("accountProfile.emailContact"),
+                              })}
                             >
                               <Clear
                                 color={
@@ -427,7 +435,7 @@ const MainProfilePage = (props: { user: any }) => {
                     color="warning"
                     variant={"outlined"}
                     type="number"
-                    label="Contacto telefónico"
+                    label={t("accountProfile.phoneContact")}
                     fullWidth
                     {...field}
                     slotProps={{
@@ -438,7 +446,9 @@ const MainProfilePage = (props: { user: any }) => {
                               disabled={watch("contact") === ""}
                               onClick={() => setValue("contact", "")}
                               edge="end"
-                              aria-label="toggle password visibility"
+                              aria-label={t("accountProfile.clearField", {
+                                field: t("accountProfile.phoneContact"),
+                              })}
                             >
                               <Clear
                                 color={
@@ -468,7 +478,7 @@ const MainProfilePage = (props: { user: any }) => {
                     color="warning"
                     variant={"outlined"}
                     type="number"
-                    label="Contacto Pessoal"
+                    label={t("accountProfile.personalContact")}
                     fullWidth
                     {...field}
                     slotProps={{
@@ -479,7 +489,9 @@ const MainProfilePage = (props: { user: any }) => {
                               disabled={watch("cellphone_number") === ""}
                               onClick={() => setValue("cellphone_number", "")}
                               edge="end"
-                              aria-label="toggle password visibility"
+                              aria-label={t("accountProfile.clearField", {
+                                field: t("accountProfile.personalContact"),
+                              })}
                             >
                               <Clear
                                 color={
@@ -510,7 +522,7 @@ const MainProfilePage = (props: { user: any }) => {
                   <TextField
                     color="warning"
                     variant={"outlined"}
-                    label="Morada"
+                    label={t("accountProfile.address")}
                     fullWidth
                     required
                     {...field}
@@ -522,7 +534,9 @@ const MainProfilePage = (props: { user: any }) => {
                               disabled={watch("location") === ""}
                               onClick={() => setValue("location", "")}
                               edge="end"
-                              aria-label="toggle password visibility"
+                              aria-label={t("accountProfile.clearField", {
+                                field: t("accountProfile.address"),
+                              })}
                             >
                               <Clear
                                 color={
@@ -548,8 +562,8 @@ const MainProfilePage = (props: { user: any }) => {
           </Grid>
         </FormCard>
         <FormCard
-          title="Bio"
-          subheader="Escreva algo sobre o seu Clube"
+          title={t("accountProfile.bio")}
+          subheader={t("accountProfile.bioHelp")}
           actions
           handleSubmit={handleSubmit(onSubmit)}
         >
@@ -561,8 +575,8 @@ const MainProfilePage = (props: { user: any }) => {
                 <TextField
                   color="warning"
                   variant={"outlined"}
-                  label="Bio"
-                  placeholder="Primeiro Clube de Karate em ... fundado em ..."
+                  label={t("accountProfile.bio")}
+                  placeholder={t("accountProfile.bioPlaceholder")}
                   fullWidth
                   multiline
                   minRows={4}
@@ -576,7 +590,9 @@ const MainProfilePage = (props: { user: any }) => {
                             disabled={watch("bio") === ""}
                             onClick={() => setValue("bio", "")}
                             edge="end"
-                            aria-label="toggle password visibility"
+                            aria-label={t("accountProfile.clearField", {
+                              field: t("accountProfile.bio"),
+                            })}
                           >
                             <Clear
                               color={watch("bio") === "" ? "disabled" : "error"}
@@ -597,8 +613,8 @@ const MainProfilePage = (props: { user: any }) => {
           </Grid>
         </FormCard>
         <FormCard
-          title="Definições de Autenticação"
-          subheader="Altere a sua palavra passe"
+          title={t("accountProfile.authentication")}
+          subheader={t("accountProfile.authenticationHelp")}
           actions
           handleSubmit={handleSubmit(onPasswordSubmit)}
         >
@@ -609,7 +625,7 @@ const MainProfilePage = (props: { user: any }) => {
                 control={control}
                 render={({ field }) => (
                   <TextField
-                    label="Palavra-Passe Atual"
+                    label={t("accountProfile.currentPassword")}
                     color="warning"
                     required
                     variant={"outlined"}
@@ -626,7 +642,9 @@ const MainProfilePage = (props: { user: any }) => {
                             <IconButton
                               onClick={handleClickShowOldPassword}
                               edge="end"
-                              aria-label="toggle password visibility"
+                              aria-label={t(
+                                "accountProfile.togglePasswordVisibility",
+                              )}
                             >
                               {showPassword ? (
                                 <VisibilityOff />
@@ -650,7 +668,7 @@ const MainProfilePage = (props: { user: any }) => {
                 control={control}
                 render={({ field }) => (
                   <TextField
-                    label="Nova Palavra-Passe"
+                    label={t("accountProfile.newPassword")}
                     color="warning"
                     required
                     variant={"outlined"}
@@ -667,7 +685,9 @@ const MainProfilePage = (props: { user: any }) => {
                             <IconButton
                               onClick={handleClickShowPassword}
                               edge="end"
-                              aria-label="toggle password visibility"
+                              aria-label={t(
+                                "accountProfile.togglePasswordVisibility",
+                              )}
                             >
                               {showPassword ? (
                                 <VisibilityOff />
@@ -691,7 +711,7 @@ const MainProfilePage = (props: { user: any }) => {
                 control={control}
                 render={({ field }) => (
                   <TextField
-                    label="Confirmar Palavra-Passe"
+                    label={t("accountProfile.confirmPassword")}
                     color="warning"
                     required
                     variant={"outlined"}
@@ -708,7 +728,9 @@ const MainProfilePage = (props: { user: any }) => {
                             <IconButton
                               onClick={handleClickShowPassword2}
                               edge="end"
-                              aria-label="toggle password visibility"
+                              aria-label={t(
+                                "accountProfile.togglePasswordVisibility",
+                              )}
                             >
                               {showPassword2 ? (
                                 <VisibilityOff />

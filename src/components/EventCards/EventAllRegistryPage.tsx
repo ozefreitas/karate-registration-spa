@@ -1,3 +1,4 @@
+import { useAuth } from "../../access/GlobalAuthProvider";
 import {
   Grid,
   CircularProgress,
@@ -15,9 +16,8 @@ import { useState } from "react";
 import DuplicateRegistrationsModal from "../Modals/DuplicateRegistrationsModal";
 import { FEATURE_COPY_INSCRICOES } from "../../config/featureFlasgs";
 
-export default function EventAllRegistryPage(
-  props: Readonly<{ userRole: string }>,
-) {
+export default function EventAllRegistryPage() {
+  const { userRole } = useAuth();
   const { id: eventId } = useParams<{ id: string }>();
   const [disciplineToDuplicate, setDisciplineToDuplicate] =
     useState<string>("");
@@ -42,7 +42,7 @@ export default function EventAllRegistryPage(
   const { data: disciplinesData, isLoading: isDisciplinesLoading } =
     disciplinesHooks.useFetchDisciplinesData(
       eventId!,
-      !["superuser", "main_admin"].includes(props.userRole),
+      !["superuser", "main_admin"].includes(userRole),
       undefined,
       undefined,
       true,
@@ -117,7 +117,7 @@ export default function EventAllRegistryPage(
             columnsHeaders={columnMaping}
             actions={false}
             selection={false}
-            userRole={props.userRole}
+            userRole={userRole}
           ></AllUseTable>
         ) : (
           disciplinesData?.results.map((discipline: any) => {
@@ -199,7 +199,7 @@ export default function EventAllRegistryPage(
                   {FEATURE_COPY_INSCRICOES &&
                   singleEventData !== undefined &&
                   singleEventData.event_date < getFullDate() &&
-                  ["superuser", "subed_club"].includes(props.userRole) &&
+                  ["superuser", "subed_club"].includes(userRole) &&
                   disciplineIndividuals.length !== 0 ? (
                     <Grid size={1}>
                       <Tooltip title="Copiar Inscrições">
@@ -230,10 +230,10 @@ export default function EventAllRegistryPage(
                         discipline.is_coach,
                       )}
                       actions={["main_admin", "superuser"].includes(
-                        props.userRole,
+                        userRole,
                       )}
                       selection={false}
-                      userRole={props.userRole}
+                      userRole={userRole}
                     ></AllUseTable>
                   ) : (
                     <AllUseTable
@@ -246,10 +246,10 @@ export default function EventAllRegistryPage(
                         discipline.is_coach,
                       )}
                       actions={["main_admin", "superuser"].includes(
-                        props.userRole,
+                        userRole,
                       )}
                       selection={false}
-                      userRole={props.userRole}
+                      userRole={userRole}
                     ></AllUseTable>
                   )}
                 </Grid>

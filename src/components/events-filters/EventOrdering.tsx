@@ -1,5 +1,6 @@
 import FilterDrawer from "../filter_drawers/FilterDrawer";
 import EventOrderingContent from "./EventOrderingContent";
+import { useTranslation } from "react-i18next";
 
 export default function EventOrdering(
   props: Readonly<{
@@ -11,9 +12,10 @@ export default function EventOrdering(
     setOrderFields: any;
   }>,
 ) {
+  const { t } = useTranslation();
   return (
     <FilterDrawer
-      label="Ordem"
+      label={t("events.filters.ordering")}
       changedCount={props.changedCount}
       isLoading={props.isLoading}
     >

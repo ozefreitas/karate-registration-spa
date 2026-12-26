@@ -10,6 +10,7 @@ import {
 } from "../../api";
 import { CurrentSeasonService, PasswordRecoveryService, UsersService } from "../../openapi";
 import { callNotiStack } from "../../utils/utils";
+import { useTranslation } from "react-i18next";
 
 // Let be for now
 export const useFetchClubUsersData = (username?: string, userRole?: string) => {
@@ -41,6 +42,7 @@ export const useFetchChildAccountData = (id?: string) => {
 };
 
 export const useUpdateChildAccountData = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
   const queryClient = useQueryClient();
 
@@ -49,7 +51,7 @@ export const useUpdateChildAccountData = () => {
     onSuccess: (account) => {
       callNotiStack(
         enqueueSnackbar,
-        "Perfil da conta atualizado com sucesso.",
+        t("adminSettings.accounts.updateSuccess"),
         "success",
       );
       queryClient.setQueryData(
@@ -59,8 +61,7 @@ export const useUpdateChildAccountData = () => {
       queryClient.invalidateQueries({ queryKey: ["child-accounts"] });
     },
     onError: (error) => {
-      let message =
-        "Não foi possível atualizar o perfil desta conta.";
+      let message = t("adminSettings.accounts.updateError");
       if (
         axios.isAxiosError(error) &&
         typeof error.response?.data === "object" &&
@@ -86,6 +87,7 @@ export const useUpdateChildAccountData = () => {
 };
 
 export const useDeleteChildAccount = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
   const queryClient = useQueryClient();
 
@@ -94,7 +96,7 @@ export const useDeleteChildAccount = () => {
     onSuccess: (_data, id) => {
       callNotiStack(
         enqueueSnackbar,
-        "Conta removida com sucesso.",
+        t("adminSettings.accounts.removeSuccess"),
         "success",
       );
       queryClient.invalidateQueries({ queryKey: ["child-accounts"] });
@@ -106,7 +108,7 @@ export const useDeleteChildAccount = () => {
     onError: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Não foi possível remover a conta. Tente novamente.",
+        t("adminSettings.accounts.removeError"),
         "error",
         3000,
       );

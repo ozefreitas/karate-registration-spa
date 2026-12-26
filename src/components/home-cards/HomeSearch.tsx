@@ -16,12 +16,7 @@ import {
 } from "@mui/material";
 import { Clear, Search } from "@mui/icons-material";
 import { useState } from "react";
-
-const TYPE_LABELS: Record<string, string> = {
-  person: "Membros",
-  team: "Equipas",
-  event: "Eventos",
-};
+import { useTranslation } from "react-i18next";
 
 interface HomeSearchProps {
   query: string;
@@ -33,6 +28,7 @@ export default function HomeSearch({
   setQuery,
 }: Readonly<HomeSearchProps>) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { results, loading, error } = useSearch({ query, setQuery });
   const [open, setOpen] = useState(false);
   return (
@@ -66,7 +62,14 @@ export default function HomeSearch({
             options={results}
             loading={loading}
             filterOptions={(x) => x}
-            groupBy={(option) => TYPE_LABELS[option.type] ?? option.type}
+            groupBy={(option) =>
+              t(
+                `home.search${option.type[0].toUpperCase()}${option.type.slice(1)}`,
+                {
+                  defaultValue: option.type,
+                },
+              )
+            }
             getOptionLabel={(option) => option.title}
             isOptionEqualToValue={(a, b) => a.id === b.id && a.type === b.type}
             slotProps={{
@@ -79,14 +82,16 @@ export default function HomeSearch({
             noOptionsText={
               query.trim().length < 2 ? (
                 <Typography variant="body2" color="text.secondary">
-                  Digite pelo menos 2 caracteres para procurar
+                  {t("home.searchMinChars")}
+                </Typography>
+              ) : error && !loading ? (
+                <Typography variant="body2" color="text.secondary">
+                  {t("home.searchError")}
                 </Typography>
               ) : (
-                ((error && !loading) ?? (
-                  <Typography variant="body2" color="text.secondary">
-                    Não foram encontrados resultados"
-                  </Typography>
-                ))
+                <Typography variant="body2" color="text.secondary">
+                  {t("home.searchNoResults")}
+                </Typography>
               )
             }
             inputValue={query}
@@ -103,7 +108,7 @@ export default function HomeSearch({
               }
             }}
             renderOption={(props, option) => (
-              <Tooltip title="Ir para" placement="left">
+              <Tooltip title={t("home.searchGoTo")} placement="left">
                 <Box
                   component="li"
                   {...props}
@@ -118,7 +123,7 @@ export default function HomeSearch({
             renderInput={(params) => (
               <TextField
                 {...params}
-                placeholder="Procurar por primeiro nome, apelido, nome de evento, etc..."
+                placeholder={t("home.searchPlaceholder")}
                 size="small"
                 sx={{
                   zIndex: 0,
@@ -140,7 +145,7 @@ export default function HomeSearch({
                             <IconButton
                               onClick={() => setQuery("")}
                               edge="end"
-                              aria-label="toggle password visibility"
+                              aria-label={t("home.clearSearch")}
                             >
                               <Clear color="error"></Clear>
                             </IconButton>

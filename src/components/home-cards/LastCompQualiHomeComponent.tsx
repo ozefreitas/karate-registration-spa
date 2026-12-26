@@ -20,11 +20,13 @@ import { EmojiEvents, ExpandMore } from "@mui/icons-material";
 import InfoButton from "../Buttons/InfoButton";
 import { useNavigate } from "react-router-dom";
 import { eventsHooks, classificationsHooks } from "../../hooks";
+import { useTranslation } from "react-i18next";
 
 export default function LastCompQualiHomeComponent(
   props: Readonly<{ userRole: string }>,
 ) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const { data: lastCompData } = eventsHooks.useFetchLastEvent(props.userRole);
 
@@ -55,7 +57,7 @@ export default function LastCompQualiHomeComponent(
               </Grid>
               <Grid size={10} container direction={"column"}>
                 <Typography variant="h6" fontWeight={"bold"}>
-                  Últimas classificações
+                  {t("home.latestClassifications")}
                 </Typography>
                 <Typography>{lastCompData?.name}</Typography>
               </Grid>
@@ -75,7 +77,7 @@ export default function LastCompQualiHomeComponent(
           ) : lastCompQualiData?.length === 0 ? (
             <Grid container size={12} justifyContent={"center"} my={1}>
               <Typography variant="body2" color="textDisabled">
-                Classificações não disponíveis
+                {t("home.classificationsUnavailable")}
               </Typography>
             </Grid>
           ) : (
@@ -94,7 +96,7 @@ export default function LastCompQualiHomeComponent(
                   <List sx={{ m: 0, p: 0 }}>
                     {bracket.classifications?.map((item: any, index: any) => (
                       <ListItem key={index} sx={{ m: 0, py: 0 }}>
-                        <Tooltip title={"Consultar"}>
+                        <Tooltip title={t("home.view")}>
                           <span style={{ width: "100%" }}>
                             <ListItemButton
                               onClick={() =>
@@ -136,7 +138,7 @@ export default function LastCompQualiHomeComponent(
               <ListItemButton disabled sx={{ m: 0, pb: 0 }}>
                 <ListItemText
                   primary={
-                    "Comece uma subscrição para ter acesso a esta funcionalidade."
+                    t("home.subscriptionRequired")
                   }
                 />
               </ListItemButton>
@@ -153,7 +155,7 @@ export default function LastCompQualiHomeComponent(
         >
           {props.userRole === "free_club" ? null : (
             <InfoButton
-              label="Ver Todas"
+              label={t("home.viewAllResults")}
               to="classifications/"
               size="small"
               borderless

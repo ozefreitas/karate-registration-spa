@@ -25,6 +25,7 @@ import {
   getAccountSideMenuConfig,
 } from "../../dashboard/config";
 import { clubsHooks, membersHooks } from "../../hooks";
+import { useTranslation } from "react-i18next";
 
 const drawerWidth = 275;
 
@@ -84,6 +85,7 @@ const Drawer = styled(MuiDrawer, {
 export default function SideMenu(props: Readonly<{ me: any }>) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showScrollHint, setShowScrollHint] = useState(false);
   const [showTopScrollHint, setShowTopScrollHint] = useState(false);
@@ -209,10 +211,7 @@ export default function SideMenu(props: Readonly<{ me: any }>) {
             </Box>
           </Box>
 
-          <List
-            onMouseEnter={() => setIsMenuOpen(true)}
-            onMouseLeave={() => setIsMenuOpen(false)}
-          >
+          <List>
             {sideMenuConfig.map((options, index) => (
               <ListItem
                 key={index}
@@ -223,11 +222,21 @@ export default function SideMenu(props: Readonly<{ me: any }>) {
                   title={
                     options.name === "payment_manager" &&
                     subscriptionsData?.some((item: any) => item.paid === false)
-                      ? `${options.label} (Tem pagamentos em falta)`
+                      ? t("navigation.missingPayments", {
+                          label: t(`navigation.${options.name}`, {
+                            defaultValue: options.label,
+                          }),
+                        })
                       : options.name === "settings" &&
                           memberValidationRequestData?.count !== 0
-                        ? `${options.label} (Tem pedidos para rever)`
-                        : options.label
+                        ? t("navigation.requestsToReview", {
+                            label: t(`navigation.${options.name}`, {
+                              defaultValue: options.label,
+                            }),
+                          })
+                        : t(`navigation.${options.name || "home"}`, {
+                            defaultValue: options.label,
+                          })
                   }
                   placement="right"
                 >
@@ -290,7 +299,9 @@ export default function SideMenu(props: Readonly<{ me: any }>) {
                         {options.icon}
                       </ListItemIcon>
                       <ListItemText
-                        primary={options.label}
+                        primary={t(`navigation.${options.name || "home"}`, {
+                          defaultValue: options.label,
+                        })}
                         sx={[isMenuOpen ? { opacity: 1 } : { opacity: 0 }]}
                       />
                     </ListItemButton>
@@ -300,13 +311,15 @@ export default function SideMenu(props: Readonly<{ me: any }>) {
             ))}
           </List>
           <Divider />
-          <List
-            onMouseEnter={() => setIsMenuOpen(true)}
-            onMouseLeave={() => setIsMenuOpen(false)}
-          >
+          <List>
             {accountSideMenuConfig.map((options, index) => (
               <ListItem key={index} disablePadding sx={{ display: "block" }}>
-                <Tooltip title={options.label} placement="right">
+                <Tooltip
+                  title={t(`navigation.${options.name}`, {
+                    defaultValue: options.label,
+                  })}
+                  placement="right"
+                >
                   <span>
                     <ListItemButton
                       selected={location.pathname === options.to}
@@ -327,7 +340,9 @@ export default function SideMenu(props: Readonly<{ me: any }>) {
                         {options.icon}
                       </ListItemIcon>
                       <ListItemText
-                        primary={options.label}
+                        primary={t(`navigation.${options.name}`, {
+                          defaultValue: options.label,
+                        })}
                         sx={[isMenuOpen ? { opacity: 1 } : { opacity: 0 }]}
                       />
                     </ListItemButton>

@@ -21,6 +21,9 @@ import dayjs from "dayjs";
 import { Controller } from "react-hook-form";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { GraduationsOptions, GenderOptions } from "../../config";
+import { useTranslation } from "react-i18next";
+import "dayjs/locale/en";
+import "dayjs/locale/pt";
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
@@ -49,6 +52,8 @@ export function FieldBox({
   is_validated?: boolean;
   handleOpen?: any;
 }>) {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.resolvedLanguage?.startsWith("en") ? "en" : "pt";
   const sensitiveFields = new Set([
     "firstName",
     "lastName",
@@ -83,7 +88,10 @@ export function FieldBox({
           control={control}
           render={({ field }) => {
             return type === "date" ? (
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <LocalizationProvider
+                dateAdapter={AdapterDayjs}
+                adapterLocale={dateLocale}
+              >
                 <DatePicker
                   {...field}
                   format="YYYY-MM-DD"
@@ -224,6 +232,13 @@ export function FieldBox({
                 }}
                 required
                 {...field}
+                value={
+                  name === "gender" && !isEditMode
+                    ? t(`members.genders.${field.value}`, {
+                        defaultValue: field.value,
+                      })
+                    : field.value
+                }
                 onChange={(e) => {
                   field.onChange(e);
                 }}
@@ -244,7 +259,9 @@ export function FieldBox({
                           key={index}
                           value={item.value}
                         >
-                          {item.label}
+                          {t(`members.genders.${item.value}`, {
+                            defaultValue: item.label,
+                          })}
                         </MenuItem>
                       ))
                     : null}
@@ -256,7 +273,11 @@ export function FieldBox({
       {hasRequest && !["main_admin", "single_admin"].includes(userRole!) ? (
         <Grid container flexDirection={"column"} alignItems={"center"}>
           {exam_request_status === "pending" ? (
-            <Tooltip arrow placement="top" title="Pendente">
+            <Tooltip
+              arrow
+              placement="top"
+              title={t("members.profile.pending")}
+            >
               <span>
                 <HourglassBottom fontSize="medium" color="info" />
               </span>
@@ -267,8 +288,8 @@ export function FieldBox({
               placement="top"
               title={
                 is_validated
-                  ? "Pedir Proposta de Exame"
-                  : "Precisa de verificar este Membro para o propor a Exame."
+                  ? t("members.profile.viewExamRequest")
+                  : t("members.profile.mustBeVerified")
               }
             >
               <span>
@@ -307,6 +328,7 @@ export function SectionBlock({
   children: React.ReactNode;
   verified: boolean;
 }>) {
+  const { t } = useTranslation();
   return (
     <Box
       sx={{
@@ -351,11 +373,14 @@ export function SectionBlock({
         </Typography>
         {status ? (
           verified ? (
-            <Tooltip title="Verificado">
+            <Tooltip title={t("members.profile.verified")}>
               <VerifiedUser color="info" sx={{ fontSize: 22 }} />
             </Tooltip>
           ) : (
-            <Tooltip title="Próprio" sx={{ cursor: "pointer" }}>
+            <Tooltip
+              title={t("members.profile.ownRecord")}
+              sx={{ cursor: "pointer" }}
+            >
               <AccountCircle color="info" sx={{ fontSize: 22 }} />
             </Tooltip>
           )

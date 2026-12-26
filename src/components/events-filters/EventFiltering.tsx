@@ -1,6 +1,7 @@
 import { Tune } from "@mui/icons-material";
 import FilterDrawer from "../filter_drawers/FilterDrawer";
 import EventFilteringContent from "./EventFilteringContent";
+import { useTranslation } from "react-i18next";
 
 export default function EventFiltering(
   props: Readonly<{
@@ -11,9 +12,10 @@ export default function EventFiltering(
     setPage: any;
   }>,
 ) {
+  const { t } = useTranslation();
   return (
     <FilterDrawer
-      label="Filtragem"
+      label={t("events.filters.title")}
       changedCount={props.changedCount}
       isLoading={props.isLoading}
       icon={<Tune />}

@@ -1,3 +1,4 @@
+import { useAuth } from "../../access/GlobalAuthProvider";
 import { useState, useMemo, useEffect } from "react";
 import { Grid, Box, CircularProgress, Typography, Button } from "@mui/material";
 import { Add } from "@mui/icons-material";
@@ -9,10 +10,11 @@ import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import { getFullDate } from "../../utils/utils";
 import NotFoundPage from "../ErrorPages/NotFoundPage";
 import BooleanStatusChip from "../../components/BooleanStatusChip";
+import { useTranslation, Trans } from "react-i18next";
 
-export default function EventCategoriesPage(
-  props: Readonly<{ userRole: string }>,
-) {
+export default function EventCategoriesPage() {
+  const { t } = useTranslation();
+  const { userRole } = useAuth();
   const { id: eventId } = useParams<{ id: string }>();
   const {
     data: singleEventData,
@@ -47,7 +49,9 @@ export default function EventCategoriesPage(
       discipline.categories.map((category) => ({
         id: category.id,
         name: category.name,
-        gender: category.gender,
+        gender: t(`members.genders.${category.gender}`, {
+          defaultValue: category.gender,
+        }),
         sort_age: category.min_age,
         has_age: <BooleanStatusChip enabled={category.has_age === "Sim"} />,
         has_grad: <BooleanStatusChip enabled={category.has_grad === "Sim"} />,
@@ -59,16 +63,16 @@ export default function EventCategoriesPage(
         ),
       })),
     );
-  }, [disciplinesData]);
+  }, [disciplinesData, t]);
 
   const getColumnMaping = () => {
     const columnMapping = [
-      { key: "name", label: "Nome" },
-      { key: "gender", label: "Género" },
-      { key: "has_age", label: "Limite Idades" },
-      { key: "has_grad", label: "Limite Graduações" },
-      { key: "has_weight", label: "Limite Pesos" },
-      { key: "max_athletes", label: "Limite Atletas (Equipas)" },
+      { key: "name", label: t("events.categories.name") },
+      { key: "gender", label: t("events.categories.gender") },
+      { key: "has_age", label: t("events.categories.ageLimit") },
+      { key: "has_grad", label: t("events.categories.rankLimit") },
+      { key: "has_weight", label: t("events.categories.weightLimit") },
+      { key: "max_athletes", label: t("events.categories.teamLimit") },
     ];
     return columnMapping;
   };
@@ -83,19 +87,16 @@ export default function EventCategoriesPage(
     <>
       <PageInfoCard
         description={
-          ["main_admin", "superuser"].includes(props.userRole) ? (
-            <>
-              Aqui poderá consultar todos os Escalões que escolheu para este
-              Evento. Pode também adicionar novos ou remover. Se pretender
-              editar algum específico, deve dirigir-se à{" "}
-              <Link to={"/categories/"}>página de Escalões</Link>, remover o
-              Escalão que deseja editar e adicionar um novo.
-            </>
+          ["main_admin", "superuser"].includes(userRole) ? (
+            <Trans
+              i18nKey="events.categories.adminDescription"
+              components={{ categoriesPage: <Link to="/categories/" /> }}
+            />
           ) : (
-            "Aqui poderá consultar todos os Escalões disponíveis para este Evento. Caso depare com algum problema ou incorcordância com as regras, por favor contacte."
+            t("events.categories.description")
           )
         }
-        title="Escalões de Evento"
+        title={t("events.categories.title")}
       ></PageInfoCard>
       <Grid size={12} m={{ xs: 1, sm: 2 }}>
         {isDisciplinesDataLoading ? (
@@ -116,19 +117,19 @@ export default function EventCategoriesPage(
                 columnsHeaders={columnMaping}
                 actions
                 selection={
-                  ["main_admin", "superuser"].includes(props.userRole) &&
+                  ["main_admin", "superuser"].includes(userRole) &&
                   singleEventData &&
                   singleEventData?.event_date > getFullDate()
                 }
                 deletable={
-                  ["main_admin", "superuser"].includes(props.userRole) &&
+                  ["main_admin", "superuser"].includes(userRole) &&
                   singleEventData &&
                   singleEventData?.event_date > getFullDate()
                 }
-                userRole={props.userRole}
+                userRole={userRole}
                 discipline={discipline.id}
               ></AllUseTable>
-              {["main_admin", "superuser"].includes(props.userRole) &&
+              {["main_admin", "superuser"].includes(userRole) &&
               !discipline.is_coach ? (
                 <Grid
                   container
@@ -151,7 +152,7 @@ export default function EventCategoriesPage(
                     }}
                     startIcon={<Add />}
                   >
-                    Adicionar
+                    {t("events.categories.add")}
                   </Button>
                 </Grid>
               ) : null}

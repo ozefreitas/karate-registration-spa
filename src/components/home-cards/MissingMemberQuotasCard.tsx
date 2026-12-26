@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import { membersHooks } from "../../hooks";
 import { Groups, Payments, WarningAmber } from "@mui/icons-material";
+import { useTranslation } from "react-i18next";
 
 interface MissingMemberQuotasCardProps {
   userRole: string;
@@ -66,6 +67,7 @@ export default function MissingMemberQuotasCard({
   userRole,
   onResolve,
 }: Readonly<MissingMemberQuotasCardProps>) {
+  const { t } = useTranslation();
   const {
     data: memberPaymentStatusData,
     isLoading: isMemberPaymentStatusLoading,
@@ -98,7 +100,7 @@ export default function MissingMemberQuotasCard({
               <WarningAmber sx={{ fontSize: 18 }} />
             </Grid>
             <Typography variant="h6" fontWeight={"bold"}>
-              Resumo de pagamentos mensais
+              {t("home.monthlyPayments")}
             </Typography>
           </Grid>
         }
@@ -108,13 +110,13 @@ export default function MissingMemberQuotasCard({
       {userRole === undefined ? (
         <Grid container size={12} justifyContent={"center"} my={1}>
           <Typography variant="body2" color="textDisabled">
-            Sem sessão iniciada. Faça Login
+            {t("home.signInRequired")}
           </Typography>
         </Grid>
       ) : memberPaymentStatusError &&
         memberPaymentStatusError?.message === "Forbidden" ? (
         <Typography color="textDisabled" p={5} pt={2}>
-          Comece uma subscrição para ter acesso a esta funcionalidade.
+          {t("home.subscriptionRequired")}
         </Typography>
       ) : (
         <CardContent
@@ -132,14 +134,14 @@ export default function MissingMemberQuotasCard({
             <Grid px={2}>
               <StatRow
                 icon={<Groups sx={{ fontSize: 18 }} color="error" />}
-                label="Número Total de Membros"
-                value={memberPaymentStatusData?.number!}
+                label={t("home.totalMembers")}
+                value={memberPaymentStatusData?.number ?? 0}
               />
               <Divider sx={{ borderColor: "#f5f5f5" }} />
               <StatRow
                 icon={<Payments sx={{ fontSize: 18 }} color="error" />}
-                label="Pagamentos por efetuar"
-                value={memberPaymentStatusData?.unpaid_members!}
+                label={t("home.paymentsDue")}
+                value={memberPaymentStatusData?.unpaid_members ?? 0}
               />
             </Grid>
           )}
@@ -157,7 +159,7 @@ export default function MissingMemberQuotasCard({
           disableElevation
           color="error"
         >
-          RESOLVER
+          {t("home.resolve")}
         </Button>
       </CardActions>
     </Card>

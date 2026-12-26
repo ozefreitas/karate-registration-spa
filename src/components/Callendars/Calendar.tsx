@@ -13,14 +13,13 @@ import {
   Tooltip,
 } from "@mui/material";
 import { ChevronLeft, ChevronRight } from "@mui/icons-material";
-import { EncounterOptions, MonthOptions } from "../../config";
+import { EncounterOptions } from "../../config";
 import EventCalendarInfo from "../EventsModals/EventCalendarInfo";
 import { adminHooks, eventsHooks } from "../../hooks";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import MonthYearPicker from "./MonthYearPicker";
 import ListDayEventsModal from "../EventsModals/ListDayEventsModal";
-
-const WEEKDAYS = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SAB"];
+import { useTranslation } from "react-i18next";
 const navigationButtonSx = {
   bgcolor: "background.paper",
   color: "text.primary",
@@ -47,6 +46,8 @@ function getFirstDayOfMonth(year: number, month: number) {
 export default function Calendar(
   props: Readonly<{ filters: any; resetFilters: any }>,
 ) {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.resolvedLanguage?.startsWith("en") ? "en-US" : "pt-PT";
   const [currentView, _] = useState(() => {
     return localStorage.getItem("eventsView") ?? "calendar";
   });
@@ -202,12 +203,12 @@ export default function Calendar(
       >
         <IconButton
           onClick={handlePrev}
-          aria-label="Mês anterior"
+          aria-label={t("events.calendar.previousMonth")}
           sx={navigationButtonSx}
         >
           <ChevronLeft />
         </IconButton>
-        <Tooltip title={"Selecionar Mês e Ano"} placement="top">
+        <Tooltip title={t("events.calendar.selectMonthYear")} placement="top">
           <Typography
             variant="h5"
             color="info"
@@ -225,17 +226,20 @@ export default function Calendar(
               transition: "0.15s ease",
             }}
           >
-            {MonthOptions.find((item) => item.value === month)?.label} {year}
+            {new Date(year, month - 1, 1).toLocaleString(dateLocale, {
+              month: "long",
+            })}{" "}
+            {year}
           </Typography>
         </Tooltip>
         <IconButton
           onClick={handleNext}
-          aria-label="Próximo mês"
+          aria-label={t("events.calendar.nextMonth")}
           sx={navigationButtonSx}
         >
           <ChevronRight />
         </IconButton>
-        <Tooltip title={"Voltar ao mês atual"} placement="top">
+        <Tooltip title={t("events.calendar.currentMonth")} placement="top">
           <Button
             onClick={() => {
               handleHoje();
@@ -250,7 +254,7 @@ export default function Calendar(
               today.getMonth() + 1 === month && today.getFullYear() === year
             }
           >
-            Hoje
+            {t("events.calendar.today")}
           </Button>
         </Tooltip>
       </Grid>
@@ -261,7 +265,9 @@ export default function Calendar(
       ) : eventsError ? (
         <Grid my={3} container justifyContent="center" size={12} mt={15}>
           <ListItem sx={{ textAlign: "center" }}>
-            <ListItemText primary="Ocorreu um erro ao encontrar os Eventos disponíveis, tente mais tarde ou contacte um administrador."></ListItemText>
+            <ListItemText
+              primary={t("events.calendar.loadError")}
+            ></ListItemText>
           </ListItem>
           <Button
             variant="outlined"
@@ -279,7 +285,7 @@ export default function Calendar(
               refetch();
             }}
           >
-            Refrescar
+            {t("events.calendar.refresh")}
           </Button>
         </Grid>
       ) : (
@@ -293,7 +299,11 @@ export default function Calendar(
             }}
           >
             <Grid container>
-              {WEEKDAYS.map((day) => (
+              {Array.from({ length: 7 }, (_, index) =>
+                new Date(2024, 0, index + 7)
+                  .toLocaleDateString(dateLocale, { weekday: "short" })
+                  .toLocaleUpperCase(dateLocale),
+              ).map((day) => (
                 <Grid
                   justifyContent={"center"}
                   container
@@ -484,7 +494,7 @@ export default function Calendar(
                                     <Chip
                                       label={
                                         hoveredDay === `${rowIdx}|${colIdx}`
-                                          ? "Clique p. ver Todos"
+                                          ? t("events.calendar.clickToSeeAll")
                                           : `+${hiddenCount}`
                                       }
                                       size="small"
@@ -520,7 +530,7 @@ export default function Calendar(
                             day !== null &&
                             dayEvents.length <= 1 ? (
                               <Chip
-                                label="Clique para ad. Evento"
+                                label={t("events.calendar.clickToAdd")}
                                 size="small"
                                 sx={{
                                   bgcolor: "action.hover",
@@ -560,9 +570,9 @@ export default function Calendar(
             border="1px solid"
             borderColor="divider"
           >
-            {Object.entries(EncounterOptions).map(([_, { color, label }]) => (
+            {EncounterOptions.map(({ color, value }) => (
               <Box
-                key={label}
+                key={value}
                 sx={{ display: "flex", alignItems: "center", gap: 0.8 }}
               >
                 <Box
@@ -574,7 +584,7 @@ export default function Calendar(
                   }}
                 />
                 <Typography variant="body2" fontWeight={500}>
-                  {label}
+                  {t(`events.types.${value}`)}
                 </Typography>
               </Box>
             ))}

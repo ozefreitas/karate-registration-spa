@@ -28,6 +28,7 @@ import {
 } from "@mui/icons-material";
 import { useMemo, useState } from "react";
 import { drawsHooks } from "../../hooks";
+import { useTranslation } from "react-i18next";
 
 // Minimal shape of what this component needs from the matches payload.
 // Your real match type has more fields; this stays compatible with it as long
@@ -64,9 +65,9 @@ interface GroupMember {
   person: ContenderInfo;
   dorsal: string | null;
   matchesCount: number;
-  matchNumbers: number[];
-  rematchMatchNumbers: number[];
-  extraMatchNumbers: number[];
+  matchIds: number[];
+  rematchMatchIds: number[];
+  extraMatchIds: number[];
 }
 
 interface GroupData {
@@ -74,6 +75,7 @@ interface GroupData {
   groupNumber: number;
   members: GroupMember[];
   matches: GroupMatch[];
+  displayNumberByMatchId: Map<number, number>;
 }
 
 function buildGroups(matches: GroupMatch[]): GroupData[] {
@@ -92,6 +94,7 @@ function buildGroups(matches: GroupMatch[]): GroupData[] {
         groupNumber: match.group_number ?? match.group,
         members: [],
         matches: [],
+        displayNumberByMatchId: new Map(),
         byPerson: new Map(),
       };
       groups.set(match.group, group);
@@ -107,15 +110,15 @@ function buildGroups(matches: GroupMatch[]): GroupData[] {
       const existing = group.byPerson.get(person.id);
       if (existing) {
         existing.matchesCount += 1;
-        existing.matchNumbers.push(match.match_number);
+        existing.matchIds.push(match.id);
       } else {
         const member = {
           person,
           dorsal: dorsal ?? null,
           matchesCount: 1,
-          matchNumbers: [match.match_number],
-          rematchMatchNumbers: [],
-          extraMatchNumbers: [],
+          matchIds: [match.id],
+          rematchMatchIds: [],
+          extraMatchIds: [],
         };
         group.byPerson.set(person.id, member);
         group.members.push(member);
@@ -142,12 +145,8 @@ function buildGroups(matches: GroupMatch[]): GroupData[] {
 
           const pairKey = JSON.stringify([first.id, second.id].sort());
           if (playedPairs.has(pairKey)) {
-            byPerson
-              .get(first.id)
-              ?.rematchMatchNumbers.push(match.match_number);
-            byPerson
-              .get(second.id)
-              ?.rematchMatchNumbers.push(match.match_number);
+            byPerson.get(first.id)?.rematchMatchIds.push(match.id);
+            byPerson.get(second.id)?.rematchMatchIds.push(match.id);
           } else {
             playedPairs.add(pairKey);
           }
@@ -155,14 +154,24 @@ function buildGroups(matches: GroupMatch[]): GroupData[] {
       } else if (members.length === 5) {
         for (const member of members) {
           if (member.matchesCount > 3) {
-            member.extraMatchNumbers = [...member.matchNumbers]
-              .sort((a, b) => a - b)
-              .slice(3);
+            member.extraMatchIds = sortedMatches
+              .filter((match) => member.matchIds.includes(match.id))
+              .slice(3)
+              .map((match) => match.id);
           }
         }
       }
 
-      return { ...group, members, matches: sortedMatches };
+      const displayNumberByMatchId = new Map(
+        sortedMatches.map((match, index) => [match.id, index + 1] as const),
+      );
+
+      return {
+        ...group,
+        members,
+        matches: sortedMatches,
+        displayNumberByMatchId,
+      };
     })
     .sort((a, b) => a.groupNumber - b.groupNumber);
 }
@@ -182,24 +191,24 @@ function getScores(match: GroupMatch): [number | null, number | null] {
 function getSpecialMatchInfo(
   group: GroupData,
   match: GroupMatch,
-): { label?: string; type?: "rematch" | "extra" } {
+): { type?: "rematch" | "extra" } {
   if (
     group.members.length === 3 &&
     group.members.some((member) =>
-      member.rematchMatchNumbers.includes(match.match_number),
+      member.rematchMatchIds.includes(match.id),
     )
   ) {
-    return { label: "Revanche", type: "rematch" };
+    return { type: "rematch" };
   }
 
   const extraMembers =
     group.members.length === 5
       ? group.members.filter((member) =>
-          member.extraMatchNumbers.includes(match.match_number),
+          member.extraMatchIds.includes(match.id),
         )
       : [];
   if (extraMembers.length > 0) {
-    return { label: "Partida extra", type: "extra" };
+    return { type: "extra" };
   }
 
   return {};
@@ -281,6 +290,7 @@ function ContenderLine(
 function GroupMatchRow(
   props: Readonly<{
     match: GroupMatch;
+    displayNumber: number;
     canEdit: boolean;
     onOpenMatch?: (matchId: number, edit: boolean) => void;
     mutation: any;
@@ -288,6 +298,7 @@ function GroupMatchRow(
     specialType?: "rematch" | "extra";
   }>,
 ) {
+  const { t } = useTranslation();
   const { match } = props;
   const [score1, score2] = getScores(match);
   const winnerId = match.winner?.id ?? null;
@@ -307,10 +318,10 @@ function GroupMatchRow(
     >
       <Box sx={{ minWidth: 56, textAlign: "center" }}>
         <Typography variant="caption" color="text.secondary">
-          Partida
+          {t("groupsListing.matchLabel")}
         </Typography>
         <Typography variant="h6" lineHeight={1.1}>
-          {match.match_number}
+          {props.displayNumber}
         </Typography>
         {props.specialLabel && (
           <Chip
@@ -334,7 +345,7 @@ function GroupMatchRow(
             size="small"
             color="success"
             variant="outlined"
-            label="Fim"
+            label={t("groupsListing.finished")}
             sx={{ mt: 0.5, fontSize: 11, height: 20 }}
           />
         )}
@@ -361,7 +372,7 @@ function GroupMatchRow(
         <Grid container direction={"column"}>
           {props.canEdit && (
             <>
-              <Tooltip title="Fazer Alterações" placement="left">
+              <Tooltip title={t("groupsListing.editMatch")} placement="left">
                 <IconButton
                   size="small"
                   color="warning"
@@ -371,7 +382,11 @@ function GroupMatchRow(
                 </IconButton>
               </Tooltip>
               <Tooltip
-                title={match.ongoing ? "Remover de Direto" : "Pôr em Direto"}
+                title={
+                  match.ongoing
+                    ? t("groupsListing.removeFromLive")
+                    : t("groupsListing.putInLive")
+                }
                 placement="top"
               >
                 <span>
@@ -399,7 +414,7 @@ function GroupMatchRow(
             </>
           )}
 
-          <Tooltip title="Consultar" placement="left">
+          <Tooltip title={t("groupsListing.viewMatch")} placement="left">
             <IconButton
               size="small"
               color="info"
@@ -426,6 +441,7 @@ export default function GroupsListing(
     () => buildGroups(props.matches ?? []),
     [props.matches],
   );
+  const { t } = useTranslation();
   const [expandedGroupId, setExpandedGroupId] = useState<number | null>(null);
 
   const patchOngoingMatch = drawsHooks.usePatchMatch(props.userRole);
@@ -448,7 +464,7 @@ export default function GroupsListing(
             }}
           >
             <Typography color="text.secondary">
-              Não existem grupos para o Escalão selecionado.
+              {t("groupsListing.noGroups")}
             </Typography>
           </CardContent>
         </Card>
@@ -483,8 +499,14 @@ export default function GroupsListing(
                   ),
                 })}
                 avatar={<Groups />}
-                title={`Grupo ${group.groupNumber}`}
-                subheader={`${group.members.length} atletas · ${group.matches.length} partidas`}
+                title={t("groupsListing.group", {
+                  number: group.groupNumber,
+                })}
+                subheader={`${t("groupsListing.athlete", {
+                  count: group.members.length,
+                })} · ${t("groupsListing.match", {
+                  count: group.matches.length,
+                })}`}
                 slotProps={{
                   title: { fontWeight: "bold", fontSize: "larger" },
                 }}
@@ -499,12 +521,18 @@ export default function GroupsListing(
                       />
                     )}
                     <Tooltip
-                      title={expanded ? "Fechar Partidas" : "Abrir Partidas"}
+                      title={
+                        expanded
+                          ? t("groupsListing.closeMatches")
+                          : t("groupsListing.openMatches")
+                      }
                       placement="left"
                     >
                       <IconButton
                         aria-label={
-                          expanded ? "Fechar Partidas" : "Abrir Partidas"
+                          expanded
+                            ? t("groupsListing.closeMatches")
+                            : t("groupsListing.openMatches")
                         }
                         aria-expanded={expanded}
                         onClick={() =>
@@ -565,27 +593,53 @@ export default function GroupsListing(
                                     variant="body2"
                                     color="text.secondary"
                                   >
-                                    {member.matchesCount} partidas
+                                    {t("groupsListing.match", {
+                                      count: member.matchesCount,
+                                    })}
                                   </Typography>
-                                  {member.rematchMatchNumbers.length > 0 && (
+                                  {member.rematchMatchIds.length > 0 && (
                                     <Chip
                                       size="small"
                                       color="warning"
                                       variant="outlined"
-                                      label={`Revanche: ${member.rematchMatchNumbers
-                                        .map((matchNumber) => `#${matchNumber}`)
-                                        .join(", ")}`}
+                                      label={t(
+                                        "groupsListing.rematchMatches",
+                                        {
+                                          matches: member.rematchMatchIds
+                                            .map(
+                                              (matchId) =>
+                                                `#${
+                                                  group.displayNumberByMatchId.get(
+                                                    matchId,
+                                                  ) ?? "?"
+                                                }`,
+                                            )
+                                            .join(", "),
+                                        },
+                                      )}
                                       sx={{ alignSelf: "flex-start" }}
                                     />
                                   )}
-                                  {member.extraMatchNumbers.length > 0 && (
+                                  {member.extraMatchIds.length > 0 && (
                                     <Chip
                                       size="small"
                                       color="info"
                                       variant="outlined"
-                                      label={`Partida extra: ${member.extraMatchNumbers
-                                        .map((matchNumber) => `#${matchNumber}`)
-                                        .join(", ")}`}
+                                      label={t(
+                                        "groupsListing.extraMatchMatches",
+                                        {
+                                          matches: member.extraMatchIds
+                                            .map(
+                                              (matchId) =>
+                                                `#${
+                                                  group.displayNumberByMatchId.get(
+                                                    matchId,
+                                                  ) ?? "?"
+                                                }`,
+                                            )
+                                            .join(", "),
+                                        },
+                                      )}
                                       sx={{ alignSelf: "flex-start" }}
                                     />
                                   )}
@@ -604,7 +658,7 @@ export default function GroupsListing(
                   <Divider />
                   <Box sx={{ p: 2 }}>
                     <Grid container spacing={2}>
-                      {group.matches.map((match) => {
+                      {group.matches.map((match, index) => {
                         const specialMatchInfo = getSpecialMatchInfo(
                           group,
                           match,
@@ -614,10 +668,17 @@ export default function GroupsListing(
                           <Grid key={match.id} size={{ xs: 12, lg: 6 }}>
                             <GroupMatchRow
                               match={match}
+                              displayNumber={index + 1}
                               canEdit={Boolean(props.canEdit)}
                               onOpenMatch={props.onOpenMatch}
                               mutation={patchOngoingMatch}
-                              specialLabel={specialMatchInfo.label}
+                              specialLabel={
+                                specialMatchInfo.type === "rematch"
+                                  ? t("groupsListing.rematch")
+                                  : specialMatchInfo.type === "extra"
+                                    ? t("groupsListing.extraMatch")
+                                    : undefined
+                              }
                               specialType={specialMatchInfo.type}
                             />
                           </Grid>

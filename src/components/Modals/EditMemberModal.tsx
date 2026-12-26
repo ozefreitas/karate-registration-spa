@@ -4,6 +4,7 @@ import { Controller, useForm } from "react-hook-form";
 import { GraduationsOptions, GenderOptions } from "../../config";
 import { membersHooks } from "../../hooks";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
+import { useTranslation } from "react-i18next";
 
 export default function EditMemberModal(
   props: Readonly<{
@@ -12,6 +13,7 @@ export default function EditMemberModal(
     id: string;
   }>,
 ) {
+  const { t } = useTranslation();
   const { data: singleMemberData, isLoading: isSingleMemberLoading } =
     membersHooks.useFetchSingleMemberData(props.id);
 
@@ -65,9 +67,9 @@ export default function EditMemberModal(
     <InfoBaseModal
       isModalOpen={props.isModalOpen}
       handleModalClose={props.handleModalClose}
-      chipName="Dados do atleta"
-      title="Editar Atleta"
-      subheader="Atualize os dados principais deste membro."
+      chipName={t("members.form.editMemberChip")}
+      title={t("members.form.editMemberTitle")}
+      subheader={t("members.form.editMemberDescription")}
       size="sm"
       onSubmit={memberHandleSubmit(onSubmit)}
       disableConfirm={isSingleMemberLoading || updateMemberData.isPending}
@@ -94,7 +96,7 @@ export default function EditMemberModal(
                     {...field}
                     color="warning"
                     variant="outlined"
-                    label="Primeiro Nome"
+                    label={t("members.profile.firstName")}
                     fullWidth
                     error={!!memberErrors.firstName}
                     helperText={memberErrors.firstName?.message}
@@ -111,7 +113,7 @@ export default function EditMemberModal(
                     {...field}
                     color="warning"
                     variant="outlined"
-                    label="Último Nome"
+                    label={t("members.profile.lastName")}
                     fullWidth
                     error={!!memberErrors.lastName}
                     helperText={memberErrors.lastName?.message}
@@ -128,7 +130,7 @@ export default function EditMemberModal(
                     {...field}
                     color="warning"
                     variant="outlined"
-                    label="Graduação"
+                    label={t("members.profile.graduation")}
                     select
                     fullWidth
                     required
@@ -153,7 +155,7 @@ export default function EditMemberModal(
                     {...field}
                     color="warning"
                     variant="outlined"
-                    label="Género"
+                    label={t("members.profile.gender")}
                     select
                     fullWidth
                     required
@@ -164,7 +166,7 @@ export default function EditMemberModal(
                       ["Masculino", "Feminino"].includes(item.label),
                     ).map((item) => (
                       <MenuItem key={item.value} value={item.value}>
-                        {item.label}
+                        {t(`members.genders.${item.value}`)}
                       </MenuItem>
                     ))}
                   </TextField>

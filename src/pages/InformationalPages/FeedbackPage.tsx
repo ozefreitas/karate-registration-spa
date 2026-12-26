@@ -13,16 +13,11 @@ import { Controller, useForm } from "react-hook-form";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import { adminHooks } from "../../hooks";
 import { FeedbackTypeEnum, type CreateFeedback } from "../../openapi";
-
-const feedbackTypes = [
-  { value: FeedbackTypeEnum.GENERAL, label: "Geral" },
-  { value: FeedbackTypeEnum.PROBLEM, label: "Problema" },
-  { value: FeedbackTypeEnum.DRAW, label: "Sorteios" },
-  { value: FeedbackTypeEnum.EVENT, label: "Eventos" },
-  { value: FeedbackTypeEnum.MEMBER, label: "Membros" },
-];
+import { useTranslation } from "react-i18next";
+import { FeedbackOptions } from "../../config";
 
 export default function FeedbackPage() {
+  const { t } = useTranslation();
   const createFeedback = adminHooks.useCreateFeedback();
   const {
     control,
@@ -46,8 +41,8 @@ export default function FeedbackPage() {
   return (
     <>
       <PageInfoCard
-        title="Envie o seu Feedback"
-        description="Partilhe uma sugestão, reporte um problema ou envie-nos os seus comentários. Os seus dados de contacto ajudam-nos a responder."
+        title={t("feedback.title")}
+        description={t("feedback.description")}
       />
       <Grid
         container
@@ -81,7 +76,7 @@ export default function FeedbackPage() {
                       {...field}
                       color="warning"
                       variant="outlined"
-                      label="Primeiro Nome"
+                      label={t("feedback.firstName")}
                       fullWidth
                       required
                       error={!!errors.first_name}
@@ -100,7 +95,7 @@ export default function FeedbackPage() {
                       {...field}
                       color="warning"
                       variant="outlined"
-                      label="Último Nome"
+                      label={t("feedback.lastName")}
                       fullWidth
                       required
                       error={!!errors.last_name}
@@ -145,16 +140,16 @@ export default function FeedbackPage() {
                       {...field}
                       color="warning"
                       variant="outlined"
-                      label="Categoria"
+                      label={t("feedback.subject")}
                       select
                       fullWidth
                       required
                       error={!!errors.feedback_type}
                       helperText={errors.feedback_type?.message}
                     >
-                      {feedbackTypes.map((option) => (
-                        <MenuItem key={option.value} value={option.value}>
-                          {option.label}
+                      {FeedbackOptions.map((option, index) => (
+                        <MenuItem key={index} value={option.value}>
+                          {t(`feedback.types.${option.value}`)}
                         </MenuItem>
                       ))}
                     </TextField>
@@ -171,7 +166,7 @@ export default function FeedbackPage() {
                       {...field}
                       color="warning"
                       variant="outlined"
-                      label="Feedback"
+                      label={t("feedback.text")}
                       fullWidth
                       required
                       multiline
@@ -209,7 +204,7 @@ export default function FeedbackPage() {
                 },
               }}
             >
-              Enviar Feedback
+              {t("feedback.submit")}
             </Button>
           </CardActions>
         </Card>

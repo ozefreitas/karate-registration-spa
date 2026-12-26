@@ -14,6 +14,7 @@ import { Controller, useWatch } from "react-hook-form";
 import { useAuth } from "../../../access/GlobalAuthProvider";
 import { useEffect, useState } from "react";
 import { adminHooks } from "../../../hooks";
+import { useTranslation } from "react-i18next";
 
 const MemberFilteringContent = (
   props: Readonly<{
@@ -26,6 +27,7 @@ const MemberFilteringContent = (
     setValue: any;
   }>,
 ) => {
+  const { t } = useTranslation();
   const [availableUsers, setAvailableUsers] = useState<string[]>([]);
 
   const { user } = useAuth();
@@ -72,7 +74,7 @@ const MemberFilteringContent = (
     <>
       <List sx={{ p: 1, pr: 2, mt: 2 }}>
         <Typography variant="h6" pl={2}>
-          Filtragem
+          {t("members.filters.filter")}
         </Typography>
         <Grid
           container
@@ -83,10 +85,10 @@ const MemberFilteringContent = (
           rowSpacing={2}
           mt={5}
         >
-          {["subed_club", "superuser", "single_admin"].includes(user?.role!) ? (
+          {["subed_club", "superuser", "single_admin"].includes(user?.role ?? "") ? (
             <Grid alignItems={"center"} container spacing={1} size={12}>
               <Typography variant="subtitle1" mr={2}>
-                Tipo
+                {t("members.filters.type")}
               </Typography>
               {MemberTypes.map((item: any, index: any) => (
                 <Controller
@@ -105,7 +107,9 @@ const MemberFilteringContent = (
                         props.setPage(1);
                         field.onChange(!field.value);
                       }}
-                      label={item.label}
+                      label={t(`members.types.${item.value}`, {
+                        defaultValue: item.label,
+                      })}
                     ></Chip>
                   )}
                 ></Controller>
@@ -114,7 +118,7 @@ const MemberFilteringContent = (
           ) : null}
           <Grid alignItems={"center"} container spacing={1} py={1}>
             <Typography variant="subtitle1" mr={2}>
-              Género
+              {t("members.filters.gender")}
             </Typography>
             {GenderOptions.filter(
               (item: any) => item.label !== "Ambos" && item.label !== "Misto",
@@ -135,17 +139,19 @@ const MemberFilteringContent = (
                       props.setPage(1);
                       field.onChange(!field.value);
                     }}
-                    label={item.label}
+                    label={t(`members.genders.${item.value}`, {
+                      defaultValue: item.label,
+                    })}
                   ></Chip>
                 )}
               ></Controller>
             ))}
           </Grid>
 
-          {["main_admin", "superuser"].includes(user?.role!) ? (
+          {["main_admin", "superuser"].includes(user?.role ?? "") ? (
             <Grid size={12} container alignItems={"center"} spacing={1}>
               <Typography variant="subtitle1" mr={2}>
-                Clube
+                {t("members.filters.club")}
               </Typography>
               {!isAvailableUserLoading &&
                 availableUsers.map((fieldName) => (
@@ -196,7 +202,7 @@ const MemberFilteringContent = (
                               name="quotesLegible"
                             />
                           }
-                          label="Apenas Verificados"
+                          label={t("members.filters.verifiedOnly")}
                           sx={{
                             justifyContent: "space-between",
                             marginLeft: 0,
@@ -232,7 +238,7 @@ const MemberFilteringContent = (
                               name="quotesLegible"
                             />
                           }
-                          label="Paga Quotas"
+                          label={t("members.filters.paysDues")}
                           sx={{
                             justifyContent: "space-between",
                             marginLeft: 0,
@@ -271,7 +277,7 @@ const MemberFilteringContent = (
                               name="quotesOverdue"
                             />
                           }
-                          label="Quotas por pagar (mês corrente)"
+                          label={t("members.filters.duesOverdue")}
                           sx={{
                             justifyContent: "space-between",
                             marginLeft: 0,
@@ -294,7 +300,7 @@ const MemberFilteringContent = (
           onClick={() => props.reset()}
           variant="contained"
         >
-          Limpar
+          {t("members.filters.clear")}
         </Button>
       </Grid>
     </>

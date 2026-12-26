@@ -14,6 +14,7 @@ import { Tune } from "@mui/icons-material";
 import { GenderOptions } from "../../config";
 import { categoryFilteringAgeOptions } from "../../dashboard/filters";
 import FilterDrawer from "./FilterDrawer";
+import { useTranslation } from "react-i18next";
 
 export default function CategoriesFilters(
   props: Readonly<{
@@ -26,11 +27,20 @@ export default function CategoriesFilters(
     changedCount: number;
   }>
 ) {
+  const { t } = useTranslation();
+  const filterLabelKeys: Record<string, string> = {
+    minAge: "categories.filters.minimumAge",
+    maxAge: "categories.filters.maximumAge",
+    minGrad: "categories.filters.minimumRank",
+    maxGrad: "categories.filters.maximumRank",
+    minWeight: "categories.filters.minimumWeight",
+    maxWeight: "categories.filters.maximumWeight",
+  };
   const drawerContent = (
     <>
       <List sx={{ p: 1, mt: 2 }}>
         <Typography variant="h6" pl={2} mb={3}>
-          Filtragem
+          {t("categories.filters.title")}
         </Typography>
         <Grid sx={{ p: 3, pt: 1, pb: 1 }} container size={6}>
           <Controller
@@ -59,7 +69,7 @@ export default function CategoriesFilters(
                         name="hasAge"
                       />
                     }
-                    label="Tem Idades"
+                    label={t("categories.filters.hasAge")}
                     sx={{ justifyContent: "space-between", marginLeft: 0 }}
                   />
                 </Stack>
@@ -87,7 +97,7 @@ export default function CategoriesFilters(
                       color={field.value ? "success" : "default"}
                       clickable
                       onClick={() => field.onChange(!field.value)}
-                      label={item.label}
+                      label={t(filterLabelKeys[item.value])}
                     ></Chip>
                   )}
                 ></Controller>
@@ -121,7 +131,7 @@ export default function CategoriesFilters(
                         name="hasGrad"
                       />
                     }
-                    label="Tem Graduações"
+                    label={t("categories.filters.hasRank")}
                     sx={{ justifyContent: "space-between", marginLeft: 0 }}
                   />
                 </Stack>
@@ -151,7 +161,7 @@ export default function CategoriesFilters(
                       color={field.value ? "success" : "default"}
                       clickable
                       onClick={() => field.onChange(!field.value)}
-                      label={item.label}
+                      label={t(filterLabelKeys[item.value])}
                     ></Chip>
                   )}
                 ></Controller>
@@ -185,7 +195,7 @@ export default function CategoriesFilters(
                         name="hasWeight"
                       />
                     }
-                    label="Tem Pesos"
+                    label={t("categories.filters.hasWeight")}
                     sx={{ justifyContent: "space-between", marginLeft: 0 }}
                   />
                 </Stack>
@@ -215,7 +225,7 @@ export default function CategoriesFilters(
                       color={field.value ? "success" : "default"}
                       clickable
                       onClick={() => field.onChange(!field.value)}
-                      label={item.label}
+                      label={t(filterLabelKeys[item.value])}
                     ></Chip>
                   )}
                 ></Controller>
@@ -223,7 +233,7 @@ export default function CategoriesFilters(
           </Grid>
         ) : null}
         <Grid px={3} py={2} alignItems={"center"} container spacing={2}>
-          <Typography >Género</Typography>
+          <Typography>{t("categories.filters.gender")}</Typography>
           {GenderOptions.filter(
             (item: any) => item.label !== "Ambos" && item.label !== "Misto"
           ).map((item: any, index: any) => (
@@ -240,7 +250,11 @@ export default function CategoriesFilters(
                   clickable
                   size="small"
                   onClick={() => field.onChange(!field.value)}
-                  label={item.label}
+                  label={t(
+                    item.value === "Masculino"
+                      ? "categories.filters.male"
+                      : "categories.filters.female",
+                  )}
                 ></Chip>
               )}
             ></Controller>
@@ -254,7 +268,7 @@ export default function CategoriesFilters(
           onClick={() => props.reset()}
           variant="contained"
         >
-          Limpar
+          {t("categories.filters.clear")}
         </Button>
       </Grid>
     </>
@@ -262,7 +276,7 @@ export default function CategoriesFilters(
 
   return (
     <FilterDrawer
-      label="Filtros"
+      label={t("categories.filters.title")}
       changedCount={props.changedCount}
       isLoading={props.isLoading}
       icon={<Tune />}

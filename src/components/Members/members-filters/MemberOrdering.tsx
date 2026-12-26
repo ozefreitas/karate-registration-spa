@@ -1,5 +1,6 @@
 import FilterDrawer from "../../filter_drawers/FilterDrawer";
 import MemberOrderingContent from "./MemberOrderingContent";
+import { useTranslation } from "react-i18next";
 
 export default function MemberOrdering(
   props: Readonly<{
@@ -12,9 +13,10 @@ export default function MemberOrdering(
     setOrderFields: any;
   }>,
 ) {
+  const { t } = useTranslation();
   return (
     <FilterDrawer
-      label="Ordem"
+      label={t("members.filters.ordering")}
       changedCount={props.changedCount}
       isLoading={props.isLoading}
     >

@@ -13,6 +13,7 @@ import React, { useEffect, useState } from "react";
 import { TransitionProps } from "notistack";
 import { membersHooks } from "../../hooks";
 import { GraduationsOptions } from "../../config";
+import { useTranslation } from "react-i18next";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -32,6 +33,7 @@ export default function ActionValidationModal(
     personData?: any;
   }>,
 ) {
+  const { t } = useTranslation();
   const [requestText, setRequestText] = useState("");
   const [selectedGrad, setSelectedGrad] = useState(
     props.personData?.graduation ?? "",
@@ -81,13 +83,17 @@ export default function ActionValidationModal(
       }}
     >
       <DialogTitle variant="h5" sx={{ p: 3 }}>
-        {props.type === "approve" && props.request_type === "verify"
-          ? "Validar Membro"
-          : props.type === "reject" && props.request_type === "verify"
-            ? "Rejeitar Membro"
-            : props.type === "approve" && props.request_type === "exams"
-              ? "Aprovar Proposta"
-              : "Rejeitar Proposta"}
+        {props.request_type === "verify"
+          ? t(
+              props.type === "approve"
+                ? "adminSettings.validation.verifyApproveTitle"
+                : "adminSettings.validation.verifyRejectTitle",
+            )
+          : t(
+              props.type === "approve"
+                ? "adminSettings.validation.examApproveTitle"
+                : "adminSettings.validation.examRejectTitle",
+            )}
       </DialogTitle>
       <DialogContent
         sx={{
@@ -97,41 +103,20 @@ export default function ActionValidationModal(
       >
         {props.type === "approve" && props.request_type === "verify" ? (
           <>
-            <p>
-              Está prestes a validar este Membro. Depois disto, este Membro
-              ficará disponível para ser inscrito em Eventos.
-            </p>
-            <p>Pode anexar uma mensagem para informar o Clube.</p>
+            <p>{t("adminSettings.validation.verifyApproveIntro")}</p>
+            <p>{t("adminSettings.validation.verifyApproveMessage")}</p>
           </>
         ) : props.request_type === "verify" && props.type === "reject" ? (
           <>
-            <p>
-              Está a rejeitar a validação deste Membro. O Clube será notificado
-              e poderá enviar um novo pedido logo a seguir.
-            </p>
-            <p>
-              Anexe uma mensagem para informar o Clube desta decisão, e o que
-              deverá fazer para corrigir a informação deste Membro.
-            </p>
+            <p>{t("adminSettings.validation.verifyRejectIntro")}</p>
+            <p>{t("adminSettings.validation.verifyRejectMessage")}</p>
           </>
         ) : props.request_type === "exams" && props.type === "approve" ? (
-          <p>
-            Está prestes a aceitar a Porposta de Exame deste Membro. Depois
-            disto, este Membro transitará de graduação. <br /> Se assim o
-            desejar, pode selecionar a nova graduação deste Membro, atualizando
-            o seu perfil.
-          </p>
+          <p>{t("adminSettings.validation.examApproveIntro")}</p>
         ) : (
           <>
-            <p>
-              Está a rejeitar a Proposta de Exame desde Membro. O Clube será
-              notificado de tal, e poderá enviar uma nova Proposta logo a
-              seguir.
-            </p>
-            <p>
-              Anexe uma mensagem para informar o Clube desta decisão, e o que
-              deverá fazer para a corrigir.
-            </p>
+            <p>{t("adminSettings.validation.examRejectIntro")}</p>
+            <p>{t("adminSettings.validation.examRejectMessage")}</p>
           </>
         )}
         {props.request_type === "exams" && props.type === "approve" ? (
@@ -139,11 +124,11 @@ export default function ActionValidationModal(
             sx={{ mt: 1 }}
             color="warning"
             variant="outlined"
-            label="Graduação"
+            label={t("adminSettings.validation.graduation")}
             fullWidth
             select
             value={selectedGrad}
-            helperText="Graduações mais baixas que a atual aparecerão a cinzento, mas podem ser selecionadas."
+            helperText={t("adminSettings.validation.lowerGradesHelp")}
             onChange={(e) => {
               setSelectedGrad(e.target.value);
             }}
@@ -166,12 +151,12 @@ export default function ActionValidationModal(
           </TextField>
         ) : null}
         {props.request_type === "exams" && props.type === "approve" ? (
-          <p>Pode anexar uma mensagem para informar o Clube.</p>
+          <p>{t("adminSettings.validation.examApproveMessage")}</p>
         ) : null}
         <TextField
           color="warning"
           variant={"outlined"}
-          label="Mensagem"
+          label={t("adminSettings.validation.message")}
           fullWidth
           multiline
           maxRows={5}
@@ -195,7 +180,7 @@ export default function ActionValidationModal(
           }}
         >
           <Button size="small" onClick={() => onSubmit()} variant="contained">
-            Confirmar
+            {t("common.confirm")}
           </Button>
           <Button
             size="small"
@@ -203,7 +188,7 @@ export default function ActionValidationModal(
               props.handleClose();
             }}
           >
-            Cancelar
+            {t("common.cancel")}
           </Button>
         </Stack>
       </DialogActions>

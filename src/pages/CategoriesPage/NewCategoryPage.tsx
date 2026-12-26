@@ -24,8 +24,10 @@ import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import { Clear } from "@mui/icons-material";
 import { callNotiStack } from "../../utils/utils";
 import { useSnackbar } from "notistack";
+import { useTranslation } from "react-i18next";
 
 export default function NewCategoryPage() {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
   const navigate = useNavigate();
   const [isAgeExpanded, setIsAgeExpanded] = useState<boolean>(true);
@@ -47,7 +49,7 @@ export default function NewCategoryPage() {
       has_age: true,
       min_age: "",
       max_age: "",
-      has_gard: true,
+      has_grad: true,
       min_grad: "",
       max_grad: "",
       has_weight: false,
@@ -100,7 +102,7 @@ export default function NewCategoryPage() {
           onSuccess: () => {
             callNotiStack(
               enqueueSnackbar,
-              "Escalões criado com sucesso!",
+              t("categories.form.createdBoth"),
               "success",
               5000,
             );
@@ -132,7 +134,7 @@ export default function NewCategoryPage() {
           onSuccess: () => {
             callNotiStack(
               enqueueSnackbar,
-              "Escalões criado com sucesso!",
+              t("categories.form.createdBoth"),
               "success",
               5000,
             );
@@ -151,7 +153,7 @@ export default function NewCategoryPage() {
           onSuccess: () => {
             callNotiStack(
               enqueueSnackbar,
-              "Escalão criado com sucesso!",
+              t("categories.form.created"),
               "success",
               5000,
             );
@@ -183,25 +185,13 @@ export default function NewCategoryPage() {
   return (
     <>
       <PageInfoCard
-        description={
-          <>
-            Aqui poderá registar um Escalão, que poderá mais tarde ser usado
-            para associar às diferentes Modalidades dos seus Eventos
-            (competições). <br />
-            Estes Escalões serão úties para facilmente mudar pequenos aspetos de
-            cada competição quando regras mudam por exemplo. <br /> Sorteios
-            também serão gerados de acordo com cada Escalão. <p></p>
-            Todos os valores numéricos são <strong>inclusivos</strong>, isto é,
-            selecionar 9 anos para a idade mínima de um escalão, irá incluir os
-            9 anos para esse escalão.
-          </>
-        }
-        title="Novo Escalão"
+        description={<>{t("categories.form.description")}</>}
+        title={t("categories.form.title")}
       ></PageInfoCard>
-      <Grid container>
-        <FormCard title="Informações Gerais">
-          <Grid container size={12}>
-            <Grid sx={{ p: 2 }} size={6}>
+      <Grid container m={{ xs: 1, sm: 2, md: 4 }} spacing={2}>
+        <FormCard title={t("categories.form.generalSection")}>
+          <Grid container spacing={4} m={2} size={12}>
+            <Grid size={6}>
               <Controller
                 name="name"
                 control={control}
@@ -209,7 +199,7 @@ export default function NewCategoryPage() {
                   <TextField
                     color="warning"
                     variant={"outlined"}
-                    label="Nome"
+                    label={t("categories.form.name")}
                     fullWidth
                     required
                     {...field}
@@ -221,7 +211,9 @@ export default function NewCategoryPage() {
                               disabled={watch("name") === ""}
                               onClick={() => setValue("name", "")}
                               edge="end"
-                              aria-label="toggle password visibility"
+                              aria-label={t("categories.form.clearField", {
+                                field: t("categories.form.name"),
+                              })}
                             >
                               <Clear
                                 color={
@@ -242,7 +234,7 @@ export default function NewCategoryPage() {
                 )}
               />
             </Grid>
-            <Grid sx={{ p: 2 }} size={6}>
+            <Grid size={6}>
               <Controller
                 name="gender"
                 control={control}
@@ -259,7 +251,7 @@ export default function NewCategoryPage() {
                     }}
                     color="warning"
                     variant={"outlined"}
-                    label="Género"
+                    label={t("categories.form.gender")}
                     fullWidth
                     required
                     select
@@ -272,7 +264,9 @@ export default function NewCategoryPage() {
                               disabled={watch("gender") === ""}
                               onClick={() => setValue("gender", "")}
                               edge="end"
-                              aria-label="toggle password visibility"
+                              aria-label={t("categories.form.clearField", {
+                                field: t("categories.form.gender"),
+                              })}
                             >
                               <Clear
                                 color={
@@ -292,14 +286,14 @@ export default function NewCategoryPage() {
                   >
                     {GenderOptions.map((item, index) => (
                       <MenuItem key={index} value={item.value}>
-                        {item.label}
+                        {t(`members.genders.${item.value}`)}
                       </MenuItem>
                     ))}
                   </TextField>
                 )}
               />
             </Grid>
-            <Grid sx={{ p: 3, pt: 1 }} container size={6}>
+            <Grid container size={6}>
               <Controller
                 name="has_age"
                 control={control}
@@ -310,8 +304,7 @@ export default function NewCategoryPage() {
                     error={!!errors.has_age}
                   >
                     <FormLabel sx={{ mb: 1 }}>
-                      Selecione este campo se este Escalão tiver limites de
-                      idades
+                      {t("categories.form.hasAgeHelp")}
                     </FormLabel>
                     <Stack spacing={1}>
                       <FormControlLabel
@@ -332,7 +325,7 @@ export default function NewCategoryPage() {
                             name="has_age"
                           />
                         }
-                        label="Idades"
+                        label={t("categories.form.ages")}
                         sx={{ justifyContent: "left", marginLeft: 0 }}
                       />
                       {field.value && (
@@ -340,8 +333,7 @@ export default function NewCategoryPage() {
                           variant="filled"
                           sx={{ fontSize: 12, marginLeft: "14px" }}
                         >
-                          Terá de selecionar pelo menos um dos limites, seja ele
-                          o inferior ou o superior.
+                          {t("categories.form.atLeastOneLimit")}
                         </FormHelperText>
                       )}
                     </Stack>
@@ -349,9 +341,9 @@ export default function NewCategoryPage() {
                 )}
               />
             </Grid>
-            <Grid sx={{ p: 3, pt: 1 }} container size={6}>
+            <Grid container size={6}>
               <Controller
-                name="has_gard"
+                name="has_grad"
                 control={control}
                 render={({ field }) => (
                   <FormControl
@@ -360,8 +352,7 @@ export default function NewCategoryPage() {
                     error={!!errors.has_age}
                   >
                     <FormLabel sx={{ mb: 1 }}>
-                      Selecione este campo se este Escalão tiver limites de
-                      graduações
+                      {t("categories.form.hasRankHelp")}
                     </FormLabel>
                     <Stack spacing={1}>
                       <FormControlLabel
@@ -382,7 +373,7 @@ export default function NewCategoryPage() {
                             name="has_grad"
                           />
                         }
-                        label="Graduações"
+                        label={t("categories.form.ranks")}
                         sx={{ justifyContent: "left", marginLeft: 0 }}
                       />
                       {field.value && (
@@ -390,8 +381,7 @@ export default function NewCategoryPage() {
                           variant="filled"
                           sx={{ fontSize: 12, marginLeft: "14px" }}
                         >
-                          Terá de selecionar pelo menos um dos limites, seja ele
-                          o inferior ou o superior.
+                          {t("categories.form.atLeastOneLimit")}
                         </FormHelperText>
                       )}
                     </Stack>
@@ -399,7 +389,7 @@ export default function NewCategoryPage() {
                 )}
               />
             </Grid>
-            <Grid sx={{ p: 3, pt: 1 }} container size={6}>
+            <Grid container size={6}>
               <Controller
                 name="has_weight"
                 control={control}
@@ -410,8 +400,7 @@ export default function NewCategoryPage() {
                     error={!!errors.has_age}
                   >
                     <FormLabel sx={{ mb: 1 }}>
-                      Selecione este campo se este Escalão tiver limites de
-                      pesos
+                      {t("categories.form.hasWeightHelp")}
                     </FormLabel>
                     <Stack spacing={1}>
                       <FormControlLabel
@@ -432,7 +421,7 @@ export default function NewCategoryPage() {
                             name="has_weight"
                           />
                         }
-                        label="Pesos"
+                        label={t("categories.form.weights")}
                         sx={{ justifyContent: "left", marginLeft: 0 }}
                       />
                       {field.value && (
@@ -440,8 +429,7 @@ export default function NewCategoryPage() {
                           variant="filled"
                           sx={{ fontSize: 12, marginLeft: "14px" }}
                         >
-                          Terá de selecionar ou um limite de separação, ou
-                          limites inferiores e inferiores
+                          {t("categories.form.weightLimitRequirement")}
                         </FormHelperText>
                       )}
                     </Stack>
@@ -449,7 +437,7 @@ export default function NewCategoryPage() {
                 )}
               />
             </Grid>
-            <Grid sx={{ p: 3, pt: 1 }} container size={6}>
+            <Grid container size={6}>
               <Controller
                 name="has_athlete_max"
                 control={control}
@@ -460,8 +448,7 @@ export default function NewCategoryPage() {
                     error={!!errors.has_age}
                   >
                     <FormLabel sx={{ mb: 1 }}>
-                      Selecione este campo se este Escalão for fazer parte de
-                      Equipas, de forma a ter um limite de Atletas
+                      {t("categories.form.hasTeamLimitHelp")}
                     </FormLabel>
                     <Stack spacing={1}>
                       <FormControlLabel
@@ -482,7 +469,7 @@ export default function NewCategoryPage() {
                             name="has_athlete_max"
                           />
                         }
-                        label="Limite Máximo de Atletas"
+                        label={t("categories.form.teamLimit")}
                         sx={{ justifyContent: "left", marginLeft: 0 }}
                       />
                     </Stack>
@@ -493,292 +480,332 @@ export default function NewCategoryPage() {
           </Grid>
         </FormCard>
         <FormAccordion
-          title="Seleção de idades"
+          title={t("categories.form.ageSection")}
           expanded={isAgeExpanded}
-          tooltipMessage='Apenas poderá abrir esta secção se tiver selecionado "Idades".'
+          tooltipMessage={t("categories.form.ageSectionTooltip")}
           size="split"
         >
-          <Grid sx={{ p: 2, py: 1 }} size={6}>
-            <Controller
-              name="min_age"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  color="warning"
-                  type="number"
-                  variant={"outlined"}
-                  label="Idade Mínima."
-                  fullWidth
-                  required={isAgeExpanded}
-                  disabled={!isAgeExpanded}
-                  {...field}
-                  slotProps={{
-                    input: {
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            disabled={watch("min_age") === ""}
-                            onClick={() => setValue("min_age", "")}
-                            edge="end"
-                            aria-label="toggle password visibility"
-                          >
-                            <Clear
-                              color={
-                                watch("min_age") === "" ? "disabled" : "error"
-                              }
-                            ></Clear>
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                  onChange={(e) => {
-                    field.onChange(e);
-                  }}
-                />
-              )}
-            />
-          </Grid>
-          <Grid sx={{ p: 2, py: 1 }} size={6}>
-            <Controller
-              name="max_age"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  color="warning"
-                  type="number"
-                  variant={"outlined"}
-                  label="Idade Máxima"
-                  fullWidth
-                  required={isAgeExpanded}
-                  disabled={!isAgeExpanded}
-                  {...field}
-                  slotProps={{
-                    input: {
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            disabled={watch("max_age") === ""}
-                            onClick={() => setValue("max_age", "")}
-                            edge="end"
-                            aria-label="toggle password visibility"
-                          >
-                            <Clear
-                              color={
-                                watch("max_age") === "" ? "disabled" : "error"
-                              }
-                            ></Clear>
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                  onChange={(e) => {
-                    field.onChange(e);
-                  }}
-                />
-              )}
-            />
+          <Grid container spacing={4} m={2} size={12}>
+            <Grid size={6}>
+              <Controller
+                name="min_age"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    color="warning"
+                    type="number"
+                    variant={"outlined"}
+                    label={t("categories.form.minimumAge")}
+                    fullWidth
+                    required={isAgeExpanded}
+                    disabled={!isAgeExpanded}
+                    {...field}
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              disabled={watch("min_age") === ""}
+                              onClick={() => setValue("min_age", "")}
+                              edge="end"
+                              aria-label={t("categories.form.clearField", {
+                                field: t("categories.form.minimumAge"),
+                              })}
+                            >
+                              <Clear
+                                color={
+                                  watch("min_age") === "" ? "disabled" : "error"
+                                }
+                              ></Clear>
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                    onChange={(e) => {
+                      field.onChange(e);
+                    }}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid size={6}>
+              <Controller
+                name="max_age"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    color="warning"
+                    type="number"
+                    variant={"outlined"}
+                    label={t("categories.form.maximumAge")}
+                    fullWidth
+                    required={isAgeExpanded}
+                    disabled={!isAgeExpanded}
+                    {...field}
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              disabled={watch("max_age") === ""}
+                              onClick={() => setValue("max_age", "")}
+                              edge="end"
+                              aria-label={t("categories.form.clearField", {
+                                field: t("categories.form.maximumAge"),
+                              })}
+                            >
+                              <Clear
+                                color={
+                                  watch("max_age") === "" ? "disabled" : "error"
+                                }
+                              ></Clear>
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                    onChange={(e) => {
+                      field.onChange(e);
+                    }}
+                  />
+                )}
+              />
+            </Grid>
           </Grid>
         </FormAccordion>
         <FormAccordion
-          title="Seleção de Graduações"
+          title={t("categories.form.rankSection")}
           expanded={isGradExpanded}
-          tooltipMessage='Apenas poderá abrir esta secção se tiver selecionado "Graduações".'
+          tooltipMessage={t("categories.form.rankSectionTooltip")}
           size="split"
         >
-          <Grid sx={{ p: 2, py: 1 }} size={6}>
-            <Controller
-              name="min_grad"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  sx={{
-                    "& .MuiSelect-icon": {
-                      left: "auto",
-                      right: 40, // move arrow to the left
-                    },
-                    // "& .MuiSelect-select": {
-                    //   paddingLeft: "40px", // avoid text overlapping the icon
-                    // },
-                  }}
-                  color="warning"
-                  variant={"outlined"}
-                  label="Graduação Mínima"
-                  select
-                  fullWidth
-                  required={isGradExpanded}
-                  disabled={!isGradExpanded}
-                  {...field}
-                  slotProps={{
-                    input: {
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            disabled={watch("min_grad") === ""}
-                            onClick={() => setValue("min_grad", "")}
-                            edge="end"
-                            aria-label="toggle password visibility"
-                          >
-                            <Clear
-                              color={
-                                watch("min_grad") === "" ? "disabled" : "error"
-                              }
-                            ></Clear>
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                  onChange={(e) => {
-                    field.onChange(e);
-                  }}
-                  error={!!errors.min_grad}
-                  helperText={errors.min_grad?.message}
-                >
-                  <MenuItem sx={{ color: "lightgrey" }} value="">
-                    -- Selecionar --
-                  </MenuItem>
-                  {GraduationsOptions.map((item, index) => (
-                    <MenuItem key={index} value={item.value}>
-                      {item.label}
+          <Grid container spacing={4} m={2} size={12}>
+            <Grid size={6}>
+              <Controller
+                name="min_grad"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    sx={{
+                      "& .MuiSelect-icon": {
+                        left: "auto",
+                        right: 40, // move arrow to the left
+                      },
+                      // "& .MuiSelect-select": {
+                      //   paddingLeft: "40px", // avoid text overlapping the icon
+                      // },
+                    }}
+                    color="warning"
+                    variant={"outlined"}
+                    label={t("categories.form.minimumRank")}
+                    select
+                    fullWidth
+                    required={isGradExpanded}
+                    disabled={!isGradExpanded}
+                    {...field}
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              disabled={watch("min_grad") === ""}
+                              onClick={() => setValue("min_grad", "")}
+                              edge="end"
+                              aria-label={t("categories.form.clearField", {
+                                field: t("categories.form.minimumRank"),
+                              })}
+                            >
+                              <Clear
+                                color={
+                                  watch("min_grad") === ""
+                                    ? "disabled"
+                                    : "error"
+                                }
+                              ></Clear>
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                    onChange={(e) => {
+                      field.onChange(e);
+                    }}
+                    error={!!errors.min_grad}
+                    helperText={errors.min_grad?.message}
+                  >
+                    <MenuItem sx={{ color: "lightgrey" }} value="">
+                      {t("categories.form.select")}
                     </MenuItem>
-                  ))}
-                </TextField>
-              )}
-            />
-          </Grid>
-          <Grid sx={{ p: 2, py: 1 }} container size={6}>
-            <Controller
-              name="max_grad"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  sx={{
-                    "& .MuiSelect-icon": {
-                      left: "auto",
-                      right: 40, // move arrow to the left
-                    },
-                    // "& .MuiSelect-select": {
-                    //   paddingLeft: "40px", // avoid text overlapping the icon
-                    // },
-                  }}
-                  color="warning"
-                  variant={"outlined"}
-                  label="Graduação Máxima"
-                  select
-                  fullWidth
-                  required={isGradExpanded}
-                  disabled={!isGradExpanded}
-                  {...field}
-                  slotProps={{
-                    input: {
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            disabled={watch("max_grad") === ""}
-                            onClick={() => setValue("max_grad", "")}
-                            edge="end"
-                            aria-label="toggle password visibility"
-                          >
-                            <Clear
-                              color={
-                                watch("max_grad") === "" ? "disabled" : "error"
-                              }
-                            ></Clear>
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                  onChange={(e) => {
-                    field.onChange(e);
-                  }}
-                  error={!!errors.max_grad}
-                  helperText={errors.max_grad?.message}
-                >
-                  <MenuItem sx={{ color: "lightgrey" }} value="">
-                    -- Selecionar --
-                  </MenuItem>
-                  {GraduationsOptions.map((item, index) => (
-                    <MenuItem key={index} value={item.value}>
-                      {item.label}
+                    {GraduationsOptions.map((item, index) => (
+                      <MenuItem key={index} value={item.value}>
+                        {item.label}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
+              />
+            </Grid>
+            <Grid container size={6}>
+              <Controller
+                name="max_grad"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    sx={{
+                      "& .MuiSelect-icon": {
+                        left: "auto",
+                        right: 40, // move arrow to the left
+                      },
+                      // "& .MuiSelect-select": {
+                      //   paddingLeft: "40px", // avoid text overlapping the icon
+                      // },
+                    }}
+                    color="warning"
+                    variant={"outlined"}
+                    label={t("categories.form.maximumRank")}
+                    select
+                    fullWidth
+                    required={isGradExpanded}
+                    disabled={!isGradExpanded}
+                    {...field}
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              disabled={watch("max_grad") === ""}
+                              onClick={() => setValue("max_grad", "")}
+                              edge="end"
+                              aria-label={t("categories.form.clearField", {
+                                field: t("categories.form.maximumRank"),
+                              })}
+                            >
+                              <Clear
+                                color={
+                                  watch("max_grad") === ""
+                                    ? "disabled"
+                                    : "error"
+                                }
+                              ></Clear>
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                    onChange={(e) => {
+                      field.onChange(e);
+                    }}
+                    error={!!errors.max_grad}
+                    helperText={errors.max_grad?.message}
+                  >
+                    <MenuItem sx={{ color: "lightgrey" }} value="">
+                      {t("categories.form.select")}
                     </MenuItem>
-                  ))}
-                </TextField>
-              )}
-            />
+                    {GraduationsOptions.map((item, index) => (
+                      <MenuItem key={index} value={item.value}>
+                        {item.label}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
+              />
+            </Grid>
           </Grid>
         </FormAccordion>
         <FormAccordion
-          title="Seleção de Pesos"
+          title={t("categories.form.weightSection")}
           expanded={isWeightExpanded}
-          tooltipMessage='Apenas poderá abrir esta secção se tiver selecionado "Graduações".'
+          tooltipMessage={t("categories.form.weightSectionTooltip")}
           size="split"
         >
-          <Grid sx={{ p: 3, pt: 1 }} container size={6}>
-            <Controller
-              name="weight_type"
-              control={control}
-              render={({ field }) => (
-                <FormControl
-                  component="fieldset"
-                  variant="standard"
-                  error={!!errors.has_age}
-                >
-                  <FormLabel sx={{ mb: 1 }}>
-                    Selecione "Seperação" se quer dividir os Atletas por um
-                    certo peso. Selecione "Limites" se quer incluir dentro de um
-                    intervalo de pesos
-                  </FormLabel>
-                  <Stack spacing={1} direction="row" alignItems="center">
-                    <Typography>Separação</Typography>
-                    <FormControlLabel
-                      labelPlacement="start"
-                      control={
-                        <Switch
-                          sx={{ ml: 2 }}
-                          {...field}
-                          checked={field.value}
-                          onChange={(e) => {
-                            field.onChange(e.target.checked);
-                          }}
-                          name="has_weight"
-                        />
-                      }
-                      label=""
-                      sx={{ justifyContent: "left", marginLeft: 0 }}
-                    />
-                    <Typography sx={{ pl: 1 }}>Limites</Typography>
-                  </Stack>
-                </FormControl>
-              )}
-            />
-          </Grid>
-          {weight_type ? (
-            <>
-              <Grid sx={{ p: 2, py: 1 }} size={3}>
-                <Controller
-                  name="min_weight"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      color="warning"
-                      type="number"
-                      variant={"outlined"}
-                      label="Peso Min."
-                      fullWidth
-                      required={isAgeExpanded}
-                      disabled={!isAgeExpanded}
-                      {...field}
-                      onChange={(e) => {
-                        field.onChange(e);
-                      }}
-                    />
-                  )}
-                />
-              </Grid>
-              <Grid sx={{ p: 2, py: 1 }} size={3}>
+          <Grid container spacing={4} m={2} size={12}>
+            <Grid size={6}>
+              <Controller
+                name="weight_type"
+                control={control}
+                render={({ field }) => (
+                  <FormControl
+                    component="fieldset"
+                    variant="standard"
+                    error={!!errors.has_age}
+                  >
+                    <FormLabel sx={{ mb: 1 }}>
+                      {t("categories.form.weightTypeHelp")}
+                    </FormLabel>
+                    <Stack spacing={1} direction="row" alignItems="center">
+                      <Typography>{t("categories.form.separation")}</Typography>
+                      <FormControlLabel
+                        labelPlacement="start"
+                        control={
+                          <Switch
+                            sx={{ ml: 2 }}
+                            {...field}
+                            checked={field.value}
+                            onChange={(e) => {
+                              field.onChange(e.target.checked);
+                            }}
+                            name="has_weight"
+                          />
+                        }
+                        label=""
+                        sx={{ justifyContent: "left", marginLeft: 0 }}
+                      />
+                      <Typography sx={{ pl: 1 }}>
+                        {t("categories.form.limits")}
+                      </Typography>
+                    </Stack>
+                  </FormControl>
+                )}
+              />
+            </Grid>
+            {weight_type ? (
+              <>
+                <Grid size={3}>
+                  <Controller
+                    name="min_weight"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        color="warning"
+                        type="number"
+                        variant={"outlined"}
+                        label={t("categories.form.minimumWeight")}
+                        fullWidth
+                        required={isAgeExpanded}
+                        disabled={!isAgeExpanded}
+                        {...field}
+                        onChange={(e) => {
+                          field.onChange(e);
+                        }}
+                      />
+                    )}
+                  />
+                </Grid>
+                <Grid size={3}>
+                  <Controller
+                    name="max_weight"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        color="warning"
+                        type="number"
+                        variant={"outlined"}
+                        label={t("categories.form.maximumWeight")}
+                        fullWidth
+                        required={isAgeExpanded}
+                        disabled={!isAgeExpanded}
+                        {...field}
+                        onChange={(e) => {
+                          field.onChange(e);
+                        }}
+                      />
+                    )}
+                  />
+                </Grid>
+              </>
+            ) : (
+              <Grid size={3}>
                 <Controller
                   name="max_weight"
                   control={control}
@@ -787,7 +814,7 @@ export default function NewCategoryPage() {
                       color="warning"
                       type="number"
                       variant={"outlined"}
-                      label="Peso Máx."
+                      label={t("categories.form.weight")}
                       fullWidth
                       required={isAgeExpanded}
                       disabled={!isAgeExpanded}
@@ -799,38 +826,16 @@ export default function NewCategoryPage() {
                   )}
                 />
               </Grid>
-            </>
-          ) : (
-            <Grid sx={{ p: 2, py: 2 }} size={3}>
-              <Controller
-                name="max_weight"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    color="warning"
-                    type="number"
-                    variant={"outlined"}
-                    label="Peso"
-                    fullWidth
-                    required={isAgeExpanded}
-                    disabled={!isAgeExpanded}
-                    {...field}
-                    onChange={(e) => {
-                      field.onChange(e);
-                    }}
-                  />
-                )}
-              />
-            </Grid>
-          )}
+            )}
+          </Grid>
         </FormAccordion>
         <FormAccordion
-          title="Seleção de Número Máximo de Atletas"
+          title={t("categories.form.teamSection")}
           expanded={isMaxAthletesExpanded}
-          tooltipMessage='Apenas poderá abrir esta secção se tiver selecionado "Graduações".'
+          tooltipMessage={t("categories.form.teamSectionTooltip")}
           size="split"
         >
-          <Grid sx={{ p: 2, py: 1 }} size={3}>
+          <Grid m={2} size={12}>
             <Controller
               name="max_athletes"
               control={control}
@@ -839,7 +844,7 @@ export default function NewCategoryPage() {
                   color="warning"
                   type="number"
                   variant={"outlined"}
-                  label="Número Máximo"
+                  label={t("categories.form.maximumAthletes")}
                   required={isMaxAthletesExpanded}
                   disabled={!isMaxAthletesExpanded}
                   {...field}
@@ -851,7 +856,9 @@ export default function NewCategoryPage() {
                             disabled={watch("max_athletes") === ""}
                             onClick={() => setValue("max_athletes", "")}
                             edge="end"
-                            aria-label="toggle password visibility"
+                            aria-label={t("categories.form.clearField", {
+                              field: t("categories.form.maximumAthletes"),
+                            })}
                           >
                             <Clear
                               color={
@@ -874,9 +881,7 @@ export default function NewCategoryPage() {
           </Grid>
         </FormAccordion>
         <Grid
-          m={4}
-          mr={6}
-          mb={0}
+          mt={2}
           justifyContent="flex-end"
           spacing={2}
           container
@@ -885,7 +890,6 @@ export default function NewCategoryPage() {
           <Button
             id="add_another_cat_button"
             variant="contained"
-            size={"large"}
             color={"success"}
             type={"submit"}
             onClick={() => {
@@ -894,11 +898,10 @@ export default function NewCategoryPage() {
               setValue("max_age", "");
             }}
           >
-            Submeter e Adicionar Outro
+            {t("categories.form.submitAddAnother")}
           </Button>
           <Button
             variant="contained"
-            size={"large"}
             color={"success"}
             type={"submit"}
             onClick={() => {
@@ -906,17 +909,16 @@ export default function NewCategoryPage() {
               navigate("/categories/");
             }}
           >
-            Submeter e Voltar
+            {t("categories.form.submitBack")}
           </Button>
           <Button
             variant="outlined"
-            size={"small"}
             type={"submit"}
             onClick={() => {
               navigate("/categories/");
             }}
           >
-            Voltar
+            {t("categories.form.back")}
           </Button>
         </Grid>
       </Grid>

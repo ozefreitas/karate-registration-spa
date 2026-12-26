@@ -3,9 +3,12 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import dayjs from "dayjs";
+import "dayjs/locale/en";
+import "dayjs/locale/pt";
 import { Controller, useForm } from "react-hook-form";
 import { clubsHooks } from "../../hooks";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
+import { useTranslation } from "react-i18next";
 
 type FormData = {
   dueDate: string;
@@ -18,6 +21,8 @@ export default function UpdateClubSubscriptionDueDateModal(
     year: string;
   }>,
 ) {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.resolvedLanguage?.startsWith("en") ? "en" : "pt";
   const patchDueDate = clubsHooks.usePatchClubSubscriptionDueDatebyYear();
   const {
     control,
@@ -37,11 +42,15 @@ export default function UpdateClubSubscriptionDueDateModal(
   const onSubmit = ({ dueDate }: FormData) => {
     const year = Number(props.year);
     if (!Number.isInteger(year)) {
-      setError("dueDate", { message: "Selecione primeiro um ano válido." });
+      setError("dueDate", {
+        message: t("paymentManager.admin.yearRequired"),
+      });
       return;
     }
     if (!dueDate) {
-      setError("dueDate", { message: "Selecione uma data limite." });
+      setError("dueDate", {
+        message: t("paymentManager.admin.dueDateRequired"),
+      });
       return;
     }
 
@@ -56,20 +65,25 @@ export default function UpdateClubSubscriptionDueDateModal(
       isModalOpen={props.isOpen}
       size="sm"
       handleModalClose={closeModal}
-      title="Alterar data limite"
-      subheader={`A nova data será aplicada às quotas de ${props.year}.`}
+      title={t("paymentManager.admin.dueDateTitle")}
+      subheader={t("paymentManager.admin.dueDateSubheader", {
+        year: props.year,
+      })}
       onSubmit={handleSubmit(onSubmit)}
       disableConfirm={patchDueDate.isPending || !props.year}
     >
       <Grid container sx={{ py: 2 }}>
         <Grid size={12}>
-          <LocalizationProvider dateAdapter={AdapterDayjs}>
+          <LocalizationProvider
+            dateAdapter={AdapterDayjs}
+            adapterLocale={dateLocale}
+          >
             <Controller
               name="dueDate"
               control={control}
               render={({ field }) => (
                 <DatePicker
-                  label="Nova data limite"
+                  label={t("paymentManager.admin.dueDateLabel")}
                   format="YYYY-MM-DD"
                   value={field.value ? dayjs(field.value) : null}
                   enableAccessibleFieldDOMStructure={false}

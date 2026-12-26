@@ -8,6 +8,7 @@ import {
 } from "../../hooks";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
+import { useTranslation } from "react-i18next";
 
 export default function DeleteMemberModal(
   props: Readonly<{
@@ -31,6 +32,7 @@ export default function DeleteMemberModal(
     discipline?: any;
   }>,
 ) {
+  const { t } = useTranslation();
   const removeDisciplineMember = disciplinesHooks.useDeleteDisciplineMember();
   const removeEventMember = eventsHooks.useRemoveEventMember();
   const removeMember = membersHooks.useDeleteMemberData();
@@ -71,8 +73,8 @@ export default function DeleteMemberModal(
   const confirmationMessage =
     props.from === "Atletas"
       ? props.id === undefined
-        ? "Tem a certeza que pretende apagar todos os seus Membros? Esta ação irá eliminar também todas as inscrições de todos os Membros em todas as provas"
-        : "Tem a certeza que pretende apagar este(s) Membro(s)? Esta ação irá eliminar também todas as inscrições deste(s) Membro(s) em todas as provas."
+        ? t("members.requests.deleteAll")
+        : t("members.requests.deleteSingle")
       : props.from === "Categorias"
         ? props.id === undefined
           ? "Tem a certeza que pretende apagar todos os Escalões?"
@@ -201,9 +203,21 @@ export default function DeleteMemberModal(
     <InfoBaseModal
       isModalOpen={props.isModalOpen}
       handleModalClose={props.handleModalClose}
-      title={`Apagar ${title}`}
-      subheader="Esta ação não pode ser anulada."
-      chipName="Confirmação"
+      title={
+        props.from === "Atletas"
+          ? t("members.requests.deleteTitle")
+          : `Apagar ${title}`
+      }
+      subheader={
+        props.from === "Atletas"
+          ? t("members.requests.irreversible")
+          : "Esta ação não pode ser anulada."
+      }
+      chipName={
+        props.from === "Atletas"
+          ? t("members.requests.confirmation")
+          : "Confirmação"
+      }
       size="sm"
       confirmColor="error"
       onSubmit={() => handleDelete(props.id)}

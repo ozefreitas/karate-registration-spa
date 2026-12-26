@@ -1,3 +1,4 @@
+import { useAuth } from "../../access/GlobalAuthProvider";
 import {
   Grid,
   Typography,
@@ -34,6 +35,7 @@ import { useMemo, useRef, useState } from "react";
 import { MemberTypes } from "../../config";
 import { callNotiStack } from "../../utils/utils";
 import { useSnackbar } from "notistack";
+import { useTranslation } from "react-i18next";
 import {
   alpha,
   createTheme,
@@ -52,9 +54,9 @@ const getSectionButtonSx = (isActive: boolean) => ({
   },
 });
 
-export default function SingleMemberPage(
-  props: Readonly<{ userRole: string }>,
-) {
+export default function SingleMemberPage() {
+  const { userRole } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const outerTheme = useTheme();
   const compactTheme = useMemo(() => {
@@ -118,9 +120,9 @@ export default function SingleMemberPage(
   const removeMembership = membershipsHooks.useDeleteMemberShipData();
 
   const avatarData = stringAvatar(
-    singleMemberData?.full_name!,
+    singleMemberData?.full_name ?? "",
     208,
-    props.userRole,
+    userRole,
   );
   const responsiveAvatarSx = {
     width: { xs: 128, sm: 160, md: 180, lg: 208 },
@@ -161,32 +163,13 @@ export default function SingleMemberPage(
         <PageInfoCard
           description={
             <>
-              <p>
-                Nesta página poderá consultar toda a informação inerente de um
-                Membro, assim como editar ou remover este mesmo Membro. Caso
-                este já esteja efetivado no seu administrador, apenas poderá
-                editar campos não sensíveis e não poderá apagar o mesmo.
-              </p>
-              <p>
-                Membros classificados como <strong>Alunos</strong> não
-                aparecerão para selecionar em inscrições de
-                Torneios/Competições.
-              </p>
-              <p>
-                Na secção <strong>Gestão de Pagamentos</strong> pode gerir os
-                pagamentos de cada Membro, editar o montante a pagar por mês e
-                ver irregularidades nos pagamentos. Para alterar o estado de
-                pagamento, clique diretamente no botão informativo do estado
-                deste.
-              </p>
-              <p>
-                Ao lado do campo <i>Graduação</i> pode efetuar um{" "}
-                <strong>Pedido de Proposta para Exame</strong>. Apenas Membros
-                Verificados podem ser propostos a exame.
-              </p>
+              <p>{t("members.profile.description")}</p>
+              <p>{t("members.profile.studentNote")}</p>
+              <p>{t("members.profile.paymentsNote")}</p>
+              <p>{t("members.profile.examNote")}</p>
             </>
           }
-          title="Perfil de Membro"
+          title={t("members.profile.title")}
         ></PageInfoCard>
         {isSingleMemberLoading ? (
           <Box sx={{ display: "flex", justifyContent: "center" }}>
@@ -218,7 +201,7 @@ export default function SingleMemberPage(
                 disabled={singleMemberData?.next_prev?.next === null}
                 startIcon={<ArrowLeft></ArrowLeft>}
               >
-                Membro Anterior
+                {t("members.profile.previous")}
               </Button>
               <Button
                 sx={{
@@ -234,7 +217,7 @@ export default function SingleMemberPage(
                 disabled={singleMemberData?.next_prev?.prev === null}
                 endIcon={<ArrowRight></ArrowRight>}
               >
-                Membro Seguinte
+                {t("members.profile.next")}
               </Button>
             </Grid>
             <Card
@@ -292,11 +275,11 @@ export default function SingleMemberPage(
                       {singleMemberData ? (
                         <Tooltip
                           placement="top"
-                          disableHoverListener={props.userRole === "main_admin"}
+                          disableHoverListener={userRole === "main_admin"}
                           title={
                             singleMemberData?.profile_image || previewUrl
-                              ? "Alterar Foto"
-                              : "Adicionar Foto"
+                              ? t("members.profile.changePhoto")
+                              : t("members.profile.addPhoto")
                           }
                         >
                           <Avatar
@@ -311,17 +294,17 @@ export default function SingleMemberPage(
                               ...responsiveAvatarSx,
                             }}
                             onMouseEnter={() => {
-                              if (props.userRole !== "main_admin") {
+                              if (userRole !== "main_admin") {
                                 setIsHovered(true);
                               }
                             }}
                             onMouseLeave={() => {
-                              if (props.userRole !== "main_admin") {
+                              if (userRole !== "main_admin") {
                                 setIsHovered(false);
                               }
                             }}
                             onClick={() => {
-                              if (props.userRole !== "main_admin") {
+                              if (userRole !== "main_admin") {
                                 handleAvatarClick();
                               }
                             }}
@@ -339,7 +322,7 @@ export default function SingleMemberPage(
                         <Avatar sx={{ ...responsiveAvatarSx, mb: 2 }} />
                       )}
                       {previewUrl !== null &&
-                      props.userRole !== "main_admin" ? (
+                      userRole !== "main_admin" ? (
                         <Grid
                           container
                           justifyContent={"center"}
@@ -355,7 +338,7 @@ export default function SingleMemberPage(
                             clickable
                             icon={<Check />}
                             size="small"
-                            label="Confirmar"
+                            label={t("members.profile.confirm")}
                           ></Chip>
                           <Chip
                             color="error"
@@ -369,7 +352,7 @@ export default function SingleMemberPage(
                             clickable
                             deleteIcon={<Cancel />}
                             size="small"
-                            label="Cancelar"
+                            label={t("members.profile.cancel")}
                           ></Chip>
                         </Grid>
                       ) : null}
@@ -388,7 +371,7 @@ export default function SingleMemberPage(
                           {singleMemberData?.full_name}
                         </Typography>
                       </Grid>
-                      {props.userRole === "main_admin" ? null : (
+                      {userRole === "main_admin" ? null : (
                         <Grid
                           mt={3}
                           container
@@ -437,7 +420,7 @@ export default function SingleMemberPage(
                                   ) {
                                     callNotiStack(
                                       enqueueSnackbar,
-                                      "Não pode remover todos os tipos de praticante de um Membro!",
+                                      t("members.profile.cannotRemoveLastType"),
                                       "error",
                                       3000,
                                     );
@@ -449,7 +432,7 @@ export default function SingleMemberPage(
                                   ) {
                                     callNotiStack(
                                       enqueueSnackbar,
-                                      "Não pode remover todos os tipos de praticante de um Membro!",
+                                      t("members.profile.cannotRemoveLastType"),
                                       "error",
                                       3000,
                                     );
@@ -459,7 +442,17 @@ export default function SingleMemberPage(
                                 label={
                                   MemberTypes.find(
                                     (item) => item.value === type.member_type,
-                                  )?.label
+                                  )
+                                    ? t(
+                                        `members.types.${type.member_type}`,
+                                        {
+                                          defaultValue: MemberTypes.find(
+                                            (item) =>
+                                              item.value === type.member_type,
+                                          )?.label,
+                                        },
+                                      )
+                                    : undefined
                                 }
                               ></Chip>
                             ),
@@ -477,11 +470,11 @@ export default function SingleMemberPage(
                             changeSection("personal_info");
                           }}
                         >
-                          Informações Pessoais
+                          {t("members.profile.personalInfo")}
                         </Button>
                       </Grid>
                       {["main_admin", "free_club"].includes(
-                        props.userRole,
+                        userRole,
                       ) ? null : (
                         <Button
                           variant={
@@ -498,7 +491,7 @@ export default function SingleMemberPage(
                             changeSection("payments_management");
                           }}
                         >
-                          Gestão de Pagamentos
+                          {t("members.profile.paymentManagement")}
                         </Button>
                       )}
                       <Button
@@ -516,7 +509,7 @@ export default function SingleMemberPage(
                           changeSection("registration_history");
                         }}
                       >
-                        Histórico de Inscrições
+                        {t("members.profile.registrationHistory")}
                       </Button>
                       <Button
                         variant={
@@ -531,7 +524,7 @@ export default function SingleMemberPage(
                           changeSection("results_history");
                         }}
                       >
-                        Histórico de Resultados
+                        {t("members.profile.resultsHistory")}
                       </Button>
                     </Grid>
                   </Grid>

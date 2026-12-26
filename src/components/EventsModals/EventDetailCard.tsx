@@ -3,6 +3,7 @@ import { EncounterOptions } from "../../config";
 import { stringToColor } from "../../dashboard/utils/avatarColor";
 import { AccessTime, CalendarMonth, LocationOn } from "@mui/icons-material";
 import { ColoredIconBox } from "../icon-utils/boxes";
+import { useTranslation } from "react-i18next";
 
 interface EventDetailCardProps {
   date: string;
@@ -67,21 +68,27 @@ export default function EventDetailCard({
   type,
   registration_state,
 }: Readonly<EventDetailCardProps>) {
+  const { t } = useTranslation();
   return (
     <Box
       sx={{ display: "flex", flexDirection: "column", gap: 2, width: "100%" }}
     >
-      <InfoRow icon={<CalendarMonth />} label="Data" value={date} type={type} />
+      <InfoRow
+        icon={<CalendarMonth />}
+        label={t("events.list.eventDate")}
+        value={date}
+        type={type}
+      />
       <InfoRow
         icon={<LocationOn />}
-        label="Local"
+        label={t("events.list.location")}
         value={location}
         type={type}
       />
       {registration_state === undefined ? null : (
         <InfoRow
           icon={<AccessTime />}
-          label="Estado Inscrições"
+          label={t("events.list.status")}
           value={registration_state}
           type={type}
         />

@@ -1,3 +1,4 @@
+import { useAuth } from "../../access/GlobalAuthProvider";
 import {
   Grid,
   Button,
@@ -41,8 +42,14 @@ import CategoriesModal from "../../components/Categories/CategoriesModal";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import { callNotiStack } from "../../utils/utils";
 import { useSnackbar } from "notistack";
+import { useTranslation } from "react-i18next";
+import "dayjs/locale/en";
+import "dayjs/locale/pt";
 
-export default function NewEventPage(props: Readonly<{ userRole: string }>) {
+export default function NewEventPage() {
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.resolvedLanguage?.startsWith("en") ? "en" : "pt";
+  const { userRole } = useAuth();
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
   const queryClient = useQueryClient();
@@ -130,7 +137,9 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
       .map((category) => ({
         id: category.id,
         name: category.name,
-        gender: category.gender,
+        gender: t(`members.genders.${category.gender}`, {
+          defaultValue: category.gender,
+        }),
         has_age: <BooleanStatusChip enabled={category.has_age === "Sim"} />,
         has_grad: <BooleanStatusChip enabled={category.has_grad === "Sim"} />,
         has_weight: (
@@ -140,7 +149,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
           <BooleanStatusChip enabled={category.max_athletes !== null} />
         ),
       }));
-  }, [categoriesData, selectedDisciplineForCategory, disciplineCategories]);
+  }, [categoriesData, selectedDisciplineForCategory, disciplineCategories, t]);
 
   type EventMetadataForm = {
     name: string;
@@ -195,12 +204,12 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
       setValue("event_date", predifinedDate);
       callNotiStack(
         enqueueSnackbar,
-        "Data do Evento predefinida com sucesso!",
+        t("events.form.predefinedDate"),
         "success",
         3000,
       );
     }
-  }, [predifinedDate]);
+  }, [predifinedDate, t]);
 
   const onSubmit = async (data: any) => {
     setLoading(true);
@@ -346,12 +355,12 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
   }, [hasTegistrations]);
 
   const columnMaping = [
-    { key: "name", label: "Nome" },
-    { key: "gender", label: "Género" },
-    { key: "has_age", label: "Limite Idades" },
-    { key: "has_grad", label: "Limite Ranks" },
-    { key: "has_weight", label: "Limite Pesos" },
-    { key: "max_athletes", label: "Limite Atletas (Equipas)" },
+    { key: "name", label: t("events.categories.name") },
+    { key: "gender", label: t("events.categories.gender") },
+    { key: "has_age", label: t("events.categories.ageLimit") },
+    { key: "has_grad", label: t("events.categories.rankLimit") },
+    { key: "has_weight", label: t("events.categories.weightLimit") },
+    { key: "max_athletes", label: t("events.categories.teamLimit") },
   ];
 
   useEffect(() => {
@@ -379,14 +388,13 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
       <PageInfoCard
         description={
           <>
-            Aqui poderá registar um Evento.<p></p>
-            Eventos podem ser (para já) Encontros ou Competições.
+            {t("events.form.description")}
           </>
         }
-        title="Novo Evento"
+        title={t("events.form.title")}
       ></PageInfoCard>
       <Grid container spacing={2} mx={{ xs: 1, sm: 2, md: 4 }}>
-        <FormCard title="Tipo de Evento">
+        <FormCard title={t("events.form.typeSection")}>
           <Grid container p={2} spacing={3}>
             <Grid size={{ xs: 12, md: 6 }}>
               <Controller
@@ -396,7 +404,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                   <TextField
                     color="warning"
                     variant={"outlined"}
-                    label="Tipo de Encontro"
+                    label={t("events.form.encounterType")}
                     sx={{
                       "& .MuiSelect-icon": {
                         left: "auto",
@@ -432,7 +440,9 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                               disabled={watch("encounter_type") === ""}
                               onClick={() => setValue("encounter_type", "")}
                               edge="end"
-                              aria-label="toggle password visibility"
+                              aria-label={t("events.form.clearField", {
+                                field: t("events.form.encounterType"),
+                              })}
                             >
                               <Clear
                                 color={
@@ -453,11 +463,11 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                     error={!!errors.encounter_type}
                   >
                     <MenuItem sx={{ color: "lightgrey" }} value="None">
-                      -- Selecionar --
+                      {t("events.form.noSelection")}
                     </MenuItem>
                     {EncounterOptions.map((item, index) => (
                       <MenuItem key={index} value={item.value}>
-                        {item.label}
+                        {t(`events.types.${item.value}`)}
                       </MenuItem>
                     ))}
                   </TextField>
@@ -475,8 +485,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                     error={!!errors.has_registrations}
                   >
                     <FormLabel>
-                      Selecione este campo se o Evento <strong>PERMITE</strong>{" "}
-                      inscrições livres.
+                      {t("events.form.registrationsHelp")}
                     </FormLabel>
                     <Stack spacing={1}>
                       <FormControlLabel
@@ -493,13 +502,12 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                             name="has_registrations"
                           />
                         }
-                        label="Tem inscrições"
+                        label={t("events.form.registrations")}
                         sx={{ justifyContent: "left" }}
                       />
                       {field.value && (
                         <FormHelperText variant="filled" sx={{ fontSize: 12 }}>
-                          Isto tornará obrigatório o fornecimento de datas para
-                          encontros gerais e de datas e regras para competições.
+                          {t("events.form.registrationsDetails")}
                         </FormHelperText>
                       )}
                     </Stack>
@@ -518,11 +526,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                     error={!!errors.has_categories}
                   >
                     <FormLabel>
-                      Selecione este campo se o Evento <strong>PERMITE</strong>{" "}
-                      a atribuição de Escalões para as inscrições. Para cada
-                      evento (geralmente competições), os Escalões terão de ser
-                      selecionadas para posteriormente se poder inscrever
-                      Atletas.
+                      {t("events.form.categoriesHelp")}
                     </FormLabel>
                     <Stack spacing={1}>
                       <FormControlLabel
@@ -543,7 +547,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                             name="has_registrations"
                           />
                         }
-                        label="Tem Escalões"
+                        label={t("events.form.categories")}
                         sx={{ justifyContent: "left" }}
                       />
                     </Stack>
@@ -553,7 +557,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
             </Grid>
           </Grid>
         </FormCard>
-        <FormCard title="Informações Gerais">
+        <FormCard title={t("events.form.generalSection")}>
           <Grid container spacing={2} m={2}>
             <Grid size={{ xs: 12, sm: 6 }}>
               <Controller
@@ -563,7 +567,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                   <TextField
                     color="warning"
                     variant={"outlined"}
-                    label="Nome"
+                    label={t("events.form.name")}
                     fullWidth
                     required
                     {...field}
@@ -575,7 +579,9 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                               disabled={watch("name") === ""}
                               onClick={() => setValue("name", "")}
                               edge="end"
-                              aria-label="remove event name"
+                              aria-label={t("events.form.clearField", {
+                                field: t("events.form.name"),
+                              })}
                             >
                               <Clear
                                 color={
@@ -604,7 +610,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                   <TextField
                     color="warning"
                     variant={"outlined"}
-                    label="Localização"
+                    label={t("events.form.location")}
                     fullWidth
                     required
                     {...field}
@@ -616,7 +622,9 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                               disabled={watch("location") === ""}
                               onClick={() => setValue("location", "")}
                               edge="end"
-                              aria-label="remove location"
+                              aria-label={t("events.form.clearField", {
+                                field: t("events.form.location"),
+                              })}
                             >
                               <Clear
                                 color={
@@ -656,7 +664,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                     }}
                     color="warning"
                     variant={"outlined"}
-                    label="Época"
+                    label={t("events.form.season")}
                     type="number"
                     slotProps={{
                       htmlInput: { inputMode: "numeric", pattern: "[0-9]*" },
@@ -667,7 +675,9 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                               disabled={watch("season") === ""}
                               onClick={() => setValue("season", "")}
                               edge="end"
-                              aria-label="remove season"
+                              aria-label={t("events.form.clearField", {
+                                field: t("events.form.season"),
+                              })}
                             >
                               <Clear
                                 color={
@@ -690,7 +700,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                     helperText={errors.season?.message}
                   >
                     <MenuItem sx={{ color: "lightgrey" }} value="None">
-                      -- Selecionar --
+                      {t("events.form.noSelection")}
                     </MenuItem>
                     {SeasonOptions.map((item, index) => (
                       <MenuItem key={index} value={item.value}>
@@ -706,11 +716,14 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                 name="event_date"
                 control={eventMetadataControl}
                 render={({ field }) => (
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <LocalizationProvider
+                    dateAdapter={AdapterDayjs}
+                    adapterLocale={dateLocale}
+                  >
                     <DatePicker
                       {...field}
                       format="YYYY-MM-DD"
-                      label="Data Evento *"
+                      label={t("events.form.eventDate")}
                       onChange={(date) => {
                         field.onChange(date ? date.format("YYYY-MM-DD") : "");
                       }}
@@ -740,7 +753,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                   <TextField
                     color="warning"
                     variant={"outlined"}
-                    label="Descrição"
+                    label={t("events.form.descriptionLabel")}
                     fullWidth
                     {...field}
                     slotProps={{
@@ -751,7 +764,9 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                               disabled={watch("description") === ""}
                               onClick={() => setValue("description", "")}
                               edge="end"
-                              aria-label="remove description"
+                              aria-label={t("events.form.clearField", {
+                                field: t("events.form.descriptionLabel"),
+                              })}
                             >
                               <Clear
                                 color={
@@ -782,7 +797,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                   <TextField
                     color="warning"
                     variant={"outlined"}
-                    label="Organizador"
+                    label={t("events.form.organizer")}
                     fullWidth
                     {...field}
                     slotProps={{
@@ -793,7 +808,9 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                               disabled={watch("custody") === ""}
                               onClick={() => setValue("custody", "")}
                               edge="end"
-                              aria-label="remove organizer"
+                              aria-label={t("events.form.clearField", {
+                                field: t("events.form.organizer"),
+                              })}
                             >
                               <Clear
                                 color={
@@ -822,7 +839,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                   <TextField
                     color="warning"
                     variant={"outlined"}
-                    label="Email de contacto"
+                    label={t("events.form.email")}
                     fullWidth
                     {...field}
                     slotProps={{
@@ -833,7 +850,9 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                               disabled={watch("email_contact") === ""}
                               onClick={() => setValue("email_contact", "")}
                               edge="end"
-                              aria-label="remove email contact"
+                              aria-label={t("events.form.clearField", {
+                                field: t("events.form.email"),
+                              })}
                             >
                               <Clear
                                 color={
@@ -865,7 +884,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                     color="warning"
                     variant={"outlined"}
                     type="number"
-                    label="Contacto telefónico"
+                    label={t("events.form.phone")}
                     fullWidth
                     {...field}
                     slotProps={{
@@ -876,7 +895,9 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                               disabled={watch("contact") === ""}
                               onClick={() => setValue("contact", "")}
                               edge="end"
-                              aria-label="remove contact"
+                              aria-label={t("events.form.clearField", {
+                                field: t("events.form.phone"),
+                              })}
                             >
                               <Clear
                                 color={
@@ -900,9 +921,9 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
           </Grid>
         </FormCard>
         <FormAccordion
-          title="Datas"
+          title={t("events.form.dates")}
           expanded={expanded}
-          tooltipMessage="Apenas poderá abrir esta secção, se tiver permitido a este Evento ter inscrições."
+          tooltipMessage={t("events.form.datesTooltip")}
         >
           <Grid
             container
@@ -921,11 +942,14 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                 name="start_registration"
                 control={eventMetadataControl}
                 render={({ field }) => (
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <LocalizationProvider
+                    dateAdapter={AdapterDayjs}
+                    adapterLocale={dateLocale}
+                  >
                     <DatePicker
                       {...field}
                       format="YYYY-MM-DD"
-                      label="Início Inscrições *"
+                      label={t("events.form.registrationStart")}
                       onChange={(date) => {
                         field.onChange(date ? date.format("YYYY-MM-DD") : "");
                       }}
@@ -956,11 +980,14 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                 name="end_registration"
                 control={eventMetadataControl}
                 render={({ field }) => (
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <LocalizationProvider
+                    dateAdapter={AdapterDayjs}
+                    adapterLocale={dateLocale}
+                  >
                     <DatePicker
                       {...field}
                       format="YYYY-MM-DD"
-                      label="Fim Inscrições *"
+                      label={t("events.form.registrationEnd")}
                       onChange={(date) => {
                         field.onChange(date ? date.format("YYYY-MM-DD") : "");
                       }}
@@ -991,11 +1018,14 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                 name="retifications_deadline"
                 control={eventMetadataControl}
                 render={({ field }) => (
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <LocalizationProvider
+                    dateAdapter={AdapterDayjs}
+                    adapterLocale={dateLocale}
+                  >
                     <DatePicker
                       {...field}
                       format="YYYY-MM-DD"
-                      label="Data limite retificações *"
+                      label={t("events.form.rectificationDeadline")}
                       onChange={(date) => {
                         field.onChange(date ? date.format("YYYY-MM-DD") : "");
                       }}
@@ -1020,14 +1050,13 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
             </Grid>
           </Grid>
           <FormHelperText sx={{ p: 1, pb: 0, fontSize: 13 }}>
-            No caso de não pretender período de retificações, ajuste a "Data
-            limite retificações" para o mesmo dia do "Fim Inscrições".
+            {t("events.form.rectificationHelp")}
           </FormHelperText>
         </FormAccordion>
         <FormAccordion
-          title="Modalidades"
+          title={t("events.form.disciplines")}
           expanded={expanded}
-          tooltipMessage="Apenas poderá abrir esta secção se este Evento for um Torneio/Competição."
+          tooltipMessage={t("events.form.disciplinesTooltip")}
         >
           <Grid size={{ xs: 12, md: 6 }} container spacing={2} p={2}>
             <Grid
@@ -1041,7 +1070,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                 <TextField
                   color="warning"
                   variant={"outlined"}
-                  label="Modalidade"
+                  label={t("events.form.discipline")}
                   fullWidth
                   value={discipline}
                   slotProps={{
@@ -1052,7 +1081,9 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                             disabled={discipline === ""}
                             onClick={() => setDiscipline("")}
                             edge="end"
-                            aria-label="toggle password visibility"
+                            aria-label={t("events.form.clearField", {
+                              field: t("events.form.discipline"),
+                            })}
                           >
                             <Clear
                               color={discipline === "" ? "disabled" : "error"}
@@ -1068,18 +1099,17 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                   }}
                   error={disciplineWarning}
                   helperText={
-                    disciplineWarning ? "Este campo é obrigatório." : null
+                    disciplineWarning
+                      ? t("events.form.disciplineRequired")
+                      : null
                   }
                 />
                 <FormHelperText variant="filled" sx={{ fontSize: 11, mx: 0 }}>
-                  Preencha este campo com as Modalidades previstas para este
-                  Evento.
-                  <br></br> Depois de adicionar, pode apagar ao carregar na
-                  Modalidade que aparecerá emediatamente ao lado.
+                  {t("events.form.disciplineHelp")}
                 </FormHelperText>
               </Grid>
               <Grid container size={1}>
-                <Tooltip title="Adicionar">
+                <Tooltip title={t("events.form.add")}>
                   <span>
                     <IconButton
                       onClick={() => {
@@ -1125,8 +1155,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                     error={!!errors.is_coach}
                   >
                     <FormLabel sx={{ fontSize: 13 }}>
-                      Selecione este campo se esta Modalidade for direcionada
-                      para a inscrição de Treinadores no evento.
+                      {t("events.form.coachDisciplineHelp")}
                     </FormLabel>
                     <Stack spacing={1}>
                       <FormControlLabel
@@ -1142,7 +1171,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                             name="is_coach"
                           />
                         }
-                        label="Treinadores"
+                        label={t("events.form.coaches")}
                         sx={{ justifyContent: "left", marginLeft: 0 }}
                       />
                       {field.value && (
@@ -1150,8 +1179,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                           variant="filled"
                           sx={{ fontSize: 12, marginLeft: "14px" }}
                         >
-                          Esta Modalidade irá aceitar apenas Membros guardados
-                          com o tipo "Treinador".
+                          {t("events.form.coachOnly")}
                         </FormHelperText>
                       )}
                     </Stack>
@@ -1170,8 +1198,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                     error={!!errors.is_team}
                   >
                     <FormLabel sx={{ fontSize: 13 }}>
-                      Selecione este campo se esta Modalidade for direcionada
-                      para a inscrição de Equipas no evento.
+                      {t("events.form.teamDisciplineHelp")}
                     </FormLabel>
                     <Stack spacing={1}>
                       <FormControlLabel
@@ -1187,12 +1214,12 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                             name="is_team"
                           />
                         }
-                        label="Equipas"
+                        label={t("events.form.teams")}
                         sx={{ justifyContent: "left", marginLeft: 0 }}
                       />
                       {field.value && (
                         <FormHelperText variant="filled" sx={{ fontSize: 12 }}>
-                          Esta Modalidade irá aceitar apenas Equipas.
+                          {t("events.form.teamsOnly")}
                         </FormHelperText>
                       )}
                     </Stack>
@@ -1218,7 +1245,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
             >
               {disciplines.length === 0 ? (
                 <Typography variant="body2" p={3} color="textDisabled">
-                  Não tem Modalidades para adicionar a este Evento.
+                  {t("events.form.noDisciplines")}
                 </Typography>
               ) : (
                 <Grid container size={12}>
@@ -1249,14 +1276,14 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                                       <Chip
                                         color="success"
                                         size="small"
-                                        label="Treinadores"
+                                        label={t("events.form.coaches")}
                                       />
                                     )}
                                     {opt.is_team && (
                                       <Chip
                                         color="success"
                                         size="small"
-                                        label="Equipas"
+                                        label={t("events.form.teams")}
                                       />
                                     )}
                                   </Fragment>
@@ -1278,9 +1305,9 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
           </Grid>
         </FormAccordion>
         <FormAccordion
-          title="Escalões"
+          title={t("events.form.categoriesSection")}
           expanded={isCategoriesExpanded}
-          tooltipMessage='Apenas poderá abrir esta secção se selecionar "Escalões".'
+          tooltipMessage={t("events.form.categoriesTooltip")}
         >
           <Grid
             size={{ xs: 12, md: 3 }}
@@ -1293,8 +1320,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
               disciplines[0].toLowerCase() === "treinadores") ? (
               <Grid m={1} mb={5} container size={12} justifyContent="center">
                 <Typography color="textDisabled">
-                  As Modalidades que adicionar no campo de cima aparecerão aqui.
-                  Adicione Modalidades para poder adicionar Escalões às mesmas.
+                  {t("events.form.addDisciplinesHint")}
                 </Typography>
               </Grid>
             ) : (
@@ -1339,7 +1365,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                 startIcon={<Add />}
                 disabled={selectedDisciplineForCategory === ""}
               >
-                Adicionar
+                {t("events.form.add")}
               </Button>
             </Grid>
           </Grid>
@@ -1351,8 +1377,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
             ) : selectedDisciplineForCategory === "" ? (
               <Grid container size={12} justifyContent="center">
                 <Typography variant="body2" mt={5} color="textDisabled">
-                  Selecione uma Modalidade no campo ao lado para visualizar os
-                  Escalões já adicionados.
+                  {t("events.form.selectDiscipline")}
                 </Typography>
               </Grid>
             ) : (
@@ -1368,7 +1393,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
                 setPage={setPage}
                 pageSize={pageSize}
                 setPageSize={setPageSize}
-                userRole={props.userRole}
+                userRole={userRole}
                 selectedDisciplineForCategory={selectedDisciplineForCategory}
                 setDisciplineCategories={setDisciplineCategories}
               ></AllUseTable>
@@ -1393,7 +1418,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
               handleSubmit(onSubmit)();
             }}
           >
-            Submeter
+            {t("events.form.submit")}
           </Button>
           <Button
             variant="outlined"
@@ -1402,7 +1427,7 @@ export default function NewEventPage(props: Readonly<{ userRole: string }>) {
               navigate("/events/");
             }}
           >
-            Voltar
+            {t("events.form.back")}
           </Button>
         </Grid>
         <CategoriesModal

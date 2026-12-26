@@ -1,3 +1,4 @@
+import { useAuth } from "../../access/GlobalAuthProvider";
 import { useState, useMemo, useEffect, useRef } from "react";
 import {
   Grid,
@@ -41,8 +42,11 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import stringAvatar from "../../dashboard/utils/avatarColor";
 import { RequestTypeEnum } from "../../openapi";
 import MemberFiltering from "../../components/Members/members-filters/MemberFiltering";
+import { useTranslation } from "react-i18next";
 
-export default function MembersPage(props: Readonly<{ userRole: string }>) {
+export default function MembersPage() {
+  const { userRole } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [query, setQuery] = useState<string>("");
   const [debouncedQuery, setDebouncedQuery] = useState<string>("");
@@ -115,19 +119,22 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
 
   const getColumnMaping = () => {
     const columnMapping = [
-      { key: "full_name", label: "Nome" },
-      { key: "gender", label: "Género" },
+      { key: "full_name", label: t("members.list.name") },
+      { key: "gender", label: t("members.list.gender") },
     ];
-    if (props.userRole === "main_admin" || props.userRole === "superuser") {
-      columnMapping.push({ key: "username", label: "Clube" });
+    if (userRole === "main_admin" || userRole === "superuser") {
+      columnMapping.push({ key: "username", label: t("members.list.club") });
     } else {
       columnMapping.push(
-        { key: "age", label: "Idade" },
-        { key: "member_type", label: "Tipo" },
-        { key: "verified", label: "Verificado" },
+        { key: "age", label: t("members.list.age") },
+        { key: "member_type", label: t("members.list.type") },
+        { key: "verified", label: t("members.list.verified") },
       );
     }
-    columnMapping.push({ key: "updated_by", label: "Ult. Edição" });
+    columnMapping.push({
+      key: "updated_by",
+      label: t("members.list.lastUpdated"),
+    });
     return columnMapping;
   };
 
@@ -182,22 +189,22 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
   const [orderFields, setOrderFields] = useState([
     {
       key: "first_name",
-      label: "Primeiro Nome",
+      label: "members.list.firstName",
       options: ["first_name", "-first_name"],
     },
     {
       key: "gender",
-      label: "Género",
+      label: "members.list.gender",
       options: ["gender", "-gender"],
     },
     {
       key: "member_type",
-      label: "Tipo",
+      label: "members.list.type",
       options: ["member_type", "-member_type"],
     },
     {
       key: "birth_date",
-      label: "Idade",
+      label: "members.list.age",
       options: ["birth_date", "-birth_date"],
     },
   ]);
@@ -265,7 +272,12 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
               size="small"
               label={
                 MemberTypes.find((item) => item.value === types.member_type)
-                  ?.label
+                  ? t(`members.types.${types.member_type}`, {
+                      defaultValue: MemberTypes.find(
+                        (item) => item.value === types.member_type,
+                      )?.label,
+                    })
+                  : undefined
               }
             ></Chip>
           ))}
@@ -273,14 +285,14 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
       ),
       age: person.age,
       verified: person.is_validated ? (
-        <Tooltip arrow title="Verificado">
+        <Tooltip arrow title={t("members.list.verified")}>
           <Grid container flexDirection={"column"} alignItems={"center"}>
             <VerifiedUser color="disabled" />
           </Grid>
         </Tooltip>
       ) : person.request_status === null ||
         person.request_status !== "pending" ? (
-        <Tooltip arrow title="Pedir Verificação">
+        <Tooltip arrow title={t("members.list.askVerification")}>
           <span>
             <IconButton
               onClick={(e) => {
@@ -293,60 +305,33 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
           </span>
         </Tooltip>
       ) : (
-        <Tooltip arrow title="Pendente">
+        <Tooltip arrow title={t("members.list.pending")}>
           <Grid container flexDirection={"column"} alignItems={"center"}>
             <HourglassBottom color="primary" />
           </Grid>
         </Tooltip>
       ),
       can_update_sensitive:
-        props.userRole === "main_admin" ? true : !person.is_validated,
+        userRole === "main_admin" ? true : !person.is_validated,
       past_month_payment_status: person.past_month_payment_status,
       updated_by: person.updated_by?.username ?? (
         <Typography color="textDisabled">N/A</Typography>
       ),
     }));
-  }, [membersData]);
+  }, [membersData, userRole, t]);
 
-  const canAddMembers = ["main_admin", "subed_club"].includes(props.userRole);
+  const canAddMembers = ["main_admin", "subed_club"].includes(userRole);
 
   return (
     <>
       <PageInfoCard
-        description={
-          props.userRole === "main_admin" ? (
-            <>
-              Aqui poderá consultar todos os Atletas/Alunos tutelados por si.
-              Pode consultar a informação de cada um, editar e remover.
-            </>
-          ) : (
-            <>
-              Aqui poderá consultar todos os seus Membros e consultar a
-              informação detalhada de cada um (caso possua uma subscrição).
-              <p>
-                Membros registados na{" "}
-                {import.meta.env.VITE_DISPLAY_BUTTON_SIGLA} não podem ser
-                removidos, e apenas este possuem um número de identificação.
-                Pode pedir a validação de um Membro junto da{" "}
-                {import.meta.env.VITE_DISPLAY_BUTTON_SIGLA} através da coluna{" "}
-                <i>Verificado</i>. Apenas membros validados podem integrar
-                Eventos. <br /> No caso da vista por cartas, pode clicar no
-                ícone ao lado do nome de cada Membro.
-              </p>
-              <p></p>
-              <strong>Importante</strong>: Estes não servem como inscrição em
-              qualquer prova. A idade aqui apresentada não é a utilizada como
-              referência para as inscrições. Em vez disso, a idade é calculada
-              para cada prova de acordo com as regras em vigor e da época
-              desportiva corrente.
-              <p>
-                Preste atenção à cor das linhas/cartas para avisos de
-                irregularidades num Membro.
-              </p>
-            </>
-          )
-        }
-        title="Membros"
+        description={t(
+          userRole === "main_admin"
+            ? "members.list.adminDescription"
+            : "members.list.clubDescription",
+          { platform: import.meta.env.VITE_DISPLAY_BUTTON_SIGLA },
+        )}
+        title={t("members.list.title")}
       ></PageInfoCard>
       <Grid size={12} m={{ xs: 1, sm: 2, md: 4 }}>
         {membersError ? null : (
@@ -367,7 +352,7 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
                 >
                   <AddButton
                     borderless
-                    label="Adicionar"
+                    label={t("members.list.add")}
                     to="new_member/"
                   ></AddButton>
                 </Grid>
@@ -376,7 +361,7 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
                     display: { xs: "flex", sm: "none" },
                   }}
                 >
-                  <Tooltip placement="top" title="Adicionar">
+                  <Tooltip placement="top" title={t("members.list.add")}>
                     <IconButton
                       onClick={() => navigate("new_member/")}
                       sx={{
@@ -386,7 +371,7 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
                         "&:hover": { bgcolor: "#2e7d32" },
                       }}
                       color="success"
-                      aria-label="Adicionar membro"
+                      aria-label={t("members.list.add")}
                     >
                       <Add sx={{ color: "white" }}></Add>
                     </IconButton>
@@ -406,7 +391,7 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
                   fullWidth
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Primeiro nome/apelido/Nº SKIP..."
+                  placeholder={t("members.list.searchPlaceholder")}
                   variant="outlined"
                   size="small"
                   sx={{
@@ -432,7 +417,7 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
                           <IconButton
                             onClick={() => setQuery("")}
                             edge="end"
-                            aria-label="remove person query"
+                            aria-label={t("members.list.clearSearch")}
                           >
                             <Clear color="error"></Clear>
                           </IconButton>
@@ -471,10 +456,10 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
                   ></MemberFiltering>
                 </Grid>
                 <Grid alignItems="center" container spacing={1}>
-                  <Tooltip placement="top" title={"Vista de Tabela"}>
+                  <Tooltip placement="top" title={t("members.list.tableView")}>
                     <span>
                       <Button
-                        aria-label="Vista de tabela"
+                        aria-label={t("members.list.tableView")}
                         aria-pressed={currentView === "table"}
                         sx={{
                           width: 38,
@@ -504,10 +489,10 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
                       </Button>
                     </span>
                   </Tooltip>
-                  <Tooltip placement="top" title={"Vista de Cartas"}>
+                  <Tooltip placement="top" title={t("members.list.cardView")}>
                     <span>
                       <Button
-                        aria-label="Vista de cartas"
+                        aria-label={t("members.list.cardView")}
                         aria-pressed={currentView === "card"}
                         sx={{
                           width: 38,
@@ -547,20 +532,20 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
         membersData !== undefined &&
         membersData?.count !== 0 ? (
           <Typography variant="subtitle1" m={3} mb={2} sx={{ color: "gray" }}>
-            {membersData?.count} Membro(s).
+            {t("members.list.memberCount", { count: membersData?.count })}
           </Typography>
         ) : null}
         {membersError ? (
           <Grid my={3} container justifyContent="center" size={12}>
             <ListItem sx={{ textAlign: "center" }}>
-              <ListItemText primary="Ocorreu um erro ao encontrar os Membros disponíveis, tente mais tarde ou contacte um administrador."></ListItemText>
+              <ListItemText primary={t("members.list.error")}></ListItemText>
             </ListItem>
             <Button
               startIcon={<Refresh />}
               disabled={isMembersDataLoading}
               onClick={() => refetchMembersData()}
             >
-              Tentar novamente
+              {t("members.list.retry")}
             </Button>
           </Grid>
         ) : currentView === "table" ? (
@@ -573,19 +558,19 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
               columnsHeaders={columnMaping}
               actions
               editable={["main_admin", "superuser", "subed_club"].includes(
-                props.userRole,
+                userRole,
               )}
               selection={["main_admin", "superuser", "subed_club"].includes(
-                props.userRole,
+                userRole,
               )}
               deletable={["main_admin", "superuser", "subed_club"].includes(
-                props.userRole,
+                userRole,
               )}
               page={page}
               setPage={setPage}
               pageSize={pageSize}
               setPageSize={setPageSize}
-              userRole={props.userRole}
+              userRole={userRole}
               disallowEdit
             ></AllUseTable>
           </Grid>
@@ -608,7 +593,7 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
                 >
                   <PersonOff color="disabled" />
                   <Typography variant="body2" color="textDisabled">
-                    Não foram encontrados Membros.
+                    {t("members.list.noResults")}
                   </Typography>
                 </CardContent>
               </Card>
@@ -619,7 +604,7 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
                   size={{ xl: 3, lg: 4, md: 6, xs: 12 }}
                   sx={{ display: "flex" }}
                 >
-                  <Tooltip title="Consultar" placement="top">
+                  <Tooltip title={t("members.list.view")} placement="top">
                     <Card
                       onClick={() => {
                         navigate(`/members/${person.id}/`);
@@ -679,9 +664,8 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
                               >
                                 {person.full_name}
                               </Typography>
-                              {["main_admin", "superuser"].includes(
-                                props.userRole,
-                              ) && person.username ? (
+                              {["main_admin", "superuser"].includes(userRole) &&
+                              person.username ? (
                                 <Typography
                                   variant="caption"
                                   color="text.secondary"
@@ -691,7 +675,7 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
                                 </Typography>
                               ) : null}
                             </Grid>
-                            {props.userRole === "main_admin" ? null : (
+                            {userRole === "main_admin" ? null : (
                               <Grid
                                 container
                                 justifyContent="center"
@@ -709,29 +693,31 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
                             spacing={1}
                             sx={{ minHeight: 32 }}
                           >
-                            {props.userRole === "main_admin" ? null : (
+                            {userRole === "main_admin" ? null : (
                               <Chip
                                 variant="outlined"
                                 size="small"
-                                label={`${person.age} anos`}
+                                label={t("members.list.age", {
+                                  count: person.age,
+                                })}
                               />
                             )}
                             <Chip
                               variant="outlined"
                               size="small"
-                              label={
-                                person.gender === "M" ? "Masculino" : "Feminino"
-                              }
+                              label={t(
+                                `members.genders.${person.gender === "M" ? "Masculino" : "Feminino"}`,
+                              )}
                             />
                             {person.past_month_payment_status === "unpaid" ? (
                               <Chip
                                 color="warning"
                                 size="small"
-                                label="Quotas em falta"
+                                label={t("members.list.overdue")}
                               />
                             ) : null}
                           </Grid>
-                          {props.userRole === "main_admin" ? null : (
+                          {userRole === "main_admin" ? null : (
                             <Grid container alignItems="center" size={12}>
                               <Typography
                                 variant="caption"
@@ -739,7 +725,7 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
                                 component="div"
                                 sx={{ mb: 0.5 }}
                               >
-                                Tipo de membro
+                                {t("members.list.memberTypesLabel")}
                               </Typography>
                               {person.member_type}
                             </Grid>
@@ -760,7 +746,7 @@ export default function MembersPage(props: Readonly<{ userRole: string }>) {
       currentView === "table" ? null : (
         <Grid size={12} mt={5} container justifyContent={"center"}>
           <Pagination
-            count={Math.ceil(membersData?.count! / 12)}
+            count={Math.ceil((membersData?.count ?? 0) / 12)}
             page={page}
             onChange={handleChange}
             color="primary"

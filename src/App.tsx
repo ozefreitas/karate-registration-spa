@@ -58,7 +58,7 @@ import PageWithBackButton from "./layouts/PageWithBackButton";
 import { styled } from "@mui/material";
 
 function App() {
-  const { user, isAuthLoading } = useAuth();
+  const { user, isAuthLoading, userRole } = useAuth();
 
   useEffect(() => {
     if (location.pathname.split("/").includes("display_panel")) {
@@ -84,8 +84,6 @@ function App() {
     },
   }));
 
-  const userRole = user?.role ?? "";
-
   return (
     <SnackbarProvider
       Components={{
@@ -105,9 +103,9 @@ function App() {
                       "main_admin",
                       "single_admin",
                     ].includes(userRole) ? (
-                    <AdminHomePage userRole={userRole} />
+                    <AdminHomePage />
                   ) : (
-                    <HomePage userRole={userRole} />
+                    <HomePage />
                   )
                 }
               />
@@ -120,7 +118,7 @@ function App() {
                     <ProtectedRoute
                       element={
                         <PageWithBackButton>
-                          <MembersPage userRole={userRole} />
+                          <MembersPage />
                         </PageWithBackButton>
                       }
                       allowedRoles={[
@@ -139,7 +137,7 @@ function App() {
                     <ProtectedRoute
                       element={
                         <PageWithBackButton>
-                          <SingleMemberPage userRole={userRole} />
+                          <SingleMemberPage />
                         </PageWithBackButton>
                       }
                       allowedRoles={[
@@ -173,7 +171,6 @@ function App() {
                   isAuthLoading ? null : (
                     <ProtectedRoute
                       element={<WIPPage></WIPPage>}
-                      // element={<TeamsPage userRole={userRole} />}
                       allowedRoles={["subed_club"]}
                     />
                   )
@@ -201,7 +198,7 @@ function App() {
                     <ProtectedRoute
                       element={
                         <PageWithBackButton>
-                          <EventsPage userRole={userRole} />
+                          <EventsPage />
                         </PageWithBackButton>
                       }
                       allowedRoles={[
@@ -220,7 +217,7 @@ function App() {
                 element={
                   isAuthLoading ? null : (
                     <ProtectedRoute
-                      element={<NewEventPage userRole={userRole} />}
+                      element={<NewEventPage />}
                       allowedRoles={[
                         "main_admin",
                         "single_admin",
@@ -237,7 +234,7 @@ function App() {
                     <ProtectedRoute
                       element={
                         <PageWithBackButton>
-                          <EventCategoriesPage userRole={userRole} />
+                          <EventCategoriesPage />
                         </PageWithBackButton>
                       }
                       allowedRoles={["main_admin", "subed_club"]}
@@ -252,7 +249,7 @@ function App() {
                     <ProtectedRoute
                       element={
                         <PageWithBackButton>
-                          <CategoriesPage userRole={userRole} />
+                          <CategoriesPage />
                         </PageWithBackButton>
                       }
                       allowedRoles={["main_admin", "single_admin"]}
@@ -293,7 +290,7 @@ function App() {
                     <ProtectedRoute
                       element={
                         <PageWithBackButton>
-                          <NotificationManagerPage userRole={userRole} />
+                          <NotificationManagerPage />
                         </PageWithBackButton>
                       }
                       allowedRoles={["main_admin", "superuser"]}
@@ -308,7 +305,7 @@ function App() {
                     <ProtectedRoute
                       element={
                         <PageWithBackButton>
-                          <PaymentManagerPage userRole={userRole} />
+                          <PaymentManagerPage />
                         </PageWithBackButton>
                       }
                       allowedRoles={["main_admin", "superuser", "subed_club"]}
@@ -323,7 +320,7 @@ function App() {
                     <ProtectedRoute
                       element={
                         <PageWithBackButton>
-                          <EventCard userRole={userRole} />
+                          <EventCard />
                         </PageWithBackButton>
                       }
                       allowedRoles={[
@@ -344,7 +341,7 @@ function App() {
                     <ProtectedRoute
                       element={
                         <PageWithBackButton>
-                          <EventAllRegistryPage userRole={userRole} />
+                          <EventAllRegistryPage />
                         </PageWithBackButton>
                       }
                       allowedRoles={[
@@ -363,7 +360,7 @@ function App() {
                     <ProtectedRoute
                       element={
                         <PageWithBackButton>
-                          <DrawPage userRole={userRole} />
+                          <DrawPage />
                         </PageWithBackButton>
                       }
                       allowedRoles={[
@@ -398,7 +395,7 @@ function App() {
                     <ProtectedRoute
                       element={
                         <PageWithBackButton>
-                          <DynamicViewPage userRole={userRole} />
+                          <DynamicViewPage />
                         </PageWithBackButton>
                       }
                       allowedRoles={[
@@ -419,7 +416,7 @@ function App() {
                     <ProtectedRoute
                       element={
                         <PageWithBackButton>
-                          <IndividualsPage userRole={userRole} />
+                          <IndividualsPage />
                         </PageWithBackButton>
                       }
                       allowedRoles={["free_club", "subed_club", "main_admin"]} // keep "main_admin" for now, for debbuging effects
@@ -434,7 +431,7 @@ function App() {
                     <ProtectedRoute
                       element={
                         <PageWithBackButton>
-                          <CoachesPage userRole={userRole} />
+                          <CoachesPage />
                         </PageWithBackButton>
                       }
                       allowedRoles={["free_club", "subed_club", "main_admin"]} // keep "main_admin" for now, for debbuging effects
@@ -449,7 +446,7 @@ function App() {
                     <ProtectedRoute
                       element={
                         <PageWithBackButton>
-                          <RegisteredTeamsPage userRole={userRole} />
+                          <RegisteredTeamsPage />
                         </PageWithBackButton>
                       }
                       allowedRoles={["free_club", "subed_club", "main_admin"]}

@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import { FrontHand, PersonSearch, Upgrade, DoneAll } from "@mui/icons-material";
 import { membersHooks } from "../../hooks";
+import { useTranslation } from "react-i18next";
 
 interface MemberRequestsCardProps {
   onResolve?: () => void;
@@ -88,6 +89,7 @@ function StatRow({
 export default function MemberRequestsCard({
   onResolve,
 }: Readonly<MemberRequestsCardProps>) {
+  const { t } = useTranslation();
   const {
     data: memberValidationRequestsData,
     isLoading: isMemberValidationRequestsLoading,
@@ -138,7 +140,7 @@ export default function MemberRequestsCard({
                 lineHeight: 1.25,
               }}
             >
-              Pedidos de Membros
+              {t("home.memberRequests")}
             </Typography>
           </Grid>
         }
@@ -153,8 +155,7 @@ export default function MemberRequestsCard({
             overflowWrap: "anywhere",
           }}
         >
-          Ocorreu um erro ao coletar o número de clubes com quotas em falta.
-          Tente mais tarde ou contacte um administrador.
+          {t("home.memberRequestLoadError")}
         </CardContent>
       ) : (
         <CardContent
@@ -173,37 +174,37 @@ export default function MemberRequestsCard({
             <Grid px={{ xs: 0, sm: 1 }}>
               <StatRow
                 icon={<DoneAll sx={{ fontSize: 20 }} color="warning" />}
-                label="Pedidos de Verificação"
+                label={t("home.verificationRequests")}
                 value={
                   memberValidationRequestsData?.results.filter(
                     (item: any) =>
                       item.status === "pending" &&
                       item.request_type === "verify",
-                  )?.length!
+                  )?.length ?? 0
                 }
               />
               <Divider sx={{ borderColor: "#f5f5f5" }} />
               <StatRow
                 icon={<Upgrade sx={{ fontSize: 20 }} color="warning" />}
-                label="Propostas de exame"
+                label={t("home.examProposals")}
                 value={
                   memberValidationRequestsData?.results.filter(
                     (item: any) =>
                       item.status === "pending" &&
                       item.request_type === "exams",
-                  )?.length!
+                  )?.length ?? 0
                 }
               />
               <Divider sx={{ borderColor: "#f5f5f5" }} />
               <StatRow
                 icon={<FrontHand sx={{ fontSize: 20 }} color="warning" />}
-                label="Pedidos Gerais"
+                label={t("home.generalRequests")}
                 value={
                   memberValidationRequestsData?.results.filter(
                     (item: any) =>
                       item.status === "pending" &&
                       item.request_type === "general",
-                  )?.length!
+                  )?.length ?? 0
                 }
               />
             </Grid>
@@ -228,7 +229,7 @@ export default function MemberRequestsCard({
           disableElevation
           color="warning"
         >
-          Verificar
+          {t("home.verify")}
         </Button>
       </CardActions>
     </Card>
