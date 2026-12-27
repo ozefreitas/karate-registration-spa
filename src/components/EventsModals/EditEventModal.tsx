@@ -8,6 +8,7 @@ import dayjs from "dayjs";
 import { SeasonOptions } from "../../config";
 import { eventsHooks } from "../../hooks";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
+import { useTranslation } from "react-i18next";
 
 export default function EditEventModal(
   props: Readonly<{
@@ -16,6 +17,7 @@ export default function EditEventModal(
     singleEventData: any;
   }>,
 ) {
+  const { t } = useTranslation();
   const patchEvent = eventsHooks.usePatchEventData();
 
   const {
@@ -66,13 +68,13 @@ export default function EditEventModal(
     <InfoBaseModal
       isModalOpen={props.isOpen}
       handleModalClose={props.handleClose}
-      chipName="Evento"
+      chipName={t("events.edit.chip")}
       title={
         props.singleEventData?.name
-          ? `Editar Evento: ${props.singleEventData.name}`
-          : "Editar Evento"
+          ? t("events.edit.namedTitle", { name: props.singleEventData.name })
+          : t("events.edit.title")
       }
-      subheader="Atualize as informações deste evento."
+      subheader={t("events.edit.description")}
       size="md"
       onSubmit={handleSubmit(onSubmit)}
       disableConfirm={patchEvent.isPending}
@@ -87,7 +89,7 @@ export default function EditEventModal(
                 {...field}
                 color="warning"
                 variant="outlined"
-                label="Nome"
+                label={t("events.form.name")}
                 required
                 fullWidth
                 error={!!errors.name}
@@ -105,7 +107,7 @@ export default function EditEventModal(
                 {...field}
                 color="warning"
                 variant="outlined"
-                label="Localização"
+                label={t("events.form.location")}
                 required
                 fullWidth
                 error={!!errors.location}
@@ -123,7 +125,7 @@ export default function EditEventModal(
                 <DatePicker
                   {...field}
                   format="YYYY-MM-DD"
-                  label="Data do evento *"
+                  label={t("events.edit.date")}
                   onChange={(date) => {
                     field.onChange(date ? date.format("YYYY-MM-DD") : "");
                   }}
@@ -151,7 +153,7 @@ export default function EditEventModal(
                 {...field}
                 color="warning"
                 variant="outlined"
-                label="Época"
+                label={t("events.form.season")}
                 select
                 required
                 fullWidth
@@ -176,7 +178,7 @@ export default function EditEventModal(
                 <DatePicker
                   {...field}
                   format="YYYY-MM-DD"
-                  label="Início das inscrições"
+                  label={t("events.edit.registrationStart")}
                   onChange={(date) => {
                     field.onChange(date ? date.format("YYYY-MM-DD") : "");
                   }}
@@ -204,7 +206,7 @@ export default function EditEventModal(
                 <DatePicker
                   {...field}
                   format="YYYY-MM-DD"
-                  label="Fim das inscrições"
+                  label={t("events.edit.registrationEnd")}
                   onChange={(date) => {
                     field.onChange(date ? date.format("YYYY-MM-DD") : "");
                   }}
@@ -232,7 +234,7 @@ export default function EditEventModal(
                 <DatePicker
                   {...field}
                   format="YYYY-MM-DD"
-                  label="Data limite das retificações"
+                  label={t("events.edit.rectificationDeadline")}
                   onChange={(date) => {
                     field.onChange(date ? date.format("YYYY-MM-DD") : "");
                   }}
@@ -260,7 +262,7 @@ export default function EditEventModal(
                 {...field}
                 color="warning"
                 variant="outlined"
-                label="Tutela"
+                label={t("events.edit.organizer")}
                 fullWidth
                 error={!!errors.custody}
                 helperText={errors.custody?.message}
@@ -277,7 +279,7 @@ export default function EditEventModal(
                 {...field}
                 color="warning"
                 variant="outlined"
-                label="Email de contacto"
+                label={t("events.form.email")}
                 fullWidth
                 error={!!errors.email_contact}
                 helperText={errors.email_contact?.message}
@@ -294,7 +296,7 @@ export default function EditEventModal(
                 {...field}
                 color="warning"
                 variant="outlined"
-                label="Contacto telefónico"
+                label={t("events.form.phone")}
                 fullWidth
                 error={!!errors.contact}
                 helperText={errors.contact?.message}

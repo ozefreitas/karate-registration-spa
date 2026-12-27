@@ -19,6 +19,7 @@ import MatchDetailCard from "./MatchDetailCard";
 import MatchDetailEditCard from "./MatchDetailEditCard";
 import { Controller, useForm } from "react-hook-form";
 import { drawsHooks } from "../../hooks";
+import { useTranslation } from "react-i18next";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -39,6 +40,7 @@ export default function ScoringEntryModal(
     team?: boolean;
   }>,
 ) {
+  const { t } = useTranslation();
   const updateScoringEntry = drawsHooks.useUpdateScoringEntry();
   const { control, handleSubmit, reset, watch } = useForm({
     defaultValues: {
@@ -163,7 +165,7 @@ export default function ScoringEntryModal(
           mt={1}
         >
           <Grid>
-            <Chip label={"Finais"}></Chip>
+            <Chip label={t("draw.finals")}></Chip>
             <Typography fontWeight={"bold"} m={2} ml={1} variant="h4">
               {props.scoringEntryData?.name}
             </Typography>
@@ -287,7 +289,7 @@ export default function ScoringEntryModal(
                 variant="contained"
                 onClick={() => handleSubmit(onSubmit)()}
               >
-                Confirmar
+                {t("common.confirm")}
               </Button>
               <Button
                 size="small"
@@ -297,7 +299,7 @@ export default function ScoringEntryModal(
                   reset();
                 }}
               >
-                Reverter
+                {t("draw.revert")}
               </Button>
             </>
           ) : null}
@@ -308,7 +310,7 @@ export default function ScoringEntryModal(
               reset();
             }}
           >
-            Voltar
+            {t("common.back")}
           </Button>
         </Stack>
       </DialogActions>

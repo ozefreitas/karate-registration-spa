@@ -11,7 +11,8 @@ import {
   Grid,
   TextField,
   Tooltip,
-  IconButton,
+  Button,
+  Chip,
   MenuItem,
   Switch,
 } from "@mui/material";
@@ -271,16 +272,17 @@ export function FieldBox({
         />
       </Box>
       {hasRequest && !["main_admin", "single_admin"].includes(userRole!) ? (
-        <Grid container flexDirection={"column"} alignItems={"center"}>
+        // Bottom-aligned so the action sits on the same line as the value
+        <Box sx={{ alignSelf: "flex-end", ml: 2 }}>
           {exam_request_status === "pending" ? (
-            <Tooltip
-              arrow
-              placement="top"
-              title={t("members.profile.pending")}
-            >
-              <span>
-                <HourglassBottom fontSize="medium" color="info" />
-              </span>
+            <Tooltip arrow placement="top" title={t("members.profile.pending")}>
+              <Chip
+                size="small"
+                variant="outlined"
+                color="info"
+                icon={<HourglassBottom />}
+                label={t("members.profile.examPending")}
+              />
             </Tooltip>
           ) : (
             <Tooltip
@@ -293,23 +295,24 @@ export function FieldBox({
               }
             >
               <span>
-                <IconButton
+                <Button
+                  size="small"
+                  variant="outlined"
+                  color="info"
+                  startIcon={<Upgrade />}
                   disabled={!is_validated || isEditMode}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleOpen();
                   }}
-                  color={"info"}
+                  sx={{ textTransform: "none", borderRadius: 2 }}
                 >
-                  <Upgrade
-                    fontSize="medium"
-                    color={is_validated && !isEditMode ? "info" : "disabled"}
-                  />
-                </IconButton>
+                  {t("members.profile.requestExam")}
+                </Button>
               </span>
             </Tooltip>
           )}
-        </Grid>
+        </Box>
       ) : null}
     </Grid>
   );

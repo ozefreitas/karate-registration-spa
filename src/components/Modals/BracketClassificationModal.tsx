@@ -19,6 +19,7 @@ import {
 import { Close, Download } from "@mui/icons-material";
 import stringAvatar, { stringToColor } from "../../dashboard/utils/avatarColor";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -36,6 +37,7 @@ const BracketClassificationModal = (props: {
   handleModalClose: any;
 }) => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const {
     data: bracketClassificationData,
     isLoading: isBracketClassificationLoading,
@@ -85,7 +87,7 @@ const BracketClassificationModal = (props: {
           mt={1}
         >
           <Grid>
-            <Chip label="Pódio"></Chip>
+            <Chip label={t("classifications.podium.title")}></Chip>
             <Typography fontWeight={"bold"} m={2} ml={1} variant="h5">
               {props.bracketName}
             </Typography>
@@ -109,7 +111,7 @@ const BracketClassificationModal = (props: {
         ) : bracketClassificationData?.count === 0 ? (
           <Grid my={2} container justifyContent={"center"} size={12}>
             <Typography variant="body2" color="textDisabled">
-              Nenhum resultado encontrado.
+              {t("classifications.podium.empty")}
             </Typography>
           </Grid>
         ) : (
@@ -129,7 +131,7 @@ const BracketClassificationModal = (props: {
                     : "linear-gradient(135deg, #fed7aa, #fb923c)";
               return (
                 <Grid key={index} size={4}>
-                  <Tooltip title="Ver Atleta">
+                  <Tooltip title={t("classifications.podium.viewAthlete")}>
                     <Box
                       height={
                         place.place === 2 ? 310 : place.place === 1 ? 370 : 270
@@ -178,7 +180,7 @@ const BracketClassificationModal = (props: {
                 variant="contained"
                 startIcon={<Download></Download>}
               >
-                Obter Lista Completa de Resultados
+                {t("classifications.podium.downloadResults")}
               </Button>
             </Grid>
           </Grid>

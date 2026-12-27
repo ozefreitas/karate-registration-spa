@@ -7,21 +7,22 @@ import {
 import InfoBaseModal from "../base-modals/InfoBaseModal";
 import { drawsHooks } from "../../hooks";
 import AllUseTable from "../Table/AllUseTable";
+import { useTranslation } from "react-i18next";
 
 const memberColumns = [
-  { key: "full_name", label: "Nome" },
-  { key: "gender", label: "Género" },
-  { key: "username", label: "Clube" },
-  { key: "age", label: "Idade" },
-  { key: "weight", label: "Peso (kg)" },
+  { key: "full_name", label: "draw.columns.name" },
+  { key: "gender", label: "draw.columns.gender" },
+  { key: "username", label: "draw.columns.club" },
+  { key: "age", label: "draw.columns.age" },
+  { key: "weight", label: "draw.columns.weightKg" },
 ];
 
 const teamColumns = [
-  { key: "athlete1", label: "Atleta 1" },
-  { key: "athlete2", label: "Atleta 2" },
-  { key: "athlete3", label: "Atleta 3" },
-  { key: "gender", label: "Género" },
-  { key: "club", label: "Clube" },
+  { key: "athlete1", label: "draw.columns.athlete1" },
+  { key: "athlete2", label: "draw.columns.athlete2" },
+  { key: "athlete3", label: "draw.columns.athlete3" },
+  { key: "gender", label: "draw.columns.gender" },
+  { key: "club", label: "draw.columns.club" },
 ];
 
 type BracketRegistrationsModalProps = Readonly<{
@@ -36,6 +37,7 @@ type BracketRegistrationsModalProps = Readonly<{
 export default function BracketRegistrationsModal(
   props: BracketRegistrationsModalProps,
 ) {
+  const { t } = useTranslation();
   const membersQuery = drawsHooks.useMembersPerBracketData(
     props.isTeam ? 0 : props.bracketId,
   );
@@ -64,15 +66,17 @@ export default function BracketRegistrationsModal(
     club: team.club,
   }));
   const rows = props.isTeam ? (teamRows ?? []) : (memberRows ?? []);
-  const columns = props.isTeam ? teamColumns : memberColumns;
+  const columns = (props.isTeam ? teamColumns : memberColumns).map(
+    (column) => ({ ...column, label: t(column.label) }),
+  );
 
   return (
     <InfoBaseModal
       isModalOpen={props.isOpen}
       handleModalClose={props.handleClose}
       title={props.bracketName}
-      subheader="Inscritos no escalão selecionado"
-      chipName={props.isTeam ? "Equipas" : "Atletas"}
+      subheader={t("draw.registrations.subheader")}
+      chipName={t(props.isTeam ? "draw.teams" : "draw.athletes")}
       onSubmit={props.handleClose}
       size="md"
       hideConfirm
@@ -84,9 +88,9 @@ export default function BracketRegistrationsModal(
       ) : hasError ? (
         <Box sx={{ py: 3, textAlign: "center" }}>
           <Typography color="error" mb={1}>
-            Não foi possível carregar os inscritos deste escalão.
+            {t("draw.registrations.loadError")}
           </Typography>
-          <Button onClick={() => refetch()}>Tentar novamente</Button>
+          <Button onClick={() => refetch()}>{t("draw.registrations.retry")}</Button>
         </Box>
       ) : (
         <Box sx={{ maxHeight: "60vh", overflow: "auto" }}>

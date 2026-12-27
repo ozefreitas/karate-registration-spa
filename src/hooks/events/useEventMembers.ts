@@ -11,7 +11,7 @@ export const useAddEventMember = () => {
     mutationFn: ({ eventId, data }: { eventId: string; data: any }) =>
       EventsService.eventsAddMemberCreate(eventId, data),
     onSuccess: (data: any) => {
-      callNotiStack(enqueueSnackbar, data.data.message, "success", 5000);
+      callNotiStack(enqueueSnackbar, data.message, "success", 5000);
       queryClient.invalidateQueries({ queryKey: ["events"] });
       queryClient.invalidateQueries({ queryKey: ["single-event"] });
       queryClient.invalidateQueries({ queryKey: ["members-notin-event"] });
@@ -30,7 +30,7 @@ export const useRemoveEventMember = () => {
     mutationFn: ({ eventId, data }: { eventId: string; data: any }) =>
       EventsService.eventsDeleteMemberCreate(eventId, data),
     onSuccess: (data: any) => {
-      callNotiStack(enqueueSnackbar, data.data.message, "success", 5000);
+      callNotiStack(enqueueSnackbar, data.message, "success", 5000);
       queryClient.invalidateQueries({ queryKey: ["events"] });
       queryClient.invalidateQueries({ queryKey: ["single-event"] });
       queryClient.invalidateQueries({ queryKey: ["members-notin-event"] });

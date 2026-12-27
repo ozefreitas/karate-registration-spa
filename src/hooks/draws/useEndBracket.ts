@@ -2,10 +2,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError, BracketService } from "../../openapi";
 import { useSnackbar } from "notistack";
 import { callNotiStack } from "../../utils/utils";
+import { useTranslation } from "react-i18next";
 
 // const channel = new BroadcastChannel("match_updates");
 
 export const useOfficializeBracket = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
@@ -15,7 +17,7 @@ export const useOfficializeBracket = () => {
     onSuccess: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Pódio criado!",
+        t("draw.messages.podium"),
         "success",
       );
       //   channel.postMessage({ type: "MATCH_UPDATED" });
@@ -25,7 +27,7 @@ export const useOfficializeBracket = () => {
     onError: (error: ApiError) => {
       callNotiStack(
         enqueueSnackbar,
-        error.body?.error ?? "Ocorreu um erro! Tente novamente.",
+        error.body?.error ?? t("events.messages.error"),
         "error",
         3000,
       );

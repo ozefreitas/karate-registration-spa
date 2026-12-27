@@ -2,8 +2,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
 import { ApiError, BracketService } from "../../openapi";
 import { callNotiStack } from "../../utils/utils";
+import { useTranslation } from "react-i18next";
 
 export const usePatchBracketPublic = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
   const queryClient = useQueryClient();
 
@@ -20,8 +22,8 @@ export const usePatchBracketPublic = () => {
       callNotiStack(
         enqueueSnackbar,
         variables.isPublic
-          ? "Escalão tornado público."
-          : "Escalão tornado privado.",
+          ? t("draw.messages.madePublic")
+          : t("draw.messages.madePrivate"),
         "success",
       );
       queryClient.invalidateQueries({ queryKey: ["brackets"] });
@@ -30,7 +32,7 @@ export const usePatchBracketPublic = () => {
       callNotiStack(
         enqueueSnackbar,
         error.body?.error ??
-          "Não foi possível atualizar a visibilidade do escalão.",
+          t("draw.messages.visibilityError"),
         "error",
         3000,
       );

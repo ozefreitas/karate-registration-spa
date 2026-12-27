@@ -12,6 +12,7 @@ import Slide from "@mui/material/Slide";
 import { TransitionProps } from "@mui/material/transitions";
 import { eventsHooks } from "../../hooks";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -30,6 +31,7 @@ export default function DeleteEventModal(
   }>,
 ) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { mutate } = eventsHooks.useRemoveEvent();
 
   const handleDelete = (
@@ -56,7 +58,7 @@ export default function DeleteEventModal(
       }}
     >
       <DialogTitle>
-        <Typography variant="h5">Apagar Evento</Typography>
+        <Typography variant="h5">{t("events.delete.title")}</Typography>
       </DialogTitle>
       <DialogContent
         sx={{
@@ -65,10 +67,7 @@ export default function DeleteEventModal(
         }}
       >
         <p></p>
-        Tem a certeza que pretende apagar este Evento? Esta ação irá eliminar
-        também todas as inscrições efetuadas até à data, assim como eventuais
-        modalidades associadas e respetivas inscrições em cada. <p></p> NÃO
-        PODERA VOLTAR ATRÁS!
+        {t("events.delete.confirmation")} <p></p> {t("events.delete.irreversible")}
       </DialogContent>
       <DialogActions>
         <Stack
@@ -88,10 +87,10 @@ export default function DeleteEventModal(
             onClick={(e) => handleDelete(e, props.id)}
             variant="contained"
           >
-            Confirmar
+            {t("common.confirm")}
           </Button>
           <Button size="small" onClick={props.handleModalClose}>
-            Cancelar
+            {t("common.cancel")}
           </Button>
         </Stack>
       </DialogActions>

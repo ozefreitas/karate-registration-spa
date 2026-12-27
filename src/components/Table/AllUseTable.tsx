@@ -657,7 +657,7 @@ export default function AllUseTable(
           </TableContainer>
         </Grid>
       ) : (
-        <Grid container sx={{ width: "auto", minWidth: 0 }}>
+        <Grid container size={12} sx={{ width: "100%", minWidth: 0 }}>
           <TableContainer
             component={Paper}
             sx={{ width: "100%", maxWidth: "100%", overflowX: "auto" }}

@@ -26,7 +26,7 @@ function InfoRow({
   emptyLabel,
 }: Readonly<{
   label: string;
-  value: string | number | null;
+  value: string | number | null | undefined;
   type?: string;
   emptyLabel: string;
 }>) {

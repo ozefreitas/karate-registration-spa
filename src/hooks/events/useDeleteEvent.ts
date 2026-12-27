@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
+import { useTranslation } from "react-i18next";
 import { EventsService } from "../../openapi";
 import { callNotiStack } from "../../utils/utils";
 
 export const useRemoveEvent = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
@@ -12,7 +14,7 @@ export const useRemoveEvent = () => {
     onSuccess: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Evento removido da plataforma com sucesso!",
+        t("events.messages.deleted"),
         "success",
         5000,
       );
@@ -21,7 +23,7 @@ export const useRemoveEvent = () => {
     onError: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Ocorreu um erro! Tente novamente.",
+        t("events.messages.error"),
         "error",
         3000,
       );

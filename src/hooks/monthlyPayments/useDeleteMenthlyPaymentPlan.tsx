@@ -1,16 +1,18 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
+import { useTranslation } from "react-i18next";
 import { MonthlyPaymentPlansService } from "../../openapi";
 import { callNotiStack } from "../../utils/utils";
 
 export const useDeleteMonthlyPaymentPlanData = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: MonthlyPaymentPlansService.monthlyPaymentPlansDestroy,
     onSuccess: () => {
-      callNotiStack(enqueueSnackbar, "Plano removido com sucesso!", "success");
+      callNotiStack(enqueueSnackbar, t("deleteModal.messages.paymentPlan"), "success");
       queryClient.invalidateQueries({
         queryKey: ["monthly-subscription-plans"],
       });
@@ -22,7 +24,7 @@ export const useDeleteMonthlyPaymentPlanData = () => {
       } else {
         callNotiStack(
           enqueueSnackbar,
-          "Ocorreu um erro! Tente novamente.",
+          t("events.messages.error"),
           "error",
           3000,
         );

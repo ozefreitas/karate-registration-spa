@@ -1,5 +1,6 @@
 import { EmojiEvents } from "@mui/icons-material";
 import { Box, Card, Chip, Grid, Typography } from "@mui/material";
+import { useTranslation } from "react-i18next";
 
 const SingleTeamContenderCard = (props: {
   contenderNumber: number;
@@ -15,6 +16,7 @@ const SingleTeamContenderCard = (props: {
   rank?: number;
   actions?: any;
 }) => {
+  const { t } = useTranslation();
   const athletes = Object.entries(props.teamData ?? {})
     .filter(([key, value]) => key.startsWith("athlete") && value !== null)
     .map(([key, athlete]) => ({
@@ -160,7 +162,10 @@ const SingleTeamContenderCard = (props: {
         >
           {props.rank && (
             <Grid>
-              <Chip label={`Classicação prov.: ${props.rank}º Lugar`}></Chip>
+              <Chip label={t("matchCard.provisionalRank", {
+                  count: props.rank,
+                  ordinal: true,
+                })}></Chip>
             </Grid>
           )}
           <Typography

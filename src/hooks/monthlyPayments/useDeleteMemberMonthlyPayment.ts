@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
+import { useTranslation } from "react-i18next";
 import { callNotiStack } from "../../utils/utils";
 import { MonthlyPaymentsService } from "../../openapi";
 
 export const useDeleteMonthlyMemberSubscription = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
@@ -12,7 +14,7 @@ export const useDeleteMonthlyMemberSubscription = () => {
     onSuccess: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Pagamento removido com sucesso.",
+        t("deleteModal.messages.payment"),
         "success",
       );
       queryClient.invalidateQueries({
@@ -22,7 +24,7 @@ export const useDeleteMonthlyMemberSubscription = () => {
     onError: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Ocorreu um erro! Tente novamente.",
+        t("events.messages.error"),
         "error",
         3000,
       );

@@ -1,9 +1,12 @@
 /* generated using openapi-typescript-codegen -- do not edit */
 /* istanbul ignore file */
 /* tslint:disable */
-/* eslint-disable */
+ 
 import type { EncounterTypeEnum } from './EncounterTypeEnum';
 import type { SeasonEnum } from './SeasonEnum';
+/**
+ * Only admins or the event's creator may change the price of an event.
+ */
 export type CreateEvent = {
     id?: string;
     name: string;
@@ -17,6 +20,7 @@ export type CreateEvent = {
     custody?: string | null;
     email_contact?: string | null;
     contact?: number | null;
+    fee?: string;
     has_registrations?: boolean;
     has_categories?: boolean;
     encounter_type?: EncounterTypeEnum;

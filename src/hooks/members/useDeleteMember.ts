@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
+import { useTranslation } from "react-i18next";
 import { PersonsService } from "../../openapi";
 import { callNotiStack } from "../../utils/utils";
 
 export const useDeleteMemberData = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
@@ -12,7 +14,7 @@ export const useDeleteMemberData = () => {
     onSuccess: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Membro(s) removido(s) da plataforma com sucesso!",
+        t("deleteModal.messages.members"),
         "success",
       );
       queryClient.invalidateQueries({ queryKey: ["members"] });
@@ -22,7 +24,7 @@ export const useDeleteMemberData = () => {
     onError: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Ocorreu um erro! Tente novamente.",
+        t("events.messages.error"),
         "error",
         3000,
       );
@@ -31,6 +33,7 @@ export const useDeleteMemberData = () => {
 };
 
 export const useDeleteAllMemberData = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
@@ -45,7 +48,7 @@ export const useDeleteAllMemberData = () => {
     onError: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Ocorreu um erro! Tente novamente.",
+        t("events.messages.error"),
         "error",
         3000,
       );

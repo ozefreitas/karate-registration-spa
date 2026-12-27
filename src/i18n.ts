@@ -16,12 +16,17 @@ const resources = {
       },
       login: {
         login: "Login",
+        logging_in: "Logging in...",
         forgot: "Forgot your password?",
       },
       language: {
         label: "Language",
         english: "English",
         portuguese: "Português",
+      },
+      unauthorized: {
+        title: "Access denied",
+        back: "Back",
       },
       common: {
         yes: "Yes",
@@ -36,8 +41,7 @@ const resources = {
       },
       pricingPage: {
         descriptionBefore: "Explore the subscription plans available on",
-        descriptionAfter:
-          ". Choose between monthly and annual payments.",
+        descriptionAfter: ". Choose between monthly and annual payments.",
         title: "Subscription Plans",
         monthly: "Monthly",
         annual: "Annual",
@@ -52,13 +56,11 @@ const resources = {
           eventRegistration: "Event registration",
           memberListing: "Member list",
           detailedMemberInfo: "Detailed member information",
-          detailedMemberInfoStats:
-            "Detailed member information + statistics",
+          detailedMemberInfoStats: "Detailed member information + statistics",
           newMemberRegistration: "Register new members",
           limitedNotifications: "Limited notifications and alerts",
           realtimeNotifications: "Custom real-time notifications",
-          advancedNotifications:
-            "Advanced custom notifications and alerts",
+          advancedNotifications: "Advanced custom notifications and alerts",
           administratorRequests: "Requests to the administrator",
           uniqueMemberId: "Unique member ID",
           standardSupport: "Standard support",
@@ -75,6 +77,13 @@ const resources = {
         feedback: "Feedback",
       },
       deleteModal: {
+        messages: {
+          categories:
+            "Category or categories removed from the platform successfully!",
+          members: "Member(s) removed from the platform successfully!",
+          payment: "Payment removed successfully.",
+          paymentPlan: "Plan removed successfully!",
+        },
         irreversible: "This action cannot be undone.",
         confirmation: "Confirmation",
         titles: {
@@ -119,7 +128,7 @@ const resources = {
       feedback: {
         title: "Send us your Feedback",
         description:
-          "Share a seggestion, report a problem, or send us your comments. Your contact information helps us respond.",
+          "Share a suggestion, report a problem, or send us your comments. Your contact information helps us respond.",
         firstName: "First name",
         lastName: "Last name",
         subject: "Subject",
@@ -160,7 +169,7 @@ const resources = {
             "View events that are open for registration or taking place within the next 7 days. Open an event card to see details and how to register your members.",
           technicianDescription: "Events taking place today.",
           description:
-            "View currently available events. Open an event card to see details and how to register your members.",
+            "View currently available events. Open an event card to see details and how to register your members. Only events from the current season are shown, but you can filter by season or search by name, description, or location.",
           add: "Add event",
           searchPlaceholder: "Event name / description / location...",
           clearSearch: "Clear event search",
@@ -256,7 +265,7 @@ const resources = {
           discipline: "Discipline",
           disciplineRequired: "This field is required.",
           disciplineHelp:
-            "Enter the disciplines offered at this event. After adding one, select it to remove it.",
+            "Enter the disciplines offered at this event. Use the bin icon to remove one.",
           add: "Add",
           coachDisciplineHelp:
             "Enable this if this discipline is for coach registrations.",
@@ -268,6 +277,22 @@ const resources = {
             "Enable this if this discipline is for team registrations.",
           teamsOnly: "This discipline will accept teams only.",
           noDisciplines: "No disciplines have been added to this event.",
+          disciplinePrice: "Price per registration (discipline)",
+          eventPrice: "Price per registration (event)",
+          priceInvalid: "Enter a price such as 15 or 12,50.",
+          encounterTypeHint: "Choose what kind of event you are creating.",
+          registrationOptions: "Registration options",
+          categoriesPick: "Choose a discipline to manage its categories.",
+          addCategories: "Add categories",
+          categoriesFor: "Categories of {{name}}",
+          categoryCount_one: "{{count}} category",
+          categoryCount_other: "{{count}} categories",
+          newDiscipline: "New discipline",
+          addedDisciplines: "Added disciplines",
+          addDiscipline: "Add discipline",
+          removeDiscipline: "Remove discipline",
+          disciplineNotAdded: "Press + to add the discipline, or clear its name and price, before submitting.",
+          disciplineDuplicate: "There is already a discipline with this name.",
           categoriesSection: "Categories",
           categoriesTooltip:
             "This section is available only when categories are enabled.",
@@ -337,6 +362,91 @@ const resources = {
           moreInfo: "More information",
           cancel: "Cancel",
           confirm: "Confirm",
+        },
+        card: {
+          downloadStarted:
+            "Registrations download started! Check your Downloads folder.",
+          registrationsOpen: "Registrations open",
+          rectificationPeriod: "Rectification period",
+          registrationsClosed: "Registrations closed",
+          description:
+            "View all the relevant information about this event, along with the steps for registering your athletes, teams and coaches.",
+          title: "Event - {{name}}",
+          generalInfo: "General information",
+          type: "Event type",
+          location: "Location",
+          registrationStart: "Registration opens",
+          registrationEnd: "Registration closes",
+          rectificationDeadline: "Rectification deadline",
+          date: "Event date",
+          organizer: "Organizer",
+          email: "Email",
+          contact: "Contact phone",
+          registrationCount: "Number of registrations",
+          files: "Files",
+          notes: "Important notes",
+          rating: "Rating",
+          actions: "Actions",
+          notHeld: "This event has not taken place yet",
+          viewDraws: "View draws",
+          descriptionLabel: "Description",
+          editEvent: "Edit event",
+          manageRegistrations: "Add/view registrations",
+          manageCoaches: "Add/view coaches",
+          manageTeams: "Add/view teams",
+          viewRegistrations: "View registrations",
+          allRegistrations: "All registrations",
+          viewCategories: "View categories",
+          draws: "Draws",
+          uploading: "Uploading...",
+          replaceFile: "Replace",
+          addFile: "Add",
+          cancel: "Cancel",
+          edit: "Edit",
+          ratingAdminHelp: "Clubs can rate the event after it has taken place.",
+          ratingHelp: "You can leave a rating after the event has taken place",
+          ratingError: "An error occurred.",
+          removeFile: "Remove file",
+          openFile: "Open event file",
+          noFiles: "There are no files for this event.",
+          noNotes: "There is no additional information for this event.",
+          submit: "Submit",
+          ratingGood: "Very good",
+          ratingAverage: "So-so",
+          ratingBad: "Very bad",
+          clearSelection: "Clear selection",
+          deleteEvent: "Delete event",
+          classifications: "Classifications",
+          downloadRegistrations: "Download registrations",
+          resultsDisplay: "Results screen and monitoring",
+          overallRating: "Overall event rating: {{rating}}",
+          status: "Status: {{status}}",
+          ratingUnavailable: "This event has not taken place yet.",
+          alreadyRated: "You have already rated this event.",
+        },
+        messages: {
+          error: "Something went wrong! Please try again.",
+          updated: "Event updated successfully!",
+          fileUpdated: "Event file updated successfully!",
+          fileError: "Could not upload the file. Please try again.",
+          deleted: "Event removed from the platform successfully!",
+        },
+        edit: {
+          chip: "Event",
+          namedTitle: "Edit event: {{name}}",
+          title: "Edit event",
+          description: "Update this event's information.",
+          date: "Event date *",
+          registrationStart: "Registration opens",
+          registrationEnd: "Registration closes",
+          rectificationDeadline: "Rectification deadline",
+          organizer: "Organizer",
+        },
+        delete: {
+          title: "Delete event",
+          confirmation:
+            "Are you sure you want to delete this event? This will also delete all registrations made to date, as well as any associated disciplines and their registrations.",
+          irreversible: "THIS CANNOT BE UNDONE!",
         },
       },
       categories: {
@@ -1027,7 +1137,6 @@ const resources = {
           age_other: "{{count}} years",
           memberTypesLabel: "Member type",
           overdue: "Dues overdue",
-          askVerification: "Request verification",
           pending: "Pending",
           view: "View member",
         },
@@ -1144,12 +1253,20 @@ const resources = {
           weightMustBeNumber: "Weight must be a whole number.",
           cannotRemoveLastType:
             "You cannot remove all member types from a member.",
+          requestExam: "Request exam",
+          examPending: "Exam pending",
           viewExamRequest: "Request exam proposal",
           mustBeVerified:
             "This member must be verified before an exam proposal can be requested.",
           pending: "Pending",
           verified: "Verified",
           ownRecord: "Your record",
+          askVerification: "Request verification",
+          alreadyVerified: "Already verified",
+          notVerified: "Not verified",
+          pendingVerification: "Pending verification",
+          verificationButton: "Validate",
+          removeVerified: "Cannot remove verified member",
         },
         filters: {
           filter: "Filters",
@@ -1248,7 +1365,6 @@ const resources = {
             "Attach the exam proposal signed by the club representatives.",
           fileSize: "Size: {{size}} bytes",
           removeFile: "Remove file",
-          chooseFile: "Choose file",
           additionalProposalInfo:
             "You can add a message with additional information about the proposal.",
           messageLabel: "Message",
@@ -1273,6 +1389,386 @@ const resources = {
           irreversible: "This action cannot be undone.",
           confirmation: "Confirmation",
         },
+      },
+      classifications: {
+        list: {
+          title: "Classifications",
+          description:
+            "View the classifications for all events (competitions) held to date.",
+          descriptionDetails:
+            "Open an event to see the classifications for each category. From there, you can also open each medalist's profile.",
+          loadError: "Could not load classifications",
+          loadErrorDescription: "Please try again in a few moments.",
+          retry: "Try again",
+          empty: "No classifications yet",
+          emptyDescription: "Events with published results will appear here.",
+          view: "View classifications",
+        },
+        details: {
+          title: "Classifications for {{event}}",
+          description:
+            "Select a category to view its classifications for this event. You can then download the file with all results.",
+          empty: "No categories found.",
+          emptyDescription:
+            "This event's categories will appear here when they are available.",
+          viewCategory: "View classifications for {{category}}",
+          participants: "Participants",
+          age: "Age (years)",
+          weight: "Weight (kg)",
+          minimum: "Min.",
+          maximum: "Max.",
+          notAvailable: "N/A",
+          view: "View classifications",
+        },
+        podium: {
+          title: "Podium",
+          empty: "No results found.",
+          viewAthlete: "View athlete",
+          downloadResults: "Get full results list",
+        },
+      },
+      draw: {
+        select: "-- Select --",
+        noOptions: "No options available.",
+        page: {
+          downloadStarted:
+            "Draw download started! Check your Downloads folder.",
+          description: "View the matches in progress in this event's draw.",
+          title: "Dynamic View",
+          selectTitle: "Select category",
+          selectSubheader: "Select a category to view its draw",
+          mergeHistory: "Merge history",
+          drawType: "Draw type: {{type}}",
+          directFinal: "Direct final",
+          held: "Completed",
+          private: "Private",
+          regenerate: "Regenerate category",
+          merge: "Merge with another category",
+          exportMatches: "Export matches",
+          exportListing: "Export list",
+          viewRegistered: "View registrations",
+          finish: "Finish category",
+          viewFinals: "View finals",
+          startHint: "Start by selecting a category in the field above.",
+          restricted:
+            "This category is restricted and its matches are not available at the moment.",
+          noEliminations:
+            "There are no elimination rounds for the selected category.",
+          noFinals: "There are no finals for the selected category.",
+          byeLegend: "bye - No registration",
+          tbdLegend: "TBD - Waiting for the previous round's result",
+          updating: "Updating...",
+          makePrivate: "Make private",
+          makePublic: "Make public",
+          loadError:
+            "Could not load the matches for the selected category. Try again later or contact an administrator.",
+          refresh: "Refresh",
+          eliminations: "Eliminations",
+          finalsNotice: 'Winners advance to the finals, in the "Finals" tab.',
+          places12: "1st and 2nd place",
+          places34: "3rd and 4th place",
+        },
+        category: "Category",
+        types: {
+          Liga: "League",
+          "Torneio/Finais": "Tournament/Finals",
+          Misto: "Mixed",
+        },
+        rounds: {
+          0: "Final",
+          1: "Semi-final",
+          2: "Quarter-final",
+          3: "Round of 16",
+          4: "Round of 32",
+        },
+        athleteCount_one: "{{count}} athlete",
+        athleteCount_other: "{{count}} athletes",
+        teams: "Teams",
+        finals: "Finals",
+        columns: {
+          rank: "Rank",
+          name: "Name",
+          gender: "Gender",
+          club: "Club",
+          age: "Age",
+          athlete1: "Athlete 1",
+          athlete2: "Athlete 2",
+          athlete3: "Athlete 3",
+          weightKg: "Weight (kg)",
+          weight: "Weight",
+        },
+        registrations: {
+          subheader: "Registrations in the selected category",
+          loadError: "Could not load this category's registrations.",
+          retry: "Try again",
+        },
+        athletes: "Athletes",
+        revert: "Revert",
+        match: {
+          flagsMismatch:
+            "The selected winner does not have the most flags! Check the result.",
+          pointsMismatch:
+            "The selected winner does not have the most points! Check the result.",
+          flagsSum: "The flags do not add up to 5. Please correct them!",
+          flagsRequired: "Assign the match flags before submitting a winner.",
+          winner: "Winner:",
+          selectWinner: "Select winner",
+          selectWinnerHelp:
+            "Choose the winning side. Click again to clear the selection.",
+          selected: "Selected",
+          age: "{{age}} years",
+          flags: "Number of flags:",
+          flagsField: "Number of flags",
+          wins: "Wins:",
+          points: "Points scored:",
+          present: "Present",
+          absent: "No-show",
+          loadingTeams: "Loading teams...",
+          winsField: "Wins",
+          pointsField: "Points scored",
+          didNotShow: "No-show: ",
+        },
+        team: "Team",
+        athlete: "Athlete",
+        loadingAthletes: "Loading athletes...",
+        merge: {
+          required: "This field is required",
+          title: "Merge {{name}}",
+          intro:
+            "Occasionally, some categories do not have enough registrations. However, some categories can be merged with others, so that athletes whose event would otherwise be cancelled can still take part.",
+          newName: "Choose the new category name.",
+          chooseCategory: "Choose the category you want to merge with.",
+          note: "The system will check whether the chosen category can be merged with the one selected earlier. If it can, the draw will be generated and you should open the new category with the name chosen above.",
+        },
+        splitClubsHelp:
+          "Select this option to better separate members from the same club.",
+        splitFavouritesHelp:
+          "Select this option to better separate favourites (winners of previous events).",
+        splitClubs: "Split clubs",
+        splitFavourites: "Split favourites",
+        regen: {
+          reselect: "Please select the category again.",
+          title: "Generate a new draw for {{name}}",
+          addNewTeams: "Add new teams",
+          addNewAthletes: "Add new athletes",
+          removeTeams: "Remove teams",
+          removeAthletes: "Remove athletes",
+          addTeams: "Add teams",
+          addAthletes: "Add athletes",
+          selectedTeams: "{{count}} team(s) selected",
+          selectedAthletes: "{{count}} athlete(s) selected",
+          intro:
+            "If there are problems with the draw, or too many athletes fail to show up, you can generate a new draw. For athletes who did not show up, click the corresponding button and remove them in the table. Likewise, if some athletes have changed category, you can also add them. For <strong>Mixed</strong> formats, you must provide the finals setup again.",
+          finalsSize: "Number of athletes in the final",
+          note: "The system will check whether the selected athletes can be added to this category. If they can, the draw will be generated and you should open the new category with the name chosen above. This will remove the selected category.",
+          back: "Go back",
+        },
+        messages: {
+          podium: "Podium created!",
+          madePublic: "Category made public.",
+          madePrivate: "Category made private.",
+          visibilityError: "Could not update the category's visibility.",
+          matchUpdated: "Match updated successfully!",
+          liveTechnician:
+            "Match selected! It is now visible on the results screen!",
+          live: "Match selected! It is now live!",
+          removedFromLive: "Match removed from live!",
+          screenCleared: "Screen cleared! No live match!",
+          nextMatch: "Next match!",
+          previousMatch: "Previous match!",
+          thirdPlace: "3rd place decided!",
+          winnerUpdated: "Winner updated!",
+          finalWinner:
+            "WINNER of {{discipline}}, {{category}}, decided! Finish the category to make the podium official.",
+        },
+      },
+      registry: {
+        memberNumber: "Member no.",
+        registeredAt: "Registration date",
+        amountDue: "Amount due",
+        paymentStatus: "Payment",
+        paymentStatuses: {
+          paid: "Paid",
+          awaiting: "Awaiting payment",
+          unpaid: "Unpaid",
+        },
+        discipline: "Discipline: {{name}}",
+        category: "Category: {{name}}",
+        count: "Number of registrations: {{count}}",
+        intro: "View all the members registered for the event you selected.",
+        rules:
+          "As set out in the rules, during the rectification period you can only delete registrations, and once registrations are closed no changes can be made; you can only view them.",
+        help: 'When you click "Select athlete", only members marked as "Competitors" are shown. If a member is missing from the list, check on their profile page that the "Competitor" field is selected. If you do not have a subscription, contact an administrator straight away.',
+        title: "Registrations for {{name}}",
+        register: "Register",
+        download: "Download registrations",
+        byCategory: "Registrations by category",
+        individual: "Individual",
+        categories: "Categories",
+        chartCount: "Registrations",
+        merged: "{{category}} (Merged)",
+        allIntro:
+          "View all the athletes and coaches registered for the event you selected (see above).",
+        loadError:
+          "Could not load the athletes registered for this event. Try again later or contact an administrator.",
+        allTitle: "All registrations",
+        copyTitle: "Copy registrations",
+        copy: "Copy",
+        mergeHistory: "{{category}} (Merge history)",
+        enrol: {
+          needAthlete: "Select at least one athlete.",
+          needDiscipline: "Select at least one discipline.",
+          memberTitle: "Register {{name}} for {{event}}",
+          title: "Register for {{event}}",
+          pickDisciplines: "Select the disciplines for this member.",
+          pickAthletes:
+            "Select the athletes you want to register for this event.",
+          page: "Page:",
+          of: "of",
+          introMany:
+            "These are the disciplines available for this event. Select the ones this athlete will take part in.",
+          introOne:
+            "These are the disciplines available for this event. Select the one this athlete will take part in.",
+          chooseCategory:
+            "Choose from the possible categories for this member.",
+          minAge: "Min. age: {{value}}",
+          maxAge: "Max. age: {{value}}",
+          minRank: "Min. rank: {{value}}",
+          maxRank: "Max. rank: {{value}}",
+          minWeight: "Min. weight: {{value}}",
+          maxWeight: "Max. weight: {{value}}",
+          maxAthletes: "Max. athletes (teams): {{value}}",
+          autoCategory:
+            "The category will be worked out automatically from the categories available in each of these disciplines.",
+          autoChecks: "Rank and weight (when required) will also be checked.",
+          oneDiscipline:
+            "You can only select one discipline for each student. Once registered, the student no longer appears in the selection list; to change it, delete them from the current discipline and register them again in the correct one.",
+          weightRequired:
+            "The category available in this discipline requires a weight.",
+          weightMissing:
+            "The category available in this discipline requires a weight, and this athlete does not have one recorded.",
+          weightPresent:
+            "The category available in this discipline requires a weight, and this athlete already has one recorded.",
+          enterWeight:
+            "Enter the athlete's weight in the field below to continue.",
+          confirmWeight: "Confirm the athlete's weight to continue.",
+          goWeight:
+            "Click this button to go to the athlete's page and enter their weight.",
+          proceed: "Continue",
+          goAthlete: "Go to athlete",
+          error: "Something went wrong",
+          none: "All your athletes are already registered for this event.",
+          freePlan:
+            "Your plan does not include the athlete list. Search by ID number or member name, or start a subscription.",
+          selectDiscipline: "Select discipline",
+          age: "{{age}} years (calculated)",
+          weight: "Weight: {{value}}",
+        },
+        copyDialog: {
+          targetEvent: "Target event",
+          targetDiscipline: "Target discipline",
+          summary:
+            "This will <b>duplicate all registrations</b> from the <b>{{discipline}}</b> discipline of <b>{{event}}</b> into the <b>{{targetDiscipline}}</b> discipline of <b>{{targetEvent}}</b>.",
+          continue: "Do you want to continue?",
+        },
+      },
+      matchCard: {
+        match: "Match",
+        finished: "Finished",
+        provisionalRank_ordinal_one: "Provisional rank: {{count}}st place",
+        provisionalRank_ordinal_two: "Provisional rank: {{count}}nd place",
+        provisionalRank_ordinal_few: "Provisional rank: {{count}}rd place",
+        provisionalRank_ordinal_other: "Provisional rank: {{count}}th place",
+      },
+      help: {
+        description:
+          "Find all the information and guidance you need to complete forms and navigate this platform.",
+        title: "Help",
+        account: {
+          title: "Creating an Account and Logging In",
+          buttons:
+            "When you are not signed in, two buttons appear in the top left corner: Login and Request an Account. Use Login to sign in to your account, or Request an Account if you do not have one yet.",
+          username:
+            "When you create an account, you must choose a predefined username. This name represents your club and is used at events.",
+          loginNote: "Always log in with this exact username!",
+        },
+        members: {
+          title: "Members",
+          intro:
+            "Members are the reference list for all upcoming events: you select from them when registering for each event. Members on their own (on the Members page) DO NOT COUNT AS A REGISTRATION FOR ANY EVENT!",
+          formTitle: "Athlete registration form",
+          form: 'This form contains the fields needed to identify an athlete. Required fields are marked with "*". More specific rules are available on the <formPage>form page</formPage>. There is no set date or period for registering members, so you can (and should) do it well before, and outside, event registration periods.',
+          listTitle: "All members page",
+          list: "The Members page shows a simple table with the most important information for each member, one per row. It also has a button for adding a new athlete, which takes you to the form.",
+          profileTitle: "Athlete profile",
+          profile:
+            "Each athlete has a profile page. It shows all the information you entered in the form, along with other useful details.",
+        },
+        teams: {
+          title: "Teams",
+          intro:
+            "Teams are the reference list for all upcoming events: you select from them when registering for each event. Teams on their own (on the Teams page) DO NOT COUNT AS A REGISTRATION FOR ANY EVENT!",
+          formTitle: "Team registration form",
+          form: 'This form contains the fields needed to identify a team. Required fields are marked with "*". More specific rules are available on the <formPage>form page</formPage>.',
+          listTitle: "All teams page",
+          list: "The Teams page shows a simple table with the most important information for each team, one per row. It also has a button for adding a new team, which takes you to the form.",
+          profileTitle: "Team profile",
+          profile:
+            "Each team has a profile page. It shows all the information you entered in the form, along with other useful details. For teams, there is also a summary card for each athlete on the team, which you can select to see their full details.",
+        },
+        classifications: {
+          title: "Classifications",
+          text: "The classifications for each competition are published on this page when it ends. Only podium places can be viewed, but a PDF document with the full results will be available.",
+        },
+        subscription: {
+          title: "Subscription",
+          intro:
+            "<brand><name>FightTech</name></brand> uses a subscription system, so you need to pay a monthly fee to access all features. <plan>Free</plan> accounts only include basic event registration features, with some limitations.",
+          plans:
+            "For more information about payment options and the features they unlock, see the <pricing>Plans</pricing> page.",
+          upgrade:
+            'To find out how to upgrade your subscription plan, send an email to jpsfreitas12@gmail.com with the subject "Subscription plans" followed by your username.',
+        },
+        home: {
+          title: "Home",
+          intro:
+            "The Home page is a summary screen with relevant information about your latest actions, upcoming events, notifications and classifications.",
+          notificationTypes: "There are several types of notification:",
+          types: {
+            memberCreated: "Athlete created",
+            rateEvent: "Event rating",
+            registrationsClosing: "Registrations closing soon",
+            registrationsClosed: "Registrations closed",
+            registrationsOpen: "Registrations open",
+            classificationsAvailable: "Classifications available",
+            administrative: "Administrative messages",
+            system: "System settings",
+            payments: "Payments",
+            danger: "Danger (immediate attention required)",
+          },
+        },
+        registrations: {
+          title: "Registrations",
+          text: "Registrations must be made separately for each event. You can register athletes and teams (for competitions that allow them) from each event's card. To register, you select athletes already added on the Members page.",
+        },
+        events: {
+          title: "Events",
+          intro: "Available events are shown as cards. Each event has:",
+          location: "Location;",
+          registrationStart: "Registration opening date;",
+          registrationEnd: "Registration closing date;",
+          rectificationEnd: "Rectification period end date;",
+          date: "Event date;",
+          details:
+            "Open an event to view and register members for it. You can only register members between the registration opening and closing dates. After that, only edits are possible until the end of the rectification period.",
+        },
+        contacts: "Contacts",
+        feedback: "Feedback",
+      },
+      fileDropzone: {
+        prompt: "Drag a file here, or click to choose one",
+        drop: "Drop the file here",
+        rejected: "That file could not be added. Choose a single file.",
       },
       groupsListing: {
         noGroups: "There are no groups for the selected category.",
@@ -1303,12 +1799,17 @@ const resources = {
       },
       login: {
         login: "Iniciar sessão",
+        logging_in: "A iniciar sessão ...",
         forgot: "Esqueceu-se da sua palavra-passe?",
       },
       language: {
         label: "Idioma",
         english: "English",
         portuguese: "Português",
+      },
+      unauthorized: {
+        title: "Acesso negado",
+        back: "Voltar",
       },
       common: {
         yes: "Sim",
@@ -1323,8 +1824,7 @@ const resources = {
       },
       pricingPage: {
         descriptionBefore: "Consulte as opções de subscrição da plataforma",
-        descriptionAfter:
-          ". Escolha entre pagamentos mensais ou anuais.",
+        descriptionAfter: ". Escolha entre pagamentos mensais ou anuais.",
         title: "Planos de Subscrição",
         monthly: "Mensal",
         annual: "Anual",
@@ -1355,14 +1855,19 @@ const resources = {
           statisticsReportsExport: "Estatísticas e Relatórios + Exportação",
           basicFit: "Ideal para Clubes que precisam de organização",
           proFit: "Ideal para Clubes em crescimento e competição ativa",
-          eliteFit:
-            "Ideal para Associações e gestores com equipas grandes",
+          eliteFit: "Ideal para Associações e gestores com equipas grandes",
           notifications: "Notificações e Alertas",
         },
         contacts: "Contactos",
         feedback: "Feedback",
       },
       deleteModal: {
+        messages: {
+          categories: "Escalão(ões) removido(s) da plataforma com sucesso!",
+          members: "Membro(s) removido(s) da plataforma com sucesso!",
+          payment: "Pagamento removido com sucesso.",
+          paymentPlan: "Plano removido com sucesso!",
+        },
         irreversible: "Esta ação não pode ser anulada.",
         confirmation: "Confirmação",
         titles: {
@@ -1377,8 +1882,7 @@ const resources = {
         confirmations: {
           categories: {
             all: "Tem a certeza que pretende apagar todos os Escalões?",
-            selected:
-              "Tem a certeza que pretende apagar este(s) Escalão(ões)?",
+            selected: "Tem a certeza que pretende apagar este(s) Escalão(ões)?",
           },
           eventCategories: {
             all: "Tem a certeza que pretende apagar todos os Escalões deste Evento?",
@@ -1391,15 +1895,13 @@ const resources = {
               "Tem a certeza que pretende apagar esta(s) Inscrição(ões)?",
           },
           coaches: {
-            all:
-              "Tem a certeza que pretende apagar as Inscrições de todos os Treinadores?",
+            all: "Tem a certeza que pretende apagar as Inscrições de todos os Treinadores?",
             selected:
               "Tem a certeza que pretende apagar a Inscrição deste(s) Treinador(es)?",
           },
           teams: {
             all: "Tem a certeza que pretende apagar todas as Equipas?",
-            selected:
-              "Tem a certeza que pretende apagar esta(s) Equipa(s)?",
+            selected: "Tem a certeza que pretende apagar esta(s) Equipa(s)?",
           },
           payment: "Tem a certeza que pretende apagar este Pagamento?",
           paymentPlan:
@@ -1450,7 +1952,7 @@ const resources = {
             "Consulte eventos com inscrições abertas ou que se realizem nos próximos 7 dias. Abra um cartão para ver os detalhes e como inscrever os seus membros.",
           technicianDescription: "Eventos a decorrer hoje.",
           description:
-            "Consulte os eventos atualmente disponíveis. Abra um cartão para ver os detalhes e como inscrever os seus membros.",
+            "Consulte os eventos atualmente disponíveis. Abra um cartão para ver os detalhes e como inscrever os seus membros. Apenas os Eventos da época atual são mostrados, mas pode filtrar por época ou pesquisar por nome, descrição ou localização.",
           add: "Adicionar evento",
           searchPlaceholder: "Nome do evento / descrição / localização...",
           clearSearch: "Limpar pesquisa de eventos",
@@ -1546,7 +2048,7 @@ const resources = {
           discipline: "Modalidade",
           disciplineRequired: "Este campo é obrigatório.",
           disciplineHelp:
-            "Insira as modalidades previstas para este evento. Depois de adicionar uma, selecione-a para a remover.",
+            "Insira as modalidades previstas para este evento. Use o ícone do caixote para remover uma.",
           add: "Adicionar",
           coachDisciplineHelp:
             "Selecione esta opção se esta modalidade se destinar a inscrições de treinadores.",
@@ -1558,6 +2060,22 @@ const resources = {
             "Selecione esta opção se esta modalidade se destinar a inscrições de equipas.",
           teamsOnly: "Esta modalidade aceitará apenas equipas.",
           noDisciplines: "Não existem modalidades adicionadas a este evento.",
+          disciplinePrice: "Preço por inscrição (modalidade)",
+          eventPrice: "Preço por inscrição (evento)",
+          priceInvalid: "Insira um preço como 15 ou 12,50.",
+          encounterTypeHint: "Escolha o tipo de evento que está a criar.",
+          registrationOptions: "Opções de inscrição",
+          categoriesPick: "Escolha uma modalidade para gerir os seus escalões.",
+          addCategories: "Adicionar escalões",
+          categoriesFor: "Escalões de {{name}}",
+          categoryCount_one: "{{count}} escalão",
+          categoryCount_other: "{{count}} escalões",
+          newDiscipline: "Nova modalidade",
+          addedDisciplines: "Modalidades adicionadas",
+          addDiscipline: "Adicionar modalidade",
+          removeDiscipline: "Remover modalidade",
+          disciplineNotAdded: "Carregue em + para adicionar a modalidade, ou limpe o nome e o preço, antes de submeter.",
+          disciplineDuplicate: "Já existe uma modalidade com este nome.",
           categoriesSection: "Escalões",
           categoriesTooltip:
             "Esta secção só está disponível quando os escalões estão ativados.",
@@ -1627,6 +2145,93 @@ const resources = {
           moreInfo: "Mais informações",
           cancel: "Cancelar",
           confirm: "Confirmar",
+        },
+        card: {
+          downloadStarted:
+            "Download de inscrições iniciado! Verifique a sua pasta de Transferências.",
+          registrationsOpen: "Inscrições abertas",
+          rectificationPeriod: "Período de retificações",
+          registrationsClosed: "Inscrições Encerradas",
+          description:
+            "Aqui poderá consultar cada cartão de prova, pode observar toda a informação relevante sobre essa prova, assim como os passos para inscrever os seus Atletas, Equipas e Treinadores.",
+          title: "Evento - {{name}}",
+          generalInfo: "Informação Geral",
+          type: "Tipo de Evento",
+          location: "Localização",
+          registrationStart: "Início de Inscrições",
+          registrationEnd: "Fim de Inscrições",
+          rectificationDeadline: "Data limite de Retificações",
+          date: "Data do Evento",
+          organizer: "Responsável",
+          email: "Email",
+          contact: "Contacto",
+          registrationCount: "Número de Inscritos",
+          files: "Ficheiros",
+          notes: "Notas Importantes",
+          rating: "Avaliação",
+          actions: "Ações",
+          notHeld: "Este Evento ainda não foi realizado",
+          viewDraws: "Consultar Sorteios",
+          descriptionLabel: "Descrição",
+          editEvent: "Editar Evento",
+          manageRegistrations: "Adicionar/Consultar Inscrições",
+          manageCoaches: "Adicionar/Consultar Treinadores",
+          manageTeams: "Adicionar/Consultar Equipas",
+          viewRegistrations: "Consultar Inscrições",
+          allRegistrations: "Inscrições completas",
+          viewCategories: "Consultar Escalões",
+          draws: "Sorteios",
+          uploading: "A enviar...",
+          replaceFile: "Substituir",
+          addFile: "Adicionar",
+          cancel: "Cancelar",
+          edit: "Editar",
+          ratingAdminHelp:
+            "Depois da realização da prova, os Clubes poderão avaliar o Evento.",
+          ratingHelp:
+            "Depois da realização da prova, poderá deixar uma avaliação",
+          ratingError: "Um erro ocorreu.",
+          removeFile: "Remover ficheiro",
+          openFile: "Abrir ficheiro do Evento",
+          noFiles: "Não existem ficheiros para este Evento.",
+          noNotes: "Não existem informações adicionais para este Evento.",
+          submit: "Enviar",
+          ratingGood: "Muito boa",
+          ratingAverage: "Assim-Assim",
+          ratingBad: "Muito má",
+          clearSelection: "Remover seleção",
+          deleteEvent: "Eliminar Evento",
+          classifications: "Classificações",
+          downloadRegistrations: "Descarregar Inscrições",
+          resultsDisplay: "Ecrã de resultados e Monitorização",
+          overallRating: "Nota geral do Evento: {{rating}}",
+          status: "Estado: {{status}}",
+          ratingUnavailable: "Este Evento ainda não foi realizado.",
+          alreadyRated: "Já fez a sua avaliação deste evento.",
+        },
+        messages: {
+          error: "Ocorreu um erro! Tente novamente.",
+          updated: "Evento atualizado com sucesso!",
+          fileUpdated: "Ficheiro do Evento atualizado com sucesso!",
+          fileError: "Não foi possível enviar o ficheiro. Tente novamente.",
+          deleted: "Evento removido da plataforma com sucesso!",
+        },
+        edit: {
+          chip: "Evento",
+          namedTitle: "Editar Evento: {{name}}",
+          title: "Editar Evento",
+          description: "Atualize as informações deste evento.",
+          date: "Data do evento *",
+          registrationStart: "Início das inscrições",
+          registrationEnd: "Fim das inscrições",
+          rectificationDeadline: "Data limite das retificações",
+          organizer: "Tutela",
+        },
+        delete: {
+          title: "Apagar Evento",
+          confirmation:
+            "Tem a certeza que pretende apagar este Evento? Esta ação irá eliminar também todas as inscrições efetuadas até à data, assim como eventuais modalidades associadas e respetivas inscrições em cada.",
+          irreversible: "NÃO PODERÁ VOLTAR ATRÁS!",
         },
       },
       categories: {
@@ -2325,7 +2930,7 @@ const resources = {
           age_other: "{{count}} anos",
           memberTypesLabel: "Tipo de membro",
           overdue: "Quotas em falta",
-          askVerification: "Pedir validação",
+
           pending: "Pendente",
           view: "Consultar membro",
         },
@@ -2442,12 +3047,20 @@ const resources = {
           weightMustBeNumber: "Peso tem de ser um número real inteiro!",
           cannotRemoveLastType:
             "Não pode remover todos os tipos de praticante de um Membro!",
+          requestExam: "Propor a exame",
+          examPending: "Exame pendente",
           viewExamRequest: "Pedir Proposta de Exame",
           mustBeVerified:
             "Precisa de verificar este Membro para o propor a Exame.",
           pending: "Pendente",
           verified: "Verificado",
           ownRecord: "Próprio",
+          askVerification: "Pedir verificação",
+          alreadyVerified: "Já verificado",
+          notVerified: "Não verificado",
+          pendingVerification: "Verificação pendente",
+          verificationButton: "Verificar",
+          removeVerified: "Não é possível remover um membro verificado",
         },
         filters: {
           filter: "Filtragem",
@@ -2548,7 +3161,6 @@ const resources = {
             "Anexe o ficheiro da proposta de exame assinado pelos responsáveis do clube.",
           fileSize: "Tamanho: {{size}} bytes",
           removeFile: "Remover ficheiro",
-          chooseFile: "Escolher ficheiro",
           additionalProposalInfo:
             "Pode acrescentar uma mensagem com informação complementar à proposta.",
           messageLabel: "Mensagem",
@@ -2573,6 +3185,393 @@ const resources = {
           irreversible: "Esta ação não pode ser anulada.",
           confirmation: "Confirmação",
         },
+      },
+      classifications: {
+        list: {
+          title: "Classificações",
+          description:
+            "Aqui poderá consultar todas as classificações dos eventos (competições) realizadas até à data.",
+          descriptionDetails:
+            "Consultando cada prova, poderá abrir as classificações de cada escalão. Lá dentro, os perfis de cada medalhado podem também ser abertos.",
+          loadError: "Não foi possível carregar as classificações",
+          loadErrorDescription: "Tente novamente dentro de momentos.",
+          retry: "Tentar novamente",
+          empty: "Ainda não há classificações",
+          emptyDescription:
+            "Os eventos com resultados publicados aparecerão aqui.",
+          view: "Ver classificações",
+        },
+        details: {
+          title: "Classificações de {{event}}",
+          description:
+            "Consulte as classificações deste Evento, clicando em um dos Escalões. Poderá depois fazer download do ficheiro com todos os resultados.",
+          empty: "Não foram encontrados escalões.",
+          emptyDescription:
+            "Os escalões deste evento aparecerão aqui quando estiverem disponíveis.",
+          viewCategory: "Consultar classificações de {{category}}",
+          participants: "Participantes",
+          age: "Idade (anos)",
+          weight: "Peso (kg)",
+          minimum: "Mín.",
+          maximum: "Máx.",
+          notAvailable: "N/A",
+          view: "Ver classificações",
+        },
+        podium: {
+          title: "Pódio",
+          empty: "Nenhum resultado encontrado.",
+          viewAthlete: "Ver Atleta",
+          downloadResults: "Obter Lista Completa de Resultados",
+        },
+      },
+      draw: {
+        select: "-- Selecionar --",
+        noOptions: "Sem opções disponíveis.",
+        page: {
+          downloadStarted:
+            "Download do sorteio iniciado! Verifique a sua pasta de Transferências.",
+          description:
+            "Aqui pode visualizar as partidas a decorrer do sorteio para esta prova.",
+          title: "Vista Dinâmica",
+          selectTitle: "Selecionar Escalão",
+          selectSubheader: "Selecione o Escalão para visualizar o Sorteio",
+          mergeHistory: "Histórico de fusão",
+          drawType: "Tipo de Sorteio: {{type}}",
+          directFinal: "Final Direta",
+          held: "Realizado",
+          private: "Privado",
+          regenerate: "Regenerar Escalão",
+          merge: "Fundir com outro Escalão",
+          exportMatches: "Exportar Partidas",
+          exportListing: "Exportar Listagem",
+          viewRegistered: "Ver inscritos",
+          finish: "Concluir Escalão",
+          viewFinals: "Ver Finais",
+          startHint: "Comece por selecionar um Escalão no campo de cima.",
+          restricted:
+            "Este escalão está restrito e as partidas não estão disponíveis de momento.",
+          noEliminations:
+            "Não existem provas de Eliminatórias para o Escalão selecionado.",
+          noFinals: "Não existem provas de Finais para o Escalão selecionado.",
+          byeLegend: "bye - Não tem registo",
+          tbdLegend: "TBD - A aguardar resultado da ronda anterior",
+          updating: "A atualizar...",
+          makePrivate: "Tornar privado",
+          makePublic: "Tornar público",
+          loadError:
+            "Ocorreu um erro ao encontrar as Partidas disponíveis para o Escalão selecionado, tente mais tarde ou contacte um administrador.",
+          refresh: "Refrescar",
+          eliminations: "Eliminatórias",
+          finalsNotice:
+            'Os vencedores seguem para as Finais, no separador "Finais".',
+          places12: "1º e 2º Lugares",
+          places34: "3º e 4º Lugares",
+        },
+        category: "Escalão",
+        types: {
+          Liga: "Liga",
+          "Torneio/Finais": "Torneio/Finais",
+          Misto: "Misto",
+        },
+        rounds: {
+          0: "Final",
+          1: "Semi-Final",
+          2: "Quartos-Final",
+          3: "Oitavos-Final",
+          4: "16-Avos-Final",
+        },
+        athleteCount_one: "{{count}} Atleta",
+        athleteCount_other: "{{count}} Atletas",
+        teams: "Equipas",
+        finals: "Finais",
+        columns: {
+          rank: "Graduação",
+          name: "Nome",
+          gender: "Género",
+          club: "Clube",
+          age: "Idade",
+          athlete1: "Atleta 1",
+          athlete2: "Atleta 2",
+          athlete3: "Atleta 3",
+          weightKg: "Peso (kg)",
+          weight: "Peso",
+        },
+        registrations: {
+          subheader: "Inscritos no escalão selecionado",
+          loadError: "Não foi possível carregar os inscritos deste escalão.",
+          retry: "Tentar novamente",
+        },
+        athletes: "Atletas",
+        revert: "Reverter",
+        match: {
+          flagsMismatch:
+            "Vencedor selecionado não é o que tem mais bandeiras! Verifique o resultado.",
+          pointsMismatch:
+            "Vencedor selecionado não é o que tem mais pontos! Verifique o resultado.",
+          flagsSum: "Soma de bandeiras não resulta em 5. Retifique!",
+          flagsRequired:
+            "Atribua as bandeiras da partida para submeter um vencedor.",
+          winner: "Vencedor:",
+          selectWinner: "Selecionar vencedor",
+          selectWinnerHelp:
+            "Escolha o lado vencedor. Clique novamente para limpar a seleção.",
+          selected: "Selecionado",
+          age: "{{age}} anos",
+          flags: "Número de Bandeiras:",
+          flagsField: "Número de Bandeiras",
+          wins: "Vitórias:",
+          points: "Pontos Marcados:",
+          present: "Presente",
+          absent: "Falta de Comparência",
+          loadingTeams: "A carregar Equipas...",
+          winsField: "Vitórias",
+          pointsField: "Pontos Marcados",
+          didNotShow: "Faltou: ",
+        },
+        team: "Equipa",
+        athlete: "Atleta",
+        loadingAthletes: "A carregar Atletas...",
+        merge: {
+          required: "Este campo é obrigatório",
+          title: "Fundir {{name}}",
+          intro:
+            "Ocasionalmente, alguns Escalões podem não ter inscrições suficientes. Contudo, alguns Escalões também permitem a fusão com outros, de forma a permitir a participação de Atletas, que de outra forma, iriam ver a sua prova eliminada.",
+          newName: "Escolha o novo nome do Escalão.",
+          chooseCategory: "Escolha o Escalão com o qual deseja fundir.",
+          note: "Será feita a validação da possibilidade do Escalão escolhido ser passível de ser fundido com o Escalão selecionado anteriormente. Em caso positivo, o sorteio será gerado, e deverá abrir o novo Escalão com o nome escolhido acima.",
+        },
+        splitClubsHelp:
+          "Selecione este campo para otimizar a separação de Membros do mesmo Clube.",
+        splitFavouritesHelp:
+          "Selecione este campo para otimizar a separação de Membros favoritos (vencedores de provas anteriores).",
+        splitClubs: "Dividir Clubes",
+        splitFavourites: "Dividir Favoritos",
+        regen: {
+          reselect: "Selecione o Escalão novamente.",
+          title: "Gerar novo Sorteio para {{name}}",
+          addNewTeams: "Adicionar novas Equipas",
+          addNewAthletes: "Adicionar novos Atletas",
+          removeTeams: "Remover Equipas",
+          removeAthletes: "Remover Atletas",
+          addTeams: "Adicionar Equipas",
+          addAthletes: "Adicionar Atletas",
+          selectedTeams: "{{count}} Equipa(s) selecionada(s)",
+          selectedAthletes: "{{count}} Atleta(s) selecionado(s)",
+          intro:
+            "Em caso de problemas encontrados no sorteio, ou excesso de faltas de comparência por parte dos atletas, poderá gerar um novo sorteio. Em caso de faltas de Atletas, deve remover os mesmos na tabela, após clicar no botão correspondente. Da mesma forma, no caso de mudança de escalão por parte de certos Atletas, tem também a opção de adicionar. No caso de formatos <strong>Misto</strong>, deverá fornecer de novo a composição das finais.",
+          finalsSize: "Número de Atletas na final",
+          note: "Será feita a validação da possibilidade dos Atletas selecionados serem adicionados a este Escalão. Em caso positivo, o sorteio será gerado, e deverá abrir o novo Escalão com o nome escolhido acima. Isto irá remover o Escalão selecionado.",
+          back: "Voltar atrás",
+        },
+        messages: {
+          podium: "Pódio criado!",
+          madePublic: "Escalão tornado público.",
+          madePrivate: "Escalão tornado privado.",
+          visibilityError:
+            "Não foi possível atualizar a visibilidade do escalão.",
+          matchUpdated: "Partida atualizada com sucesso!",
+          liveTechnician:
+            "Partida selecionada com sucesso! Está agora visível no ecrã de resultados!",
+          live: "Partida selecionada com sucesso! Está agora em direto!",
+          removedFromLive: "Partida retirada de direto!",
+          screenCleared: "Ecrã limpo! Sem partida em direto!",
+          nextMatch: "Próxima partida!",
+          previousMatch: "Partida anterior!",
+          thirdPlace: "3º Lugar encontrado!",
+          winnerUpdated: "Vencedor atualizado!",
+          finalWinner:
+            "VENCEDOR de {{discipline}} de {{category}} encontrado! Conclua o Escalão para oficializar o pódio.",
+        },
+      },
+      registry: {
+        memberNumber: "Nº Membro",
+        registeredAt: "Data Inscrição",
+        amountDue: "Valor a pagar",
+        paymentStatus: "Pagamento",
+        paymentStatuses: {
+          paid: "Pago",
+          awaiting: "A aguardar pagamento",
+          unpaid: "Por pagar",
+        },
+        discipline: "Modalidade: {{name}}",
+        category: "Escalão: {{name}}",
+        count: "Número de inscritos: {{count}}",
+        intro:
+          "Aqui poderá consultar todos os Membros que estão inscritos para a prova que selecionou.",
+        rules:
+          "Tal como presente nas regras, no período de retificações apenas pode eliminar inscrições, e quando as inscrições estiverem fechadas não podem ser efetuadas operações, apenas ser visualizadas as inscrições.",
+        help: 'Ao clicar em "Selecionar Atleta", apenas irão aparecer aqueles que estejam marcados como "Competidores". Se Membro não constar na lista, por favor verifique na página de perfil desse Membro se o campo "É Competidor" está selecionado. Caso não possua uma subscrição, contacte um administrador de imediato.',
+        title: "Inscritos em {{name}}",
+        register: "Inscrever",
+        download: "Descarregar Inscrições",
+        byCategory: "Inscrições por Escalão",
+        individual: "Individual",
+        categories: "Escalões",
+        chartCount: "Nº Inscrições",
+        merged: "{{category}} (Fundido)",
+        allIntro:
+          "Aqui poderá consultar todos os Atletas/Treinadores que estão inscritos para a prova que selecionou (ver acima).",
+        loadError:
+          "Ocorreu um erro ao encontrar os Atletas inscritos neste Evento, tente mais tarde ou contacte um administrador.",
+        allTitle: "Inscrições gerais",
+        copyTitle: "Copiar Inscrições",
+        copy: "Copiar",
+        mergeHistory: "{{category}} (Histórico de fusão)",
+        enrol: {
+          needAthlete: "Tem de selecionar pelo menos um atleta.",
+          needDiscipline: "Tem de selecionar pelo menos uma modalidade.",
+          memberTitle: "Inscrever {{name}} em {{event}}",
+          title: "Inscrever em {{event}}",
+          pickDisciplines: "Selecione as modalidades para este membro.",
+          pickAthletes:
+            "Selecione os atletas que pretende inscrever neste evento.",
+          page: "Página:",
+          of: "de",
+          introMany:
+            "Estas são as Modalidades disponíveis para este Evento. Selecione as tais em que este Atleta irá participar.",
+          introOne:
+            "Estas são as Modalidades disponíveis para este Evento. Selecione a tal em que este Atleta irá participar.",
+          chooseCategory:
+            "Escolha entre os Escalões possíveis para este Membro.",
+          minAge: "Idade Mín.: {{value}} anos",
+          maxAge: "Idade Máx.: {{value}} anos",
+          minRank: "Graduação Mín.: {{value}}",
+          maxRank: "Graduação Máx.: {{value}}",
+          minWeight: "Peso Mín.: {{value}}",
+          maxWeight: "Peso Máx.: {{value}}",
+          maxAthletes: "Número Máx. de Atletas (Equipas): {{value}} Atletas",
+          autoCategory:
+            "O escalão será calculado automaticamente de acordo com os Escalões disponíveis para cada uma destas Modalidades.",
+          autoChecks:
+            "Também a graduação e pesos (quando obrigatórios) serão verificados.",
+          oneDiscipline:
+            "Apenas poderá selecionar uma Modalidade para cada Aluno. Quando inscrito, este Aluno não voltará a aparecer na lista de seleção, para isso terá de o eliminar da Modalidade corrente, e inscrever de novo na correta.",
+          weightRequired:
+            "O escalão disponível na Modalidade encontrada requer um peso.",
+          weightMissing:
+            "O escalão disponível na Modalidade encontrada requer um peso e este Atleta não tem um peso associado.",
+          weightPresent:
+            "O escalão disponível na Modalidade encontrada requer um peso e este Atleta já tem um peso associado.",
+          enterWeight:
+            "Insira o peso do Atleta no campo seguinte para prosseguir.",
+          confirmWeight: "Confirme o peso do Atleta para prosseguir.",
+          goWeight:
+            "Dirija-se à página e insira o peso deste Atleta clicando neste botão.",
+          proceed: "Prosseguir",
+          goAthlete: "Ir para Atleta",
+          error: "Ocorreu um erro",
+          none: "Não tem atletas que ainda não estejam inscritos nesta prova.",
+          freePlan:
+            "O seu plano não concede acesso à listagem de Atletas. Pesquise pelo Nº de Identificação ou nome do Membro, ou inicie uma subscrição.",
+          selectDiscipline: "Selecionar Modalidade",
+          age: "{{age}} anos (calculada)",
+          weight: "Peso: {{value}}",
+        },
+        copyDialog: {
+          targetEvent: "Evento Alvo",
+          targetDiscipline: "Modalidade Alvo",
+          summary:
+            "Esta ação irá <b>duplicar todas as inscrições</b> da modalidade <b>{{discipline}}</b> do evento <b>{{event}}</b> para a modalidade <b>{{targetDiscipline}}</b> do evento <b>{{targetEvent}}</b>.",
+          continue: "Deseja continuar?",
+        },
+      },
+      matchCard: {
+        match: "Partida",
+        finished: "Fim",
+        provisionalRank_ordinal_other: "Classificação prov.: {{count}}º Lugar",
+      },
+      help: {
+        description:
+          "Nesta página pode encontrar todas as informações e ajudas que irá necessitar para o preenchimento dos formulários e navegação nesta plataforma.",
+        title: "Ajuda",
+        account: {
+          title: "Criação de Conta e Login",
+          buttons:
+            "Quando não tiver nenhuma sessão iniciada, irão aparecer no canto superior esquerdo dois botões: Login e Pedir Conta. Use Login para entrar na sua conta e Pedir Conta caso ainda não possua uma.",
+          username:
+            "Quando cria uma conta, terá de escolher um nome de utilizador pré-definido, este nome irá remeter para o nome do Clube e utilizado nas provas.",
+          loginNote:
+            "O Login deverá sempre ser efetuado com este exato username!",
+        },
+        members: {
+          title: "Membros",
+          intro:
+            "Os Membros servem como referência para todas as provas a realizar, ou seja, serão a partir destes que terão de selecionar para cada prova. Membros por si só (na página de Membros) NÃO SERVEM COMO INSCRIÇÃO EM QUALQUER PROVA!",
+          formTitle: "Formulário de registo de Atleta",
+          form: 'Este formulário contém um número de campos necessários para identificar um Atleta. Os campos obrigatórios estão marcados com "*". Pode consultar regras mais específicas na própria <formPage>página</formPage>. Registar Membros não tem nenhuma data nem período definidos, pelo que pode (e deve) fazê-lo muito antes e fora do período de inscrições em provas.',
+          listTitle: "Página de todos os Membros",
+          list: "Na página de Membros poderá consultar uma tabela simples com a informação mais importante de cada membro por linha. Tem também um botão para adicionar um novo Atleta, e que o irá levar para o formulário.",
+          profileTitle: "Perfil do Atleta",
+          profile:
+            "Cada Atleta terá uma página de perfil. Aqui poderá consultar toda a informação que inseriu (e mais alguma de interesse) aquando do preenchimento de cada formulário.",
+        },
+        teams: {
+          title: "Equipas",
+          intro:
+            "As Equipas servem como referência para todas as provas a realizar, ou seja, serão a partir destas que terão de selecionar para cada prova. Equipas por si só (na página de Equipas) NÃO SERVEM COMO INSCRIÇÃO EM QUALQUER PROVA!",
+          formTitle: "Formulário de registo de Equipa",
+          form: 'Este formulário contém um número de campos necessários para identificar uma Equipa. Os campos obrigatórios estão marcados com "*". Pode consultar regras mais específicas na própria <formPage>página</formPage>.',
+          listTitle: "Página de todas as Equipas",
+          list: "Na página de Equipas poderá consultar uma tabela simples com a informação mais importante de cada Equipa por linha. Tem também um botão para adicionar uma nova Equipa, e que o irá levar para o formulário.",
+          profileTitle: "Perfil da Equipa",
+          profile:
+            "Cada Equipa terá uma página de perfil. Aqui poderá consultar toda a informação que inseriu (e mais alguma de interesse) aquando do preenchimento de cada formulário. No caso das Equipas, aparecerá um cartão de resumo do Perfil de cada Atleta integrante dessa Equipa, no qual pode clicar para ver os detalhes completos.",
+        },
+        classifications: {
+          title: "Classificações",
+          text: "No final de cada competição será disponibilizado o quadro de classificações nesta página. Apenas os lugares de pódio podem ser consultados, contudo será disponibilizado um documento .PDF com os resultados completos.",
+        },
+        subscription: {
+          title: "Subscrição",
+          intro:
+            "A <brand><name>FightTech</name></brand> funciona com um sistema de subscrição, ou seja, para ter acesso a todas as funcionalidades, terá de pagar uma mensalidade. Apenas funções básicas de inscrições em eventos estão disponíveis em contas <plan>free</plan>, e estas com limitações.",
+          plans:
+            "Para mais informações sobre as possibilidades de pagamento, assim como das funcionalidades desbloqueadas com os mesmos, consulte a página de <pricing>Planos</pricing>.",
+          upgrade:
+            'Para informações de como atualizar o seu plano de subscrição, deve enviar um email para jpsfreitas12@gmail.com, com o assunto "Regimes de subscrição" seguido do seu nome de utilizador.',
+        },
+        home: {
+          title: "Início",
+          intro:
+            "A página de Início é um ecrã de resumo onde pode ver informação relevante acerca das suas últimas ações, provas seguintes, notificações ou classificações.",
+          notificationTypes:
+            "As Notificações dividem-se em múltiplas tipologias:",
+          types: {
+            memberCreated: "Atleta Criado",
+            rateEvent: "Avaliação de Evento",
+            registrationsClosing: "Inscrições prestes a fechar",
+            registrationsClosed: "Inscrições Encerradas",
+            registrationsOpen: "Inscrições Abertas",
+            classificationsAvailable: "Classificações Disponíveis",
+            administrative: "Mensagens Administrativas",
+            system: "Definições de Sistema",
+            payments: "Pagamentos",
+            danger: "Perigo (necessitam de atenção imediata)",
+          },
+        },
+        registrations: {
+          title: "Inscrições",
+          text: "As inscrições deverão ser feitas para cada prova, de forma independente. Pode inscrever Atletas e Equipas (para as competições que o permitirem) a partir do cartão de cada prova. As inscrições funcionam a partir da seleção de Atletas previamente registados na página Membros.",
+        },
+        events: {
+          title: "Eventos",
+          intro:
+            "Os Eventos disponíveis são mostrados através de cartões. Cada Evento terá:",
+          location: "Local;",
+          registrationStart: "Data de início das inscrições;",
+          registrationEnd: "Data de fim das inscrições;",
+          rectificationEnd: "Data de fim de período de retificações;",
+          date: "Data de realização;",
+          details:
+            "Lá dentro poderá consultar e inscrever Membros nesse mesmo evento. Apenas poderá inscrever entre a data de início e a de fim de inscrições. Até ao fim do período de retificações apenas poderá fazer edições.",
+        },
+        contacts: "Contactos",
+        feedback: "Feedback",
+      },
+      fileDropzone: {
+        prompt: "Arraste um ficheiro para aqui ou clique para escolher",
+        drop: "Largue o ficheiro aqui",
+        rejected: "Não foi possível adicionar. Escolha apenas um ficheiro.",
       },
       groupsListing: {
         noGroups: "Não existem grupos para o escalão selecionado.",

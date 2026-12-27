@@ -4,28 +4,30 @@ import {
   Button,
   MenuItem,
   TextField,
-  FormControl,
-  FormLabel,
   Stack,
   FormHelperText,
   FormControlLabel,
   Switch,
   Tooltip,
-  List,
-  ListItem,
   ListItemButton,
   IconButton,
-  ListItemIcon,
   Box,
   CircularProgress,
   Chip,
-  ListItemText,
   InputAdornment,
   Typography,
+  Paper,
+  Divider,
 } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
-import { Add, Clear, Delete, SportsMartialArts } from "@mui/icons-material";
-import { useEffect, useState, useMemo, Fragment } from "react";
+import {
+  Add,
+  Category,
+  Clear,
+  Delete,
+  SportsMartialArts,
+} from "@mui/icons-material";
+import { useEffect, useState, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { EncounterOptions, SeasonOptions } from "../../config";
@@ -43,6 +45,7 @@ import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import { callNotiStack } from "../../utils/utils";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
+import { parsePrice } from "../../utils/price";
 import "dayjs/locale/en";
 import "dayjs/locale/pt";
 
@@ -75,7 +78,26 @@ export default function NewEventPage() {
     discipline: string;
     is_coach: boolean;
     is_team: boolean;
+    fee: string;
   };
+
+  const [disciplineFee, setDisciplineFee] = useState<string>("");
+  const [eventFee, setEventFee] = useState<string>("");
+
+  const priceFieldProps = (value: string) => ({
+    color: "warning" as const,
+    fullWidth: true,
+    value,
+    error: parsePrice(value) === null,
+    helperText:
+      parsePrice(value) === null ? t("events.form.priceInvalid") : null,
+    slotProps: {
+      htmlInput: { inputMode: "decimal" as const },
+      input: {
+        endAdornment: <InputAdornment position="end">€</InputAdornment>,
+      },
+    },
+  });
 
   const [disciplineOptions, setDisciplineOptions] = useState<
     DisciplineOption[]
@@ -116,6 +138,9 @@ export default function NewEventPage() {
     setDisciplines(newDisciplines);
     setDisciplineCategories(newDisciplineCategories);
     setDisciplineOptions(newDisciplineOptions);
+    if (item === selectedDisciplineForCategory) {
+      setSelectedDisciplineForCategory("");
+    }
   };
 
   const createEvent = eventsHooks.useCreateEvent();
@@ -211,7 +236,28 @@ export default function NewEventPage() {
     }
   }, [predifinedDate, t]);
 
+  // Only events that take registrations directly have their own price
+  const showEventPrice =
+    watch("has_registrations") &&
+    !watch("has_categories") &&
+    disciplines.length === 0;
+
   const onSubmit = async (data: any) => {
+    // A discipline or price typed but not added with "+" would be lost
+    if (discipline !== "" || disciplineFee !== "") {
+      callNotiStack(
+        enqueueSnackbar,
+        t("events.form.disciplineNotAdded"),
+        "warning",
+        5000,
+      );
+      return;
+    }
+
+    // The event price only applies while its field is shown
+    const fee = showEventPrice ? parsePrice(eventFee) : "0";
+    if (fee === null) return;
+
     setLoading(true);
     const formData = {
       name: data.name,
@@ -229,6 +275,7 @@ export default function NewEventPage() {
       encounter_type: data.encounter_type,
       has_registrations: data.has_registrations,
       has_categories: data.has_categories,
+      fee,
     };
 
     const eventResponse = await createEvent.mutateAsync(formData, {
@@ -314,6 +361,7 @@ export default function NewEventPage() {
               name: discipline,
               is_coach: options?.is_coach,
               is_team: options?.is_team,
+              fee: options?.fee,
             },
           },
           {
@@ -328,22 +376,31 @@ export default function NewEventPage() {
       }),
     );
 
-    disciplineResponses.forEach((discipline) => {
-      const findDiscipline = disciplineCategories.find(
-        (item: any) => item.discipline === discipline.name,
-      );
-      const data = {
-        disciplineId: String(discipline.id),
-        data: { category_ids: findDiscipline.categories },
-      };
-      addDisciplineCategory.mutate(data, {
-        onSuccess: () => {
-          navigate("/events/");
-          queryClient.refetchQueries({ queryKey: ["events"] });
+    // Coaches, and events without categories, have nothing to attach
+    const withCategories = disciplineResponses
+      .map((discipline) => ({
+        id: String(discipline.id),
+        categories: getCategoryIds(discipline.name),
+      }))
+      .filter((discipline) => discipline.categories.length > 0);
+
+    const finish = () => {
+      navigate("/events/");
+      queryClient.refetchQueries({ queryKey: ["events"] });
+    };
+
+    if (withCategories.length === 0) finish();
+
+    withCategories.forEach((discipline) => {
+      addDisciplineCategory.mutate(
+        {
+          disciplineId: discipline.id,
+          data: { category_ids: discipline.categories as any },
         },
-      });
-      setLoading(false);
+        { onSuccess: finish },
+      );
     });
+    setLoading(false);
   };
 
   const hasTegistrations = watch("has_registrations");
@@ -353,6 +410,85 @@ export default function NewEventPage() {
       setExpanded(true);
     }
   }, [hasTegistrations]);
+
+  const handleAddDiscipline = () => {
+    if (discipline === "") {
+      setDisciplineWarning(true);
+      return;
+    }
+
+    // prices and options are looked up by name
+    if (disciplines.includes(discipline)) {
+      callNotiStack(
+        enqueueSnackbar,
+        t("events.form.disciplineDuplicate"),
+        "warning",
+        5000,
+      );
+      return;
+    }
+
+    const fee = parsePrice(disciplineFee);
+    if (fee === null) return;
+
+    const isCoach = getValues("is_coach");
+    const isTeam = getValues("is_team");
+
+    setDisciplines((prev) => [...prev, discipline]);
+
+    setDisciplineOptions((prev) => [
+      ...prev,
+      {
+        discipline,
+        is_coach: isCoach,
+        is_team: isTeam,
+        fee,
+      },
+    ]);
+
+    // Now it's safe to reset
+    setValue("is_coach", false);
+    setValue("is_team", false);
+    setDiscipline("");
+    setDisciplineFee("");
+  };
+
+  const disciplineSwitches = [
+    {
+      name: "is_coach" as const,
+      label: t("events.form.coaches"),
+      help: t("events.form.coachDisciplineHelp"),
+      enabled: t("events.form.coachOnly"),
+    },
+    {
+      name: "is_team" as const,
+      label: t("events.form.teams"),
+      help: t("events.form.teamDisciplineHelp"),
+      enabled: t("events.form.teamsOnly"),
+    },
+  ];
+
+  // Enter anywhere in the new discipline column adds it, instead of submitting the event
+  const handleDisciplineKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    event.stopPropagation();
+    handleAddDiscipline();
+  };
+
+  const categoryDisciplines = disciplines.filter(
+    (name) => name.toLowerCase() !== "treinadores",
+  );
+
+  const getCategoryIds = (name: string): string[] =>
+    disciplineCategories.find((item: any) => item.discipline === name)
+      ?.categories ?? [];
+
+  const handleSelectDiscipline = (name: string) => {
+    setSelectedDisciplineForCategory(name);
+    const options = disciplineOptions.find((item) => item.discipline === name);
+    setIsTeam(Boolean(options?.is_team));
+  };
 
   const columnMaping = [
     { key: "name", label: t("events.categories.name") },
@@ -386,174 +522,192 @@ export default function NewEventPage() {
   return (
     <>
       <PageInfoCard
-        description={
-          <>
-            {t("events.form.description")}
-          </>
-        }
+        description={<>{t("events.form.description")}</>}
         title={t("events.form.title")}
       ></PageInfoCard>
       <Grid container spacing={2} mx={{ xs: 1, sm: 2, md: 4 }}>
         <FormCard title={t("events.form.typeSection")}>
-          <Grid container p={2} spacing={3}>
+          <Grid container spacing={3} size={12} p={2} alignItems="stretch">
             <Grid size={{ xs: 12, md: 6 }}>
-              <Controller
-                name="encounter_type"
-                control={eventMetadataControl}
-                render={({ field }) => (
-                  <TextField
-                    color="warning"
-                    variant={"outlined"}
-                    label={t("events.form.encounterType")}
-                    sx={{
-                      "& .MuiSelect-icon": {
-                        left: "auto",
-                        right: 40, // move arrow to the left
-                      },
-                      // "& .MuiSelect-select": {
-                      //   paddingLeft: "40px", // avoid text overlapping the icon
-                      // },
-                      "& .MuiInputBase-root.Mui-disabled": {
-                        cursor: "not-allowed",
-                      },
-                      "& .MuiSelect-select.Mui-disabled": {
-                        cursor: "not-allowed",
-                        display: "flex",
-                        alignItems: "center",
-                      },
-                      "& .MuiSelect-select:empty.Mui-disabled::before": {
-                        cursor: "not-allowed",
-                      },
-                      "& .Mui-disabled": {
-                        pointerEvents: "auto",
-                      },
-                    }}
-                    fullWidth
-                    select
-                    // disabled={!isEnabled}
-                    required
-                    slotProps={{
-                      input: {
-                        endAdornment: (
-                          <InputAdornment position="end">
-                            <IconButton
-                              disabled={watch("encounter_type") === ""}
-                              onClick={() => setValue("encounter_type", "")}
-                              edge="end"
-                              aria-label={t("events.form.clearField", {
-                                field: t("events.form.encounterType"),
-                              })}
-                            >
-                              <Clear
-                                color={
-                                  watch("encounter_type") === ""
-                                    ? "disabled"
-                                    : "error"
-                                }
-                              ></Clear>
-                            </IconButton>
-                          </InputAdornment>
-                        ),
-                      },
-                    }}
-                    {...field}
-                    onChange={(e) => {
-                      field.onChange(e);
-                    }}
-                    error={!!errors.encounter_type}
-                  >
-                    <MenuItem sx={{ color: "lightgrey" }} value="None">
-                      {t("events.form.noSelection")}
-                    </MenuItem>
-                    {EncounterOptions.map((item, index) => (
-                      <MenuItem key={index} value={item.value}>
-                        {t(`events.types.${item.value}`)}
+              <Stack spacing={3} px={2}>
+                <Box>
+                  <Typography variant="subtitle1" fontWeight="bold">
+                    {t("events.form.encounterType")}
+                  </Typography>
+                  <Typography variant="body2" color="textSecondary">
+                    {t("events.form.encounterTypeHint")}
+                  </Typography>
+                </Box>
+                <Controller
+                  name="encounter_type"
+                  control={eventMetadataControl}
+                  render={({ field }) => (
+                    <TextField
+                      color="warning"
+                      variant={"outlined"}
+                      label={t("events.form.encounterType")}
+                      sx={{
+                        "& .MuiSelect-icon": {
+                          left: "auto",
+                          right: 40, // move arrow to the left
+                        },
+                        // "& .MuiSelect-select": {
+                        //   paddingLeft: "40px", // avoid text overlapping the icon
+                        // },
+                        "& .MuiInputBase-root.Mui-disabled": {
+                          cursor: "not-allowed",
+                        },
+                        "& .MuiSelect-select.Mui-disabled": {
+                          cursor: "not-allowed",
+                          display: "flex",
+                          alignItems: "center",
+                        },
+                        "& .MuiSelect-select:empty.Mui-disabled::before": {
+                          cursor: "not-allowed",
+                        },
+                        "& .Mui-disabled": {
+                          pointerEvents: "auto",
+                        },
+                      }}
+                      fullWidth
+                      select
+                      // disabled={!isEnabled}
+                      required
+                      slotProps={{
+                        input: {
+                          endAdornment: (
+                            <InputAdornment position="end">
+                              <IconButton
+                                disabled={watch("encounter_type") === ""}
+                                onClick={() => setValue("encounter_type", "")}
+                                edge="end"
+                                aria-label={t("events.form.clearField", {
+                                  field: t("events.form.encounterType"),
+                                })}
+                              >
+                                <Clear
+                                  color={
+                                    watch("encounter_type") === ""
+                                      ? "disabled"
+                                      : "error"
+                                  }
+                                ></Clear>
+                              </IconButton>
+                            </InputAdornment>
+                          ),
+                        },
+                      }}
+                      {...field}
+                      onChange={(e) => {
+                        field.onChange(e);
+                      }}
+                      error={!!errors.encounter_type}
+                    >
+                      <MenuItem sx={{ color: "lightgrey" }} value="None">
+                        {t("events.form.noSelection")}
                       </MenuItem>
-                    ))}
-                  </TextField>
-                )}
-              />
+                      {EncounterOptions.map((item, index) => (
+                        <MenuItem key={index} value={item.value}>
+                          {t(`events.types.${item.value}`)}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  )}
+                />
+              </Stack>
             </Grid>
-            <Grid container size={{ xs: 12, md: 6 }}>
-              <Controller
-                name="has_registrations"
-                control={eventMetadataControl}
-                render={({ field }) => (
-                  <FormControl
-                    component="fieldset"
-                    variant="standard"
-                    error={!!errors.has_registrations}
-                  >
-                    <FormLabel>
-                      {t("events.form.registrationsHelp")}
-                    </FormLabel>
-                    <Stack spacing={1}>
+
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 3,
+                  borderRadius: 3,
+                  bgcolor: "action.hover",
+                  height: "100%",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 3,
+                }}
+              >
+                <Typography variant="subtitle1" fontWeight="bold">
+                  {t("events.form.registrationOptions")}
+                </Typography>
+
+                <Stack divider={<Divider />} spacing={1.5}>
+                  <Controller
+                    name="has_registrations"
+                    control={eventMetadataControl}
+                    render={({ field }) => (
                       <FormControlLabel
                         labelPlacement="start"
+                        sx={{ m: 0, justifyContent: "space-between" }}
                         control={
                           <Switch
-                            sx={{ ml: 2 }}
                             {...field}
                             checked={field.value}
                             onChange={(e) => {
                               field.onChange(e.target.checked);
                               setExpanded((prev) => !prev);
                             }}
-                            name="has_registrations"
                           />
                         }
-                        label={t("events.form.registrations")}
-                        sx={{ justifyContent: "left" }}
+                        label={
+                          <Box pr={2}>
+                            <Typography variant="body2" fontWeight={600}>
+                              {t("events.form.registrations")}
+                            </Typography>
+                            <Typography variant="caption" color="textSecondary">
+                              {field.value
+                                ? t("events.form.registrationsDetails")
+                                : t("events.form.registrationsHelp")}
+                            </Typography>
+                          </Box>
+                        }
                       />
-                      {field.value && (
-                        <FormHelperText variant="filled" sx={{ fontSize: 12 }}>
-                          {t("events.form.registrationsDetails")}
-                        </FormHelperText>
-                      )}
-                    </Stack>
-                  </FormControl>
-                )}
-              />
-            </Grid>
-            <Grid container size={{ xs: 12, md: 6 }}>
-              <Controller
-                name="has_categories"
-                control={eventMetadataControl}
-                render={({ field }) => (
-                  <FormControl
-                    component="fieldset"
-                    variant="standard"
-                    error={!!errors.has_categories}
-                  >
-                    <FormLabel>
-                      {t("events.form.categoriesHelp")}
-                    </FormLabel>
-                    <Stack spacing={1}>
+                    )}
+                  />
+                  <Controller
+                    name="has_categories"
+                    control={eventMetadataControl}
+                    render={({ field }) => (
                       <FormControlLabel
                         labelPlacement="start"
+                        sx={{ m: 0, justifyContent: "space-between" }}
                         control={
                           <Switch
-                            sx={{ ml: 2 }}
                             {...field}
                             checked={field.value}
                             onChange={(e) => {
                               field.onChange(e.target.checked);
-                              if (e.target.checked) {
-                                setIsCategoriesExpanded(true);
-                              } else {
-                                setIsCategoriesExpanded(false);
-                              }
+                              setIsCategoriesExpanded(e.target.checked);
                             }}
-                            name="has_registrations"
                           />
                         }
-                        label={t("events.form.categories")}
-                        sx={{ justifyContent: "left" }}
+                        label={
+                          <Box pr={2}>
+                            <Typography variant="body2" fontWeight={600}>
+                              {t("events.form.categories")}
+                            </Typography>
+                            <Typography variant="caption" color="textSecondary">
+                              {t("events.form.categoriesHelp")}
+                            </Typography>
+                          </Box>
+                        }
                       />
-                    </Stack>
-                  </FormControl>
+                    )}
+                  />
+                </Stack>
+
+                {showEventPrice && (
+                  <TextField
+                    label={t("events.form.eventPrice")}
+                    {...priceFieldProps(eventFee)}
+                    onChange={(e) => setEventFee(e.target.value)}
+                    sx={{ bgcolor: "action.hover", borderRadius: 4, mt: 2 }}
+                  />
                 )}
-              />
+              </Paper>
             </Grid>
           </Grid>
         </FormCard>
@@ -1058,249 +1212,212 @@ export default function NewEventPage() {
           expanded={expanded}
           tooltipMessage={t("events.form.disciplinesTooltip")}
         >
-          <Grid size={{ xs: 12, md: 6 }} container spacing={2} p={2}>
-            <Grid
-              container
-              justifyContent="space-between"
-              alignItems="center"
-              size={12}
-              spacing={1}
-            >
-              <Grid container size={10}>
-                <TextField
-                  color="warning"
-                  variant={"outlined"}
-                  label={t("events.form.discipline")}
-                  fullWidth
-                  value={discipline}
-                  slotProps={{
-                    input: {
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            disabled={discipline === ""}
-                            onClick={() => setDiscipline("")}
-                            edge="end"
-                            aria-label={t("events.form.clearField", {
-                              field: t("events.form.discipline"),
-                            })}
-                          >
-                            <Clear
-                              color={discipline === "" ? "disabled" : "error"}
-                            ></Clear>
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                  onChange={(e) => {
-                    setDisciplineWarning(false);
-                    setDiscipline(e.target.value);
-                  }}
-                  error={disciplineWarning}
-                  helperText={
-                    disciplineWarning
-                      ? t("events.form.disciplineRequired")
-                      : null
-                  }
-                />
-                <FormHelperText variant="filled" sx={{ fontSize: 11, mx: 0 }}>
-                  {t("events.form.disciplineHelp")}
-                </FormHelperText>
-              </Grid>
-              <Grid container size={1}>
-                <Tooltip title={t("events.form.add")}>
-                  <span>
-                    <IconButton
-                      onClick={() => {
-                        if (discipline === "") {
-                          setDisciplineWarning(true);
-                          return;
-                        }
+          <Grid container spacing={3} size={12} p={2} alignItems="stretch">
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Grid
+                container
+                spacing={2}
+                p={2}
+                onKeyDown={handleDisciplineKeyDown}
+              >
+                <Box>
+                  <Typography variant="subtitle1" fontWeight="bold">
+                    {t("events.form.newDiscipline")}
+                  </Typography>
+                  <Typography variant="body2" color="textSecondary">
+                    {t("events.form.disciplineHelp")}
+                  </Typography>
+                </Box>
 
-                        const isCoach = getValues("is_coach");
-                        const isTeam = getValues("is_team");
-
-                        setDisciplines((prev) => [...prev, discipline]);
-
-                        setDisciplineOptions((prev) => [
-                          ...prev,
-                          {
-                            discipline,
-                            is_coach: isCoach,
-                            is_team: isTeam,
-                          },
-                        ]);
-
-                        // Now it's safe to reset
-                        setValue("is_coach", false);
-                        setValue("is_team", false);
-                        setDiscipline("");
+                <Grid container spacing={2}>
+                  <Grid size={12}>
+                    <TextField
+                      color="warning"
+                      variant={"outlined"}
+                      label={t("events.form.discipline")}
+                      fullWidth
+                      value={discipline}
+                      slotProps={{
+                        input: {
+                          endAdornment: (
+                            <InputAdornment position="end">
+                              <IconButton
+                                disabled={discipline === ""}
+                                onClick={() => setDiscipline("")}
+                                edge="end"
+                                aria-label={t("events.form.clearField", {
+                                  field: t("events.form.discipline"),
+                                })}
+                              >
+                                <Clear
+                                  color={
+                                    discipline === "" ? "disabled" : "error"
+                                  }
+                                ></Clear>
+                              </IconButton>
+                            </InputAdornment>
+                          ),
+                        },
                       }}
-                    >
-                      <Add color="success" />
-                    </IconButton>
-                  </span>
-                </Tooltip>
+                      onChange={(e) => {
+                        setDisciplineWarning(false);
+                        setDiscipline(e.target.value);
+                      }}
+                      error={disciplineWarning}
+                      helperText={
+                        disciplineWarning
+                          ? t("events.form.disciplineRequired")
+                          : null
+                      }
+                    />
+                  </Grid>
+                  <Grid size={12}>
+                    <TextField
+                      label={t("events.form.disciplinePrice")}
+                      {...priceFieldProps(disciplineFee)}
+                      onChange={(e) => setDisciplineFee(e.target.value)}
+                    />
+                  </Grid>
+                </Grid>
+
+                <Stack divider={<Divider />} spacing={1.5} width="100%" mt={2}>
+                  {disciplineSwitches.map((option) => (
+                    <Controller
+                      key={option.name}
+                      name={option.name}
+                      control={eventMetadataControl}
+                      render={({ field }) => (
+                        <FormControlLabel
+                          labelPlacement="start"
+                          sx={{ m: 0, justifyContent: "space-between" }}
+                          control={
+                            <Switch
+                              {...field}
+                              checked={field.value}
+                              onChange={(e) => {
+                                field.onChange(e.target.checked);
+                              }}
+                            />
+                          }
+                          label={
+                            <Box pr={2}>
+                              <Typography variant="body2" fontWeight={600}>
+                                {option.label}
+                              </Typography>
+                              <Typography
+                                variant="caption"
+                                color="textSecondary"
+                              >
+                                {field.value ? option.enabled : option.help}
+                              </Typography>
+                            </Box>
+                          }
+                        />
+                      )}
+                    />
+                  ))}
+                </Stack>
+                <Grid container justifyContent="flex-end" mt={1} size={12}>
+                  <Button
+                    variant="outlined"
+                    color="success"
+                    startIcon={<Add />}
+                    onClick={handleAddDiscipline}
+                  >
+                    {t("events.form.addDiscipline")}
+                  </Button>
+                </Grid>
               </Grid>
             </Grid>
-            <Grid container size={12}>
-              <Controller
-                name="is_coach"
-                control={eventMetadataControl}
-                render={({ field }) => (
-                  <FormControl
-                    component="fieldset"
-                    variant="standard"
-                    error={!!errors.is_coach}
-                  >
-                    <FormLabel sx={{ fontSize: 13 }}>
-                      {t("events.form.coachDisciplineHelp")}
-                    </FormLabel>
-                    <Stack spacing={1}>
-                      <FormControlLabel
-                        labelPlacement="start"
-                        control={
-                          <Switch
-                            sx={{ ml: 2 }}
-                            {...field}
-                            checked={field.value}
-                            onChange={(e) => {
-                              field.onChange(e.target.checked);
-                            }}
-                            name="is_coach"
-                          />
-                        }
-                        label={t("events.form.coaches")}
-                        sx={{ justifyContent: "left", marginLeft: 0 }}
-                      />
-                      {field.value && (
-                        <FormHelperText
-                          variant="filled"
-                          sx={{ fontSize: 12, marginLeft: "14px" }}
-                        >
-                          {t("events.form.coachOnly")}
-                        </FormHelperText>
-                      )}
-                    </Stack>
-                  </FormControl>
-                )}
-              />
-            </Grid>
-            <Grid container size={12}>
-              <Controller
-                name="is_team"
-                control={eventMetadataControl}
-                render={({ field }) => (
-                  <FormControl
-                    component="fieldset"
-                    variant="standard"
-                    error={!!errors.is_team}
-                  >
-                    <FormLabel sx={{ fontSize: 13 }}>
-                      {t("events.form.teamDisciplineHelp")}
-                    </FormLabel>
-                    <Stack spacing={1}>
-                      <FormControlLabel
-                        labelPlacement="start"
-                        control={
-                          <Switch
-                            sx={{ ml: 2 }}
-                            {...field}
-                            checked={field.value}
-                            onChange={(e) => {
-                              field.onChange(e.target.checked);
-                            }}
-                            name="is_team"
-                          />
-                        }
-                        label={t("events.form.teams")}
-                        sx={{ justifyContent: "left", marginLeft: 0 }}
-                      />
-                      {field.value && (
-                        <FormHelperText variant="filled" sx={{ fontSize: 12 }}>
-                          {t("events.form.teamsOnly")}
-                        </FormHelperText>
-                      )}
-                    </Stack>
-                  </FormControl>
-                )}
-              />
-            </Grid>
-          </Grid>
-          <Grid
-            container
-            size={{ xs: 12, md: 6 }}
-            textAlign={"center"}
-            justifyContent={"center"}
-          >
-            <Grid
-              container
-              m={2}
-              spacing={2}
-              p={2}
-              borderRadius={3}
-              bgcolor={"action.hover"}
-              size={12}
-            >
-              {disciplines.length === 0 ? (
-                <Typography variant="body2" p={3} color="textDisabled">
-                  {t("events.form.noDisciplines")}
+
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 3,
+                  borderRadius: 3,
+                  bgcolor: "action.hover",
+                  height: "100%",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 1.5,
+                }}
+              >
+                <Typography variant="subtitle1" fontWeight="bold">
+                  {t("events.form.addedDisciplines")} ({disciplines.length})
                 </Typography>
-              ) : (
-                <Grid container size={12}>
-                  {disciplines.map((discipline, index) => {
-                    const options = disciplineOptions.filter(
-                      (opt) => opt.discipline === discipline,
+
+                {disciplines.length === 0 ? (
+                  <Stack
+                    flex={1}
+                    alignItems="center"
+                    justifyContent="center"
+                    spacing={1}
+                    py={4}
+                    color="text.disabled"
+                    textAlign="center"
+                  >
+                    <SportsMartialArts fontSize="large" />
+                    <Typography variant="body2">
+                      {t("events.form.noDisciplines")}
+                    </Typography>
+                  </Stack>
+                ) : (
+                  disciplines.map((name) => {
+                    const options = disciplineOptions.find(
+                      (opt) => opt.discipline === name,
                     );
                     return (
-                      <Grid
-                        size={12}
-                        container
-                        key={index}
-                        alignItems="center"
-                        sx={{ border: 1, borderRadius: 3 }}
+                      <Paper
+                        key={name}
+                        variant="outlined"
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 2,
+                          px: 2,
+                          py: 1.5,
+                          borderRadius: 2,
+                        }}
                       >
-                        <ListItemButton disableTouchRipple>
-                          <ListItemIcon>
-                            <SportsMartialArts />
-                          </ListItemIcon>
-                          <ListItemText
-                            slotProps={{ primary: { fontSize: 14 } }}
-                            primary={discipline}
-                            secondary={
-                              <Stack direction="row" spacing={1} mt={0.5}>
-                                {options.map((opt, idx) => (
-                                  <Fragment key={idx}>
-                                    {opt.is_coach && (
-                                      <Chip
-                                        color="success"
-                                        size="small"
-                                        label={t("events.form.coaches")}
-                                      />
-                                    )}
-                                    {opt.is_team && (
-                                      <Chip
-                                        color="success"
-                                        size="small"
-                                        label={t("events.form.teams")}
-                                      />
-                                    )}
-                                  </Fragment>
-                                ))}
-                              </Stack>
-                            }
-                          />
-                        </ListItemButton>
-
-                        <IconButton onClick={() => handleRemove(discipline)}>
-                          <Delete color="error" />
-                        </IconButton>
-                      </Grid>
+                        <SportsMartialArts color="action" />
+                        <Box flex={1} minWidth={0}>
+                          <Typography fontWeight={600} noWrap>
+                            {name}
+                          </Typography>
+                          <Stack direction="row" spacing={1} mt={0.5}>
+                            {options?.is_coach && (
+                              <Chip
+                                color="success"
+                                size="small"
+                                label={t("events.form.coaches")}
+                              />
+                            )}
+                            {options?.is_team && (
+                              <Chip
+                                color="success"
+                                size="small"
+                                label={t("events.form.teams")}
+                              />
+                            )}
+                          </Stack>
+                        </Box>
+                        <Typography fontWeight="bold" whiteSpace="nowrap">
+                          {options?.fee.replace(".", ",")} €
+                        </Typography>
+                        <Tooltip title={t("events.form.removeDiscipline")}>
+                          <IconButton
+                            aria-label={t("events.form.removeDiscipline")}
+                            onClick={() => handleRemove(name)}
+                          >
+                            <Delete color="error" />
+                          </IconButton>
+                        </Tooltip>
+                      </Paper>
                     );
-                  })}
-                </Grid>
-              )}
+                  })
+                )}
+              </Paper>
             </Grid>
           </Grid>
         </FormAccordion>
@@ -1309,104 +1426,131 @@ export default function NewEventPage() {
           expanded={isCategoriesExpanded}
           tooltipMessage={t("events.form.categoriesTooltip")}
         >
-          <Grid
-            size={{ xs: 12, md: 3 }}
-            container
-            direction={"column"}
-            justifyContent={"flex-end"}
-          >
-            {disciplines.length === 0 ||
-            (disciplines.length === 1 &&
-              disciplines[0].toLowerCase() === "treinadores") ? (
-              <Grid m={1} mb={5} container size={12} justifyContent="center">
-                <Typography color="textDisabled">
-                  {t("events.form.addDisciplinesHint")}
-                </Typography>
-              </Grid>
-            ) : (
-              <List dense sx={{ mb: 2 }}>
-                {disciplines
-                  .filter(
-                    (discipline: string) =>
-                      discipline.toLowerCase() !== "treinadores",
-                  )
-                  .map((discipline, index) => (
-                    <ListItem key={index}>
-                      <ListItemButton
-                        selected={discipline === selectedDisciplineForCategory}
-                        onClick={() => {
-                          setSelectedDisciplineForCategory(discipline);
-                          const options = disciplineOptions.find(
-                            (item) => item.discipline === discipline,
-                          );
-                          if (options?.is_team) {
-                            setIsTeam(true);
-                          } else if (!options?.is_team) {
-                            setIsTeam(false);
-                          }
-                        }}
-                        sx={{ p: 1, pl: 3 }}
-                      >
-                        <ListItemIcon>
-                          <SportsMartialArts fontSize="large" />
-                        </ListItemIcon>
-                        {discipline}
-                      </ListItemButton>
-                    </ListItem>
-                  ))}
-              </List>
-            )}
-            <Grid container mx={2} justifyContent={"flex-end"}>
-              <Button
-                variant="contained"
-                size="small"
-                color="success"
-                onClick={handleCategoriesModalOpen}
-                startIcon={<Add />}
-                disabled={selectedDisciplineForCategory === ""}
+          <Grid container spacing={3} size={12} p={2} alignItems="stretch">
+            <Grid size={{ xs: 12, md: 4 }} p={2}>
+              <Stack spacing={2}>
+                <Box>
+                  <Typography variant="subtitle1" fontWeight="bold">
+                    {t("events.form.disciplines")}
+                  </Typography>
+                  <Typography variant="body2" color="textSecondary">
+                    {categoryDisciplines.length === 0
+                      ? t("events.form.addDisciplinesHint")
+                      : t("events.form.categoriesPick")}
+                  </Typography>
+                </Box>
+
+                {categoryDisciplines.map((name) => {
+                  const selected = name === selectedDisciplineForCategory;
+                  return (
+                    <ListItemButton
+                      key={name}
+                      selected={selected}
+                      onClick={() => handleSelectDiscipline(name)}
+                      sx={{
+                        flexGrow: 0,
+                        gap: 2,
+                        border: 1,
+                        borderRadius: 2,
+                        borderColor: selected ? "success.main" : "divider",
+                      }}
+                    >
+                      <SportsMartialArts
+                        color={selected ? "success" : "action"}
+                      />
+                      <Box minWidth={0}>
+                        <Typography fontWeight={600} noWrap>
+                          {name}
+                        </Typography>
+                        <Typography variant="caption" color="textSecondary">
+                          {t("events.form.categoryCount", {
+                            count: getCategoryIds(name).length,
+                          })}
+                        </Typography>
+                      </Box>
+                    </ListItemButton>
+                  );
+                })}
+
+                <Box display="flex" justifyContent="flex-end">
+                  <Button
+                    variant="outlined"
+                    color="success"
+                    startIcon={<Add />}
+                    onClick={handleCategoriesModalOpen}
+                    disabled={selectedDisciplineForCategory === ""}
+                  >
+                    {t("events.form.addCategories")}
+                  </Button>
+                </Box>
+              </Stack>
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 8 }}>
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 3,
+                  borderRadius: 3,
+                  bgcolor: "action.hover",
+                  height: "100%",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 1.5,
+                }}
               >
-                {t("events.form.add")}
-              </Button>
+                <Typography variant="subtitle1" fontWeight="bold">
+                  {selectedDisciplineForCategory === ""
+                    ? t("events.form.categoriesSection")
+                    : t("events.form.categoriesFor", {
+                        name: selectedDisciplineForCategory,
+                      })}
+                </Typography>
+
+                {isCategoriesLoading ? (
+                  <Box sx={{ display: "flex", justifyContent: "center" }}>
+                    <CircularProgress />
+                  </Box>
+                ) : selectedDisciplineForCategory === "" ? (
+                  <Stack
+                    flex={1}
+                    alignItems="center"
+                    justifyContent="center"
+                    spacing={1}
+                    py={4}
+                    color="text.disabled"
+                    textAlign="center"
+                  >
+                    <Category fontSize="large" />
+                    <Typography variant="body2">
+                      {t("events.form.selectDiscipline")}
+                    </Typography>
+                  </Stack>
+                ) : (
+                  <AllUseTable
+                    type="CategoriasReadOnly"
+                    data={categoryRows}
+                    count={categoryRows?.length ?? 0}
+                    columnsHeaders={columnMaping}
+                    actions
+                    selection={false}
+                    deletable
+                    page={page}
+                    setPage={setPage}
+                    pageSize={pageSize}
+                    setPageSize={setPageSize}
+                    userRole={userRole}
+                    selectedDisciplineForCategory={
+                      selectedDisciplineForCategory
+                    }
+                    setDisciplineCategories={setDisciplineCategories}
+                  ></AllUseTable>
+                )}
+              </Paper>
             </Grid>
           </Grid>
-          <Grid size={{ xs: 12, md: 9 }}>
-            {isCategoriesLoading ? (
-              <Box sx={{ display: "flex", justifyContent: "center" }}>
-                <CircularProgress />
-              </Box>
-            ) : selectedDisciplineForCategory === "" ? (
-              <Grid container size={12} justifyContent="center">
-                <Typography variant="body2" mt={5} color="textDisabled">
-                  {t("events.form.selectDiscipline")}
-                </Typography>
-              </Grid>
-            ) : (
-              <AllUseTable
-                type="CategoriasReadOnly"
-                data={categoryRows}
-                count={categoryRows?.length ?? 0}
-                columnsHeaders={columnMaping}
-                actions
-                selection={false}
-                deletable
-                page={page}
-                setPage={setPage}
-                pageSize={pageSize}
-                setPageSize={setPageSize}
-                userRole={userRole}
-                selectedDisciplineForCategory={selectedDisciplineForCategory}
-                setDisciplineCategories={setDisciplineCategories}
-              ></AllUseTable>
-            )}
-          </Grid>
         </FormAccordion>
-        <Grid
-          mt={2}
-          justifyContent="flex-end"
-          spacing={2}
-          container
-          size={12}
-        >
+        <Grid mt={2} justifyContent="flex-end" spacing={2} container size={12}>
           <Button
             id="add_event_button"
             variant="contained"

@@ -31,6 +31,7 @@ import {
 } from "@mui/icons-material";
 import AllUseTable from "../Table/AllUseTable";
 import { useAuth } from "../../access/GlobalAuthProvider";
+import { Trans, useTranslation } from "react-i18next";
 
 export default function ReGenBracketDrawModal(
   props: Readonly<{
@@ -41,6 +42,7 @@ export default function ReGenBracketDrawModal(
     setError: any;
   }>,
 ) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const {
     control,
@@ -169,20 +171,20 @@ export default function ReGenBracketDrawModal(
   }, [singleDisciplinesData, props.bracketInfo]);
 
   const membersColumnMapping = [
-    { key: "full_name", label: "Nome" },
-    { key: "gender", label: "Género" },
-    { key: "username", label: "Clube" },
-    { key: "age", label: "Idade" },
-    { key: "weight", label: "Peso" },
-  ];
+    { key: "full_name", label: "draw.columns.name" },
+    { key: "gender", label: "draw.columns.gender" },
+    { key: "username", label: "draw.columns.club" },
+    { key: "age", label: "draw.columns.age" },
+    { key: "weight", label: "draw.columns.weight" },
+  ].map((column) => ({ ...column, label: t(column.label) }));
 
   const teamsColumnMapping = [
-    { key: "athlete1", label: "Atleta 1" },
-    { key: "athlete2", label: "Atleta 2" },
-    { key: "athlete3", label: "Atleta 3" },
-    { key: "gender", label: "Género" },
-    { key: "club", label: "Clube" },
-  ];
+    { key: "athlete1", label: "draw.columns.athlete1" },
+    { key: "athlete2", label: "draw.columns.athlete2" },
+    { key: "athlete3", label: "draw.columns.athlete3" },
+    { key: "gender", label: "draw.columns.gender" },
+    { key: "club", label: "draw.columns.club" },
+  ].map((column) => ({ ...column, label: t(column.label) }));
 
   const generateBracketDraw = drawsHooks.useGenerateBracketDraw();
 
@@ -207,7 +209,7 @@ export default function ReGenBracketDrawModal(
           props.handleClose();
           props.setValue("bracket", "");
           props.setError("bracket", {
-            message: "Selecione o Escalão novamente.",
+            message: t("draw.regen.reselect"),
           });
         },
       },
@@ -223,16 +225,16 @@ export default function ReGenBracketDrawModal(
         setIsRemoveAthletesSectionOpen(false);
         props.handleClose();
       }}
-      title={`Gerar novo Sorteio para ${props.bracketInfo?.name}`}
+      title={t("draw.regen.title", { name: props.bracketInfo?.name })}
       subheader={
         isAddAthletesSectionOpen
           ? props.bracketInfo?.is_team
-            ? "Adicionar novas Equipas"
-            : "Adicionar novos Atletas"
+            ? t("draw.regen.addNewTeams")
+            : t("draw.regen.addNewAthletes")
           : isRemoveAthletesSectionOpen
             ? props.bracketInfo?.is_team
-              ? "Remover Equipas"
-              : "Remover Atletas"
+              ? t("draw.regen.removeTeams")
+              : t("draw.regen.removeAthletes")
             : undefined
       }
       onSubmit={handleSubmit(onSubmit)}
@@ -241,13 +243,10 @@ export default function ReGenBracketDrawModal(
       {!isAddAthletesSectionOpen && !isRemoveAthletesSectionOpen ? (
         <Grid>
           <Typography px={2} pb={2} variant="body1">
-            Em caso de problemas encontrados no sorteio, ou excesso de faltas de
-            comparência por parte dos atletas, poderá gerar um novo sorteio. Em
-            caso de faltas de Atletas, deve remover os mesmos na tabela, após
-            clicar no botão correspondente. Da mesma forma, no caso de mudança
-            de escalão por parte de certos Atletas, tem também a opção de
-            adicionar. No caso de formatos <strong>Misto</strong>, deverá
-            fornecer de novo a composição das finais.
+            <Trans
+              i18nKey="draw.regen.intro"
+              components={{ strong: <strong /> }}
+            />
           </Typography>
           <Grid mx={2} mt={2} container size={12}>
             <ListItem
@@ -255,8 +254,8 @@ export default function ReGenBracketDrawModal(
                 <Tooltip
                   title={
                     props.bracketInfo?.is_team
-                      ? "Remover Equipas"
-                      : "Remover Atletas"
+                      ? t("draw.regen.removeTeams")
+                      : t("draw.regen.removeAthletes")
                   }
                 >
                   <span>
@@ -284,14 +283,19 @@ export default function ReGenBracketDrawModal(
                 <ListItemText
                   primary={
                     props.bracketInfo?.is_team
-                      ? "Remover Equipas"
-                      : "Remover Atletas"
+                      ? t("draw.regen.removeTeams")
+                      : t("draw.regen.removeAthletes")
                   }
                   secondary={
                     selectedAthletesToRemove.length > 0 && (
                       <Chip
                         sx={{ mt: 1 }}
-                        label={`${selectedAthletesToRemove.length} ${props.bracketInfo?.is_team ? "Equipa(s) selecionada(s)" : "Atleta(s) selecionado(s)"}`}
+                        label={t(
+                          props.bracketInfo?.is_team
+                            ? "draw.regen.selectedTeams"
+                            : "draw.regen.selectedAthletes",
+                          { count: selectedAthletesToRemove.length },
+                        )}
                       ></Chip>
                     )
                   }
@@ -305,8 +309,8 @@ export default function ReGenBracketDrawModal(
                 <Tooltip
                   title={
                     props.bracketInfo?.is_team
-                      ? "Adicionar Equipas"
-                      : "Adicionar Atletas"
+                      ? t("draw.regen.addTeams")
+                      : t("draw.regen.addAthletes")
                   }
                 >
                   <span>
@@ -334,14 +338,19 @@ export default function ReGenBracketDrawModal(
                 <ListItemText
                   primary={
                     props.bracketInfo?.is_team
-                      ? "Adicionar Equipas"
-                      : "Adicionar Atletas"
+                      ? t("draw.regen.addTeams")
+                      : t("draw.regen.addAthletes")
                   }
                   secondary={
                     selectedAthletesToAdd.length > 0 && (
                       <Chip
                         sx={{ mt: 1 }}
-                        label={`${selectedAthletesToAdd.length} ${props.bracketInfo?.is_team ? "Equipa(s) selecionada(s)" : "Atleta(s) selecionado(s)"}`}
+                        label={t(
+                          props.bracketInfo?.is_team
+                            ? "draw.regen.selectedTeams"
+                            : "draw.regen.selectedAthletes",
+                          { count: selectedAthletesToAdd.length },
+                        )}
                       ></Chip>
                     )
                   }
@@ -361,7 +370,7 @@ export default function ReGenBracketDrawModal(
                   type="number"
                   fullWidth
                   disabled={props.bracketInfo?.draw_type !== "Misto"}
-                  label="Número de Atletas na final"
+                  label={t("draw.regen.finalsSize")}
                   slotProps={{
                     input: {
                       inputProps: {
@@ -408,8 +417,7 @@ export default function ReGenBracketDrawModal(
               render={({ field }) => (
                 <FormControl component="fieldset" variant="standard">
                   <FormLabel sx={{ mb: 1 }}>
-                    Selecione este campo para otimizar a separação de Membros do
-                    mesmo Clube.
+                    {t("draw.splitClubsHelp")}
                   </FormLabel>
                   <Stack spacing={1}>
                     <FormControlLabel
@@ -425,7 +433,7 @@ export default function ReGenBracketDrawModal(
                           name="splitClubs"
                         />
                       }
-                      label="Dividir Clubes"
+                      label={t("draw.splitClubs")}
                       sx={{ justifyContent: "left", marginLeft: 0 }}
                     />
                     {!!errors.splitClubs && (
@@ -445,8 +453,7 @@ export default function ReGenBracketDrawModal(
               render={({ field }) => (
                 <FormControl component="fieldset" variant="standard">
                   <FormLabel sx={{ mb: 1 }}>
-                    Selecione este campo para otimizar a separação de Membros
-                    favoritos (vencedores de provas anteriores).
+                    {t("draw.splitFavouritesHelp")}
                   </FormLabel>
                   <Stack spacing={1}>
                     <FormControlLabel
@@ -462,7 +469,7 @@ export default function ReGenBracketDrawModal(
                           name="splitFavourites"
                         />
                       }
-                      label="Dividir Favoritos"
+                      label={t("draw.splitFavourites")}
                       sx={{ justifyContent: "left", marginLeft: 0 }}
                     />
                     {!!errors.splitFavourites && (
@@ -476,10 +483,7 @@ export default function ReGenBracketDrawModal(
             />
           </Grid>
           <FormHelperText sx={{ pl: 2, pr: 3, mt: 5, fontSize: 12 }}>
-            Será feita a validação da possibilidade dos Atletas selecionados
-            serem adicionados a este Escalão. Em caso positivo, o sorteio será
-            gerado, e deverá abrir o novo Escalão com o nome escolhido acima.
-            Isto irá remover o Escalão selecionado.
+            {t("draw.regen.note")}
           </FormHelperText>
         </Grid>
       ) : isRemoveAthletesSectionOpen ? (
@@ -491,7 +495,7 @@ export default function ReGenBracketDrawModal(
             justifyContent={"center"}
             size={1}
           >
-            <Tooltip title="Voltar atrás">
+            <Tooltip title={t("draw.regen.back")}>
               <span>
                 <IconButton
                   onClick={() => {
@@ -545,7 +549,7 @@ export default function ReGenBracketDrawModal(
             justifyContent={"center"}
             size={1}
           >
-            <Tooltip title="Voltar atrás">
+            <Tooltip title={t("draw.regen.back")}>
               <span>
                 <IconButton
                   onClick={() => {

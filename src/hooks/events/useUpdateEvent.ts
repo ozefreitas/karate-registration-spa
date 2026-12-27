@@ -1,10 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
+import { useTranslation } from "react-i18next";
 import { EventsService } from "../../openapi";
 import { apiClient } from "../../api/apiClient";
 import { callNotiStack } from "../../utils/utils";
 
 export const useUpdateEventData = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
@@ -14,7 +16,7 @@ export const useUpdateEventData = () => {
     onSuccess: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Evento atualizado com sucesso!",
+        t("events.messages.updated"),
         "success",
         5000,
       );
@@ -26,7 +28,7 @@ export const useUpdateEventData = () => {
     onError: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Ocorreu um erro! Tente novamente.",
+        t("events.messages.error"),
         "error",
         3000,
       );
@@ -35,6 +37,7 @@ export const useUpdateEventData = () => {
 };
 
 export const usePatchEventData = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
@@ -44,7 +47,7 @@ export const usePatchEventData = () => {
     onSuccess: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Evento atualizado com sucesso!",
+        t("events.messages.updated"),
         "success",
       );
       queryClient.invalidateQueries({ queryKey: ["events"] });
@@ -55,7 +58,7 @@ export const usePatchEventData = () => {
     onError: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Ocorreu um erro! Tente novamente.",
+        t("events.messages.error"),
         "error",
         3000,
       );
@@ -64,6 +67,7 @@ export const usePatchEventData = () => {
 };
 
 export const useUploadEventFile = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
   const queryClient = useQueryClient();
 
@@ -79,7 +83,7 @@ export const useUploadEventFile = () => {
     onSuccess: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Ficheiro do Evento atualizado com sucesso!",
+        t("events.messages.fileUpdated"),
         "success",
       );
       queryClient.invalidateQueries({ queryKey: ["events"] });
@@ -90,7 +94,7 @@ export const useUploadEventFile = () => {
     onError: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Não foi possível enviar o ficheiro. Tente novamente.",
+        t("events.messages.fileError"),
         "error",
         3000,
       );

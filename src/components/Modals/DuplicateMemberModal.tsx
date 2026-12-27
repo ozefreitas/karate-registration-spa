@@ -83,7 +83,7 @@ export default function DuplicateMemberModal(
           </Typography>
           <Chip
             label={targetMemberLabel}
-            color="primary"
+            color={targetMemberType === "student" ? "primary" : "secondary"}
             variant="outlined"
             sx={{ fontWeight: 700 }}
           />

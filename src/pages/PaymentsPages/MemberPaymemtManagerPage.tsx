@@ -148,7 +148,7 @@ export default function MemberPaymemtManagerPage(
   }, [currentSettingData]);
 
   return (
-    <Grid container spacing={2}>
+    <Grid container spacing={2} m={{ xs: 1, sm: 2, md: 4 }}>
       <FormAccordion
         expanded={isExpanded}
         onChange={handleIsExpandedOpen}

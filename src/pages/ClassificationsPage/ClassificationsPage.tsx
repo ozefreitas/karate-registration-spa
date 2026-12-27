@@ -19,11 +19,13 @@ import {
 } from "@mui/icons-material";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { eventsHooks } from "../../hooks";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 
 export default function ClassificationsPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [page, setPage] = useState<number>(1);
   const pageSize = 10;
 
@@ -49,15 +51,12 @@ export default function ClassificationsPage() {
       <PageInfoCard
         description={
           <>
-            Aqui poderá consultar todas as classificações dos eventos
-            (competições) realizadas até à data.
+            {t("classifications.list.description")}
             <p></p>
-            Consultando cada prova, poderá abrir as classificações de cada
-            escalão. Lá dentro, os perfis de cada medalhado pode também ser
-            aberto.
+            {t("classifications.list.descriptionDetails")}
           </>
         }
-        title="Classificações"
+        title={t("classifications.list.title")}
       ></PageInfoCard>
 
       <Box sx={{ mx: { xs: 2, sm: 4 }, mt: { xs: 2, sm: 4 } }}>
@@ -94,10 +93,10 @@ export default function ClassificationsPage() {
             >
               <Box>
                 <Typography variant="h6" fontWeight={700}>
-                  Não foi possível carregar as classificações
+                  {t("classifications.list.loadError")}
                 </Typography>
                 <Typography color="text.secondary">
-                  Tente novamente dentro de momentos.
+                  {t("classifications.list.loadErrorDescription")}
                 </Typography>
               </Box>
               <Button
@@ -106,7 +105,7 @@ export default function ClassificationsPage() {
                 onClick={() => refetch()}
                 sx={{ alignSelf: { xs: "flex-start", sm: "center" } }}
               >
-                Tentar novamente
+                {t("classifications.list.retry")}
               </Button>
             </CardContent>
           </Card>
@@ -127,10 +126,10 @@ export default function ClassificationsPage() {
             >
               <EmojiEvents sx={{ fontSize: 42, color: "text.disabled" }} />
               <Typography variant="h6" fontWeight={700}>
-                Ainda não há classificações
+                {t("classifications.list.empty")}
               </Typography>
               <Typography color="text.secondary">
-                Os eventos com resultados publicados aparecerão aqui.
+                {t("classifications.list.emptyDescription")}
               </Typography>
             </CardContent>
           </Card>
@@ -222,7 +221,7 @@ export default function ClassificationsPage() {
                               boxShadow: "none",
                             }}
                           >
-                            Ver classificações
+                            {t("classifications.list.view")}
                           </Button>
                         </Grid>
                       </Grid>

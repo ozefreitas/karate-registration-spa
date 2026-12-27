@@ -1,32 +1,19 @@
-import { CloudUpload, Delete, InsertDriveFile } from "@mui/icons-material";
+import { Delete, InsertDriveFile } from "@mui/icons-material";
 import {
   Box,
-  Button,
   Grid,
   IconButton,
   Stack,
   TextField,
   Typography,
-  styled,
 } from "@mui/material";
 import { useState } from "react";
 import { membersHooks } from "../../hooks";
 import { RequestTypeEnum } from "../../openapi";
 import { ColoredIconBox } from "../icon-utils/boxes";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
+import FileDropzone from "../General/FileDropzone";
 import { useTranslation } from "react-i18next";
-
-const VisuallyHiddenInput = styled("input")({
-  clip: "rect(0 0 0 0)",
-  clipPath: "inset(50%)",
-  height: 1,
-  overflow: "hidden",
-  position: "absolute",
-  bottom: 0,
-  left: 0,
-  whiteSpace: "nowrap",
-  width: 1,
-});
 
 export default function RequestModal(
   props: Readonly<{
@@ -139,23 +126,7 @@ export default function RequestModal(
                 </IconButton>
               </Box>
             ) : (
-              <Button
-                component="label"
-                variant="outlined"
-                startIcon={<CloudUpload />}
-                sx={{ alignSelf: "flex-start" }}
-              >
-                {t("members.requests.chooseFile")}
-                <VisuallyHiddenInput
-                  type="file"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (file) {
-                      setSelectedFile(file);
-                    }
-                  }}
-                />
-              </Button>
+              <FileDropzone onFileSelect={setSelectedFile} />
             )}
             <Typography color="text.secondary">
               {t("members.requests.additionalProposalInfo")}

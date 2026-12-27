@@ -9,17 +9,18 @@ import {
   AccordionSummary,
 } from "@mui/material";
 import { Link } from "react-router-dom";
+import { Trans, useTranslation } from "react-i18next";
 import { ExpandMore } from "@mui/icons-material";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 
 export default function HelpPage() {
+  const { t } = useTranslation();
+
   return (
     <div>
       <PageInfoCard
-        description="Nesta página pode encontrar todas as informações e ajudas que irá
-          necessitar para o preenchimento dos formulários e navegação nesta
-          plataforma."
-        title="Ajuda"
+        description={t("help.description")}
+        title={t("help.title")}
       ></PageInfoCard>
 
       <Grid container size={12}>
@@ -27,7 +28,7 @@ export default function HelpPage() {
           <Grid size={12}>
             <Card sx={{ m: 2 }}>
               <CardHeader
-                title={"Criação de Conta e Login"}
+                title={t("help.account.title")}
                 sx={{
                   "& .MuiCardHeader-title": {
                     fontWeight: "bold",
@@ -35,22 +36,16 @@ export default function HelpPage() {
                 }}
               ></CardHeader>
               <CardContent>
-                Quando não tiver nenhuma sessão iniciada, irão aparecer no canto
-                superior esquerdo dois botões: Login e Pedir Conta. Use Login
-                para entrar na sua conta e Pedir Conta caso ainda não possua
-                uma. <br />
-                Quando cria uma conta, terá de escolher um nome de utilizador
-                pré-definido, este nome irá remeter para o nome do Clube e
-                utilizado nas provas.
-                <br />O Login deverá sempre ser efetuado com este exato
-                username!
+                {t("help.account.buttons")} <br />
+                {t("help.account.username")}
+                <br />{t("help.account.loginNote")}
               </CardContent>
             </Card>
           </Grid>
           <Grid size={12}>
             <Card sx={{ m: 2 }}>
               <CardHeader
-                title={"Membros"}
+                title={t("help.members.title")}
                 sx={{
                   "& .MuiCardHeader-title": {
                     fontWeight: "bold",
@@ -58,27 +53,18 @@ export default function HelpPage() {
                 }}
               ></CardHeader>
               <CardContent>
-                Os Membros servem como referência para todos as provas a
-                realizar, ou seja, serão a partir destes que terão de selecionar
-                para cada prova. Membros por si só (na página de Membros) NÂO
-                SERVEM COMO INSCRIÇÃO EM QUALQUER PROVA!<p></p>
+                {t("help.members.intro")}<p></p>
                 <Accordion sx={{ m: 1 }}>
                   <AccordionSummary expandIcon={<ExpandMore />}>
                     <Typography
                       sx={{ fontSize: 14, fontWeight: "bold" }}
                       component="span"
                     >
-                      Formulário de registo de Atleta
+                      {t("help.members.formTitle")}
                     </Typography>
                   </AccordionSummary>
                   <AccordionDetails>
-                    Este formulário contém um número de campos necessários para
-                    identificar um Atleta. Os campos obrigatórios estão marcados
-                    com "*". Pode consultar regras mais específicas na própria{" "}
-                    <Link to={"/members/new_member/"}>página</Link>. Registar
-                    Membros não tem nenhuma data nem periodo definidos, pelo que
-                    pode (e deve) fazê-lo muito antes e fora do periodo de
-                    inscrições em provas.
+                    <Trans i18nKey="help.members.form" components={{ formPage: <Link to="/members/new_member/" /> }} />
                   </AccordionDetails>
                 </Accordion>
                 <Accordion sx={{ m: 1 }}>
@@ -87,14 +73,11 @@ export default function HelpPage() {
                       sx={{ fontSize: 14, fontWeight: "bold" }}
                       component="span"
                     >
-                      Página de todos os Membros
+                      {t("help.members.listTitle")}
                     </Typography>
                   </AccordionSummary>
                   <AccordionDetails>
-                    Ná página de Membros poderá consultar uma tabela simples com
-                    a informação mais importante de cada membro por linha. Tem
-                    também um botão para adicionar um novo Atleta, e que o irá
-                    levar para o formulário.
+                    {t("help.members.list")}
                   </AccordionDetails>
                 </Accordion>
                 <Accordion sx={{ m: 1 }}>
@@ -103,13 +86,11 @@ export default function HelpPage() {
                       sx={{ fontSize: 14, fontWeight: "bold" }}
                       component="span"
                     >
-                      Perfil do Atleta
+                      {t("help.members.profileTitle")}
                     </Typography>
                   </AccordionSummary>
                   <AccordionDetails>
-                    Cada Atleta terá uma página de perfil. Aqui poderá consultar
-                    toda a informação que inseriu (e mais alguma de interesse)
-                    aquando do preenchimento de cada formulário.
+                    {t("help.members.profile")}
                   </AccordionDetails>
                 </Accordion>
               </CardContent>
@@ -118,7 +99,7 @@ export default function HelpPage() {
           <Grid size={12}>
             <Card sx={{ m: 2 }}>
               <CardHeader
-                title={"Equipas"}
+                title={t("help.teams.title")}
                 sx={{
                   "& .MuiCardHeader-title": {
                     fontWeight: "bold",
@@ -126,24 +107,18 @@ export default function HelpPage() {
                 }}
               ></CardHeader>
               <CardContent>
-                As Equipas servem como referência para todos as provas a
-                realizar, ou seja, serão a partir destes que terão de selecionar
-                para cada prova. Equipas por si só (na página de Equipas) NÂO
-                SERVEM COMO INSCRIÇÃO EM QUALQUER PROVA!<p></p>
+                {t("help.teams.intro")}<p></p>
                 <Accordion sx={{ m: 1 }}>
                   <AccordionSummary expandIcon={<ExpandMore />}>
                     <Typography
                       sx={{ fontSize: 14, fontWeight: "bold" }}
                       component="span"
                     >
-                      Formulário de registo de Equipa
+                      {t("help.teams.formTitle")}
                     </Typography>
                   </AccordionSummary>
                   <AccordionDetails>
-                    Este formulário contém um número de campos necessários para
-                    identificar uma Equipa. Os campos obrigatórios estão
-                    marcados com "*". Pode consultar regras mais específicas na
-                    própria <Link to={"/teams/new_team/"}>página</Link>.
+                    <Trans i18nKey="help.teams.form" components={{ formPage: <Link to="/teams/new_team/" /> }} />
                   </AccordionDetails>
                 </Accordion>
                 <Accordion sx={{ m: 1 }}>
@@ -152,14 +127,11 @@ export default function HelpPage() {
                       sx={{ fontSize: 14, fontWeight: "bold" }}
                       component="span"
                     >
-                      Página de todas as Equipas
+                      {t("help.teams.listTitle")}
                     </Typography>
                   </AccordionSummary>
                   <AccordionDetails>
-                    Ná página de Equipas poderá consultar uma tabela simples com
-                    a informação mais importante de cada Equipa por linha. Tem
-                    também um botão para adicionar uma nova Equipa, e que o irá
-                    levar para o formulário.
+                    {t("help.teams.list")}
                   </AccordionDetails>
                 </Accordion>
                 <Accordion sx={{ m: 1 }}>
@@ -168,16 +140,11 @@ export default function HelpPage() {
                       sx={{ fontSize: 14, fontWeight: "bold" }}
                       component="span"
                     >
-                      Perfil da Equipa
+                      {t("help.teams.profileTitle")}
                     </Typography>
                   </AccordionSummary>
                   <AccordionDetails>
-                    Cada Equipa terá uma página de perfil. Aqui poderá consultar
-                    toda a informação que inseriu (e mais alguma de interesse)
-                    aquando do preenchimento de cada formulário. No caso das
-                    Equipas, aparecerá um cartão de resumo do Perfil de cada
-                    Atleta integrante dessa Equipa, no qual pode clicar para ver
-                    os detalhes completos.
+                    {t("help.teams.profile")}
                   </AccordionDetails>
                 </Accordion>
               </CardContent>
@@ -186,7 +153,7 @@ export default function HelpPage() {
           <Grid size={12}>
             <Card sx={{ m: 2 }}>
               <CardHeader
-                title={"Classificações"}
+                title={t("help.classifications.title")}
                 sx={{
                   "& .MuiCardHeader-title": {
                     fontWeight: "bold",
@@ -194,10 +161,7 @@ export default function HelpPage() {
                 }}
               ></CardHeader>
               <CardContent>
-                No final de cada competição será disponibilizado o quadro de
-                classificações nesta página. Apenas os lugares de pódio podem
-                ser consultados, contudo será disponibilizado um documento .PDF
-                com os resultados completos.
+                {t("help.classifications.text")}
               </CardContent>
             </Card>
           </Grid>
@@ -206,7 +170,7 @@ export default function HelpPage() {
           <Grid size={12}>
             <Card sx={{ m: 2 }}>
               <CardHeader
-                title={"Subscrição"}
+                title={t("help.subscription.title")}
                 sx={{
                   "& .MuiCardHeader-title": {
                     fontWeight: "bold",
@@ -214,28 +178,16 @@ export default function HelpPage() {
                 }}
               ></CardHeader>
               <CardContent>
-                A{" "}
-                <i>
-                  <strong>FightTech</strong>
-                </i>{" "}
-                funciona com um sistema de subscrição, ou seja, para ter acesso
-                a todas as funcionalidades, terá de pagar uma mensalidade.
-                Apenas funções básicas de inscrições em eventos estão
-                disponíveis em contas <i>free</i>, e estas com limitações.
+                <Trans i18nKey="help.subscription.intro" components={{ brand: <i />, name: <strong />, plan: <i /> }} />
                 <p></p>
-                Para mais informações sobre as possiblidades de pagamento, assim
-                como das funcionalidades desbloquaedas com os mesmos, consulte a
-                página de <Link to={"/pricing"}>Planos</Link>. <br /> Para
-                informações de como atualizar o seu plano de subscrição, deve
-                enviar um email para jpsfreitas12@gmail.com, com o assunto
-                "Regimes de subscrição" seguido do seu nome de utilizador.
+                <Trans i18nKey="help.subscription.plans" components={{ pricing: <Link to="/pricing" /> }} /> <br /> {t("help.subscription.upgrade")}
               </CardContent>
             </Card>
           </Grid>
           <Grid size={12}>
             <Card sx={{ m: 2 }}>
               <CardHeader
-                title={"Início"}
+                title={t("help.home.title")}
                 sx={{
                   "& .MuiCardHeader-title": {
                     fontWeight: "bold",
@@ -243,21 +195,19 @@ export default function HelpPage() {
                 }}
               ></CardHeader>
               <CardContent>
-                A página de Início é um ecrã de resumo onde pode ver informação
-                relevante à cerca das suas últimas ações, provas seguintes,
-                notificações ou classificações. <br />
-                As Notificações dividem-se em múltiplas tipologias:
+                {t("help.home.intro")} <br />
+                {t("help.home.notificationTypes")}
                 <ul>
-                  <li>Atleta Criado</li>
-                  <li>Avaliação de Evento</li>
-                  <li>Inscrições prestes a fechar</li>
-                  <li>Inscrições Encerradas</li>
-                  <li>Inscrições Abertas</li>
-                  <li>Classificações Disponíveis</li>
-                  <li>Mensagens Administrativas</li>
-                  <li>Definições de Sistema</li>
-                  <li>Pagamentos</li>
-                  <li>Perigo (necessitam de atenção imediata)</li>
+                  <li>{t("help.home.types.memberCreated")}</li>
+                  <li>{t("help.home.types.rateEvent")}</li>
+                  <li>{t("help.home.types.registrationsClosing")}</li>
+                  <li>{t("help.home.types.registrationsClosed")}</li>
+                  <li>{t("help.home.types.registrationsOpen")}</li>
+                  <li>{t("help.home.types.classificationsAvailable")}</li>
+                  <li>{t("help.home.types.administrative")}</li>
+                  <li>{t("help.home.types.system")}</li>
+                  <li>{t("help.home.types.payments")}</li>
+                  <li>{t("help.home.types.danger")}</li>
                 </ul>
               </CardContent>
             </Card>
@@ -265,7 +215,7 @@ export default function HelpPage() {
           <Grid size={12}>
             <Card sx={{ m: 2 }}>
               <CardHeader
-                title={"Inscrições"}
+                title={t("help.registrations.title")}
                 sx={{
                   "& .MuiCardHeader-title": {
                     fontWeight: "bold",
@@ -273,18 +223,14 @@ export default function HelpPage() {
                 }}
               ></CardHeader>
               <CardContent>
-                As inscrições deverão ser feitas para cada prova, de forma
-                independente. Pode inscrever Atletas e Equipas (para as
-                competições que o permitirem) a partir do cartão de cada prova.
-                As inscrições funcionam a partir da seleção de Atletas
-                previamente registados na página Membros.
+                {t("help.registrations.text")}
               </CardContent>
             </Card>
           </Grid>
           <Grid size={12}>
             <Card sx={{ m: 2 }}>
               <CardHeader
-                title={"Eventos"}
+                title={t("help.events.title")}
                 sx={{
                   "& .MuiCardHeader-title": {
                     fontWeight: "bold",
@@ -292,27 +238,23 @@ export default function HelpPage() {
                 }}
               ></CardHeader>
               <CardContent>
-                Os Eventos disponíveis são mostradas através de cartões. Cada
-                Evento terá:
+                {t("help.events.intro")}
                 <ul>
-                  <li>Local;</li>
-                  <li>Data de início das inscrições;</li>
-                  <li>Data de fim das inscrições;</li>
-                  <li>Data de fim de periodo de retificações;</li>
-                  <li>Data de realização;</li>
+                  <li>{t("help.events.location")}</li>
+                  <li>{t("help.events.registrationStart")}</li>
+                  <li>{t("help.events.registrationEnd")}</li>
+                  <li>{t("help.events.rectificationEnd")}</li>
+                  <li>{t("help.events.date")}</li>
                 </ul>
-                Lá dentro poderá consultar e inscrever Membros nesse mesmo
-                evento. Apenas poderá inscrever entre a data de início e a de
-                fim de inscrições. Até ao fim do periodo de retificações apenas
-                poderá fazer edições.
+                {t("help.events.details")}
               </CardContent>
             </Card>
           </Grid>
         </Grid>
       </Grid>
       <Grid size={12} mt={5} container gap={2} justifyContent={"center"}>
-        <Link to={"/contacts/"}>Contactos</Link>.
-        <Link to={"/feedback/"}>Feedback</Link>
+        <Link to={"/contacts/"}>{t("help.contacts")}</Link>.
+        <Link to={"/feedback/"}>{t("help.feedback")}</Link>
       </Grid>
     </div>
   );

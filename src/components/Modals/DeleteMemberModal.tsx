@@ -54,50 +54,32 @@ export default function DeleteMemberModal(
   const [searchParams, _] = useSearchParams();
 
   const paramEvent = searchParams.get("event") || undefined;
-  const title =
-    props.from === "Atletas"
-      ? "Membro(s)"
-      : props.from === "Categorias"
-        ? "Escalão(ões)"
-        : props.from === "EventCategories"
-          ? "Escalão(ões) de Evento"
-          : props.from === "Individuais" || props.from === "Modalidades"
-            ? "Inscrição(ões)"
-            : props.from === "Treinadores"
-              ? "Treinador(es)?"
-              : props.from === "Equipas"
-                ? "Equipa(s)?"
-                : props.from === "Pagamentos"
-                  ? "Pagamento?"
-                  : "Plano de Pagamento?";
+  // Which entry of the "deleteModal" translations applies to this modal
+  const deleteType =
+    props.from === "Categorias"
+      ? "categories"
+      : props.from === "EventCategories"
+        ? "eventCategories"
+        : props.from === "Individuais" || props.from === "Modalidades"
+          ? "registrations"
+          : props.from === "Treinadores"
+            ? "coaches"
+            : props.from === "Equipas"
+              ? "teams"
+              : props.from === "Pagamentos"
+                ? "payments"
+                : "paymentPlans";
+  const scope = props.id === undefined ? "all" : "selected";
   const confirmationMessage =
     props.from === "Atletas"
       ? props.id === undefined
         ? t("members.requests.deleteAll")
         : t("members.requests.deleteSingle")
-      : props.from === "Categorias"
-        ? props.id === undefined
-          ? "Tem a certeza que pretende apagar todos os Escalões?"
-          : "Tem a certeza que pretende apagar este(s) Escalão(ões)?"
-        : props.from === "EventCategories"
-          ? props.id === undefined
-            ? "Tem a certeza que pretende apagar todos os Escalões deste Evento?"
-            : "Tem a certeza que pretende remover este(s) Escalão(ões) deste Evento?"
-          : props.from === "Individuais" || props.from === "Modalidades"
-            ? props.id === undefined
-              ? "Tem a certeza que pretende apagar todas as Inscrições?"
-              : "Tem a certeza que pretende apagar esta(s) Inscrição(ões)?"
-            : props.from === "Treinadores"
-              ? props.id === undefined
-                ? "Tem a certeza que pretende apagar as Inscrições de todos os Treinadores?"
-                : "Tem a certeza que pretende apagar a Inscrição deste(s) Treinador(es)?"
-              : props.from === "Equipas"
-                ? props.id === undefined
-                  ? "Tem a certeza que pretende apagar todas as Equipas?"
-                  : "Tem a certeza que pretende apagar esta(s) Equipa(s)?"
-                : props.from === "Pagamentos"
-                  ? "Tem a certeza que pretende apagar este Pagamento?"
-                  : "Tem a certeza que pretende apagar este Plano de Pagamento?";
+      : deleteType === "payments"
+        ? t("deleteModal.confirmations.payment")
+        : deleteType === "paymentPlans"
+          ? t("deleteModal.confirmations.paymentPlan")
+          : t(`deleteModal.confirmations.${deleteType}.${scope}`);
 
   const handleDelete = (id: string | Array<string> | undefined) => {
     if (id !== undefined && typeof id === "string") {
@@ -206,17 +188,17 @@ export default function DeleteMemberModal(
       title={
         props.from === "Atletas"
           ? t("members.requests.deleteTitle")
-          : `Apagar ${title}`
+          : t(`deleteModal.titles.${deleteType}`)
       }
       subheader={
         props.from === "Atletas"
           ? t("members.requests.irreversible")
-          : "Esta ação não pode ser anulada."
+          : t("deleteModal.irreversible")
       }
       chipName={
         props.from === "Atletas"
           ? t("members.requests.confirmation")
-          : "Confirmação"
+          : t("deleteModal.confirmation")
       }
       size="sm"
       confirmColor="error"

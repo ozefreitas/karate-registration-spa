@@ -229,7 +229,7 @@ export default function LoginPage() {
                 handleSubmit(onSubmit)();
               }}
             >
-              {t("login.login")}
+              {loginUser.isPending ? t("login.logging_in") : t("login.login")}
             </Button>
           </Grid>
         </CardActions>

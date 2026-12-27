@@ -2,8 +2,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
 import { DisciplinesService } from "../../openapi";
 import { callNotiStack } from "../../utils/utils";
+import { useTranslation } from "react-i18next";
 
 export const useAddDisciplineMember = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
@@ -28,7 +30,7 @@ export const useAddDisciplineMember = () => {
       const body = await error.body;
       callNotiStack(
         enqueueSnackbar,
-        body?.error || body?.detail || "Ocorreu um erro! Tente novamente.",
+        body?.error || body?.detail || t("events.messages.error"),
         "error",
         5000,
       );
@@ -37,6 +39,7 @@ export const useAddDisciplineMember = () => {
 };
 
 export const useAddDisciplineBulkMembers = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
@@ -64,7 +67,7 @@ export const useAddDisciplineBulkMembers = () => {
       const body = await error.body;
       callNotiStack(
         enqueueSnackbar,
-        body?.error || body?.detail || "Ocorreu um erro! Tente novamente.",
+        body?.error || body?.detail || t("events.messages.error"),
         "error",
         5000,
       );

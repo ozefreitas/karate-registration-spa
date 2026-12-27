@@ -2,8 +2,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
 import { callNotiStack } from "../../utils/utils";
 import { ApiError, BracketService } from "../../openapi";
+import { useTranslation } from "react-i18next";
 
 export const useGenerateBracketDraw = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
   const queryClient = useQueryClient();
   return useMutation({
@@ -25,7 +27,7 @@ export const useGenerateBracketDraw = () => {
     onError: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Ocorreu um erro! Tente novamente.",
+        t("events.messages.error"),
         "error",
         5000,
       );
@@ -34,6 +36,7 @@ export const useGenerateBracketDraw = () => {
 };
 
 export const useMergeBrackets = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
   const queryClient = useQueryClient();
   return useMutation({
@@ -48,7 +51,7 @@ export const useMergeBrackets = () => {
         enqueueSnackbar,
         typeof error.body?.error === "string"
           ? error.body.error
-          : "Ocorreu um erro! Tente novamente.",
+          : t("events.messages.error"),
         "error",
         5000,
       );

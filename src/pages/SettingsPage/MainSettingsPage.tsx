@@ -656,7 +656,9 @@ export default function MainSettingsPage() {
                         divider={index < childAccounts.length - 1}
                         secondaryAction={
                           <Grid container spacing={1}>
-                            <Tooltip title={t("adminSettings.accounts.details")}>
+                            <Tooltip
+                              title={t("adminSettings.accounts.details")}
+                            >
                               <span>
                                 <IconButton
                                   color="info"
@@ -673,7 +675,9 @@ export default function MainSettingsPage() {
                               </span>
                             </Tooltip>
                             {user?.role === "main_admin" && (
-                              <Tooltip title={t("adminSettings.accounts.remove")}>
+                              <Tooltip
+                                title={t("adminSettings.accounts.remove")}
+                              >
                                 <span>
                                   <IconButton
                                     color="error"
@@ -1116,7 +1120,9 @@ export default function MainSettingsPage() {
                               display="block"
                               mb={0.5}
                             >
-                              {t("adminSettings.passwordRequests.recoveryEmail")}
+                              {t(
+                                "adminSettings.passwordRequests.recoveryEmail",
+                              )}
                             </Typography>
                             <Typography
                               variant="body2"
@@ -1150,8 +1156,12 @@ export default function MainSettingsPage() {
                               }
                             >
                               {generatePasswordResetURL.isPending
-                                ? t("adminSettings.passwordRequests.creatingLink")
-                                : t("adminSettings.passwordRequests.createLink")}
+                                ? t(
+                                    "adminSettings.passwordRequests.creatingLink",
+                                  )
+                                : t(
+                                    "adminSettings.passwordRequests.createLink",
+                                  )}
                             </Button>
                           </Grid>
                         </Grid>
@@ -1212,7 +1222,9 @@ export default function MainSettingsPage() {
                                   onClick={() => {
                                     copyToClipboard(createdPasswordURL);
                                     enqueueSnackbar(
-                                      t("adminSettings.passwordRequests.copied"),
+                                      t(
+                                        "adminSettings.passwordRequests.copied",
+                                      ),
                                       {
                                         variant: "success",
                                         anchorOrigin: {
@@ -1234,9 +1246,7 @@ export default function MainSettingsPage() {
                           </Grid>
                         </Grid>
                         <FormHelperText sx={{ mt: 1 }}>
-                          {t(
-                            "adminSettings.passwordRequests.tokenExpiration",
-                          )}
+                          {t("adminSettings.passwordRequests.tokenExpiration")}
                         </FormHelperText>
                       </Paper>
                     </Grid>
@@ -1254,14 +1264,14 @@ export default function MainSettingsPage() {
         </Grid>
       ) : isMemberValidationRequestsLoading ? null : (
         <Grid container spacing={2} size={12} mx={{ xs: 1, sm: 2, md: 4 }}>
-          <FormCard
-            title={t("adminSettings.requests.memberVerificationTitle")}
-          >
+          <FormCard title={t("adminSettings.requests.memberVerificationTitle")}>
             <Grid
               container
               size={12}
               justifyContent={"center"}
               alignItems={"center"}
+              mx={{ xs: 1, sm: 2, md: 4 }}
+              my={2}
             >
               {requestsVerifyRows?.length === 0 ? (
                 <Typography color="textDisabled" py={2}>
@@ -1287,6 +1297,8 @@ export default function MainSettingsPage() {
               size={12}
               justifyContent={"center"}
               alignItems={"center"}
+              mx={{ xs: 1, sm: 2, md: 4 }}
+              my={2}
             >
               {requestsExamsRows?.length === 0 ? (
                 <Typography color="textDisabled" py={2}>

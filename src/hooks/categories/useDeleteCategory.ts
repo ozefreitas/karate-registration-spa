@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSnackbar } from "notistack";
+import { useTranslation } from "react-i18next";
 import { CategoriesService } from "../../openapi";
 import { callNotiStack } from "../../utils/utils";
 
 export const useDeleteCategory = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
@@ -12,7 +14,7 @@ export const useDeleteCategory = () => {
     onSuccess: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Escalão(ões) removido(s) da plataforma com sucesso!",
+        t("deleteModal.messages.categories"),
         "success",
         5000,
       );
@@ -21,7 +23,7 @@ export const useDeleteCategory = () => {
     onError: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Ocorreu um erro! Tente novamente.",
+        t("events.messages.error"),
         "error",
         3000,
       );
@@ -30,6 +32,7 @@ export const useDeleteCategory = () => {
 };
 
 export const useDeleteAllCategoriesData = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
@@ -43,7 +46,7 @@ export const useDeleteAllCategoriesData = () => {
     onError: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Ocorreu um erro! Tente novamente.",
+        t("events.messages.error"),
         "error",
         3000,
       );

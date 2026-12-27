@@ -42,7 +42,6 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import MatchInfoModal from "../../components/DrawModals/MatchInfoModal";
 import SingleContenderCard from "../../components/DynamicView/SingleContenderCard";
 import SingleTeamContenderCard from "../../components/DynamicView/SingleTeamContenderCard";
-import { RoundsOptions } from "../../config";
 import SectionHeader from "../../components/Header/SectionHeader";
 import { useQueryClient } from "@tanstack/react-query";
 import ScoringEntryModal from "../../components/DrawModals/ScoringEntryModal";
@@ -54,9 +53,11 @@ import GroupsListing from "./GroupsListing";
 import MatchCard from "../../components/DynamicView/MatchCard";
 import BracketRegistrationsModal from "../../components/DrawModals/BracketRegistrationsModal";
 import MatchActions from "./MatchActions";
+import { useTranslation } from "react-i18next";
 
 export default function DynamicViewPage() {
   const { userRole } = useAuth();
+  const { t } = useTranslation();
   const [tab, setTab] = useState(0);
 
   const handleChange = (_event: React.SyntheticEvent, newValue: number) => {
@@ -255,13 +256,13 @@ export default function DynamicViewPage() {
       globalThis.URL.revokeObjectURL(url);
       callNotiStack(
         enqueueSnackbar,
-        "Download do sorteio iniciado! Verifique a sua pasta de Transferências.",
+        t("draw.page.downloadStarted"),
         "success",
       );
     } else {
       callNotiStack(
         enqueueSnackbar,
-        "Ocorreu um erro! Tente novamente.",
+        t("events.messages.error"),
         "error",
         3000,
       );
@@ -331,13 +332,13 @@ export default function DynamicViewPage() {
   return (
     <>
       <PageInfoCard
-        description="Aqui pode visualizar as partidas a decorrer do sorteio para esta prova."
-        title="Vista Dinâmica"
+        description={t("draw.page.description")}
+        title={t("draw.page.title")}
       ></PageInfoCard>
       <Grid m={{ xs: 1, sm: 2, md: 4 }}>
         <FormCard
-          title="Selecionar Escalão"
-          subheader="Selecione o Escalão para visualizar o Sorteio"
+          title={t("draw.page.selectTitle")}
+          subheader={t("draw.page.selectSubheader")}
         >
           <Grid p={2} size={12}>
             <Controller
@@ -353,7 +354,7 @@ export default function DynamicViewPage() {
                   }}
                   color="warning"
                   variant={"outlined"}
-                  label="Escalão"
+                  label={t("draw.category")}
                   slotProps={{
                     input: {
                       endAdornment: (
@@ -387,10 +388,10 @@ export default function DynamicViewPage() {
                   helperText={errors.bracket?.message}
                 >
                   {bracketsData?.length === 0 ? (
-                    <MenuItem disabled>Sem opções disponíveis.</MenuItem>
+                    <MenuItem disabled>{t("draw.noOptions")}</MenuItem>
                   ) : (
                     <MenuItem sx={{ color: "lightgrey" }} value="">
-                      -- Selecionar --
+                      {t("draw.select")}
                     </MenuItem>
                   )}
                   {[...(bracketsData ?? [])]
@@ -409,13 +410,17 @@ export default function DynamicViewPage() {
                               color="warning"
                               size="small"
                               variant="outlined"
-                              label="Histórico de fusão"
+                              label={t("draw.page.mergeHistory")}
                             />
                           )}
                           <Chip
                             color="secondary"
                             size="small"
-                            label={`Tipo de Sorteio: ${item.draw_type}`}
+                            label={t("draw.page.drawType", {
+                              type: t(`draw.types.${item.draw_type}`, {
+                                defaultValue: item.draw_type ?? "",
+                              }),
+                            })}
                             variant="outlined"
                           ></Chip>
                           {Number(item.athlete_count) !== 0 && (
@@ -423,7 +428,9 @@ export default function DynamicViewPage() {
                               color="info"
                               size="small"
                               variant="outlined"
-                              label={`${item.athlete_count} Atletas`}
+                              label={t("draw.athleteCount", {
+                                count: Number(item.athlete_count),
+                              })}
                             ></Chip>
                           )}
                           {item.is_team && (
@@ -431,7 +438,7 @@ export default function DynamicViewPage() {
                               color="info"
                               size="small"
                               variant="outlined"
-                              label="Equipas"
+                              label={t("draw.teams")}
                             ></Chip>
                           )}
                           {item.has_only_scoring_rounds && (
@@ -439,7 +446,7 @@ export default function DynamicViewPage() {
                               color="warning"
                               size="small"
                               variant="outlined"
-                              label="Final Direta"
+                              label={t("draw.page.directFinal")}
                             ></Chip>
                           )}
                           {item.officialized_at === null ? null : (
@@ -447,7 +454,7 @@ export default function DynamicViewPage() {
                               size="small"
                               variant="outlined"
                               color="success"
-                              label="Realizado"
+                              label={t("draw.page.held")}
                             ></Chip>
                           )}
                           {!item.public && (
@@ -455,7 +462,7 @@ export default function DynamicViewPage() {
                               size="small"
                               variant="outlined"
                               color="error"
-                              label="Privado"
+                              label={t("draw.page.private")}
                             ></Chip>
                           )}
                         </Grid>
@@ -492,7 +499,7 @@ export default function DynamicViewPage() {
                       handleReGenModalOpen();
                     }}
                   >
-                    Regenerar Escalão
+                    {t("draw.page.regenerate")}
                   </Button>
                   {!selectedBracket?.is_team ? (
                     <Button
@@ -510,7 +517,7 @@ export default function DynamicViewPage() {
                         handleMergeModalOpen();
                       }}
                     >
-                      Fundir com outro Escalão
+                      {t("draw.page.merge")}
                     </Button>
                   ) : null}
                 </>
@@ -541,10 +548,10 @@ export default function DynamicViewPage() {
                   }}
                 >
                   {patchBracketPublic.isPending
-                    ? "A atualizar..."
+                    ? t("draw.page.updating")
                     : selectedBracket?.public
-                      ? "Tornar privado"
-                      : "Tornar público"}
+                      ? t("draw.page.makePrivate")
+                      : t("draw.page.makePublic")}
                 </Button>
               )}
               <Button
@@ -557,7 +564,7 @@ export default function DynamicViewPage() {
                 disabled={watch("bracket") === ""}
                 onClick={() => handleDownloadRegistrationsFile}
               >
-                Exportar Partidas
+                {t("draw.page.exportMatches")}
               </Button>
               {isLiga && (
                 <Button
@@ -570,7 +577,7 @@ export default function DynamicViewPage() {
                   disabled={watch("bracket") === ""}
                   onClick={() => handleDownloadRegistrationsFile("listing")}
                 >
-                  Exportar Listagem
+                  {t("draw.page.exportListing")}
                 </Button>
               )}
               <Button
@@ -583,7 +590,7 @@ export default function DynamicViewPage() {
                 disabled={watch("bracket") === "" || !selectedBracket}
                 onClick={() => setIsRegistrationsModalOpen(true)}
               >
-                Ver inscritos
+                {t("draw.page.viewRegistered")}
               </Button>
               <Button
                 startIcon={<SportsScore> </SportsScore>}
@@ -599,7 +606,7 @@ export default function DynamicViewPage() {
                   });
                 }}
               >
-                Concluir Escalão
+                {t("draw.page.finish")}
               </Button>
             </Grid>
           )}
@@ -624,7 +631,7 @@ export default function DynamicViewPage() {
             }}
           >
             <Typography color="textDisabled">
-              Comece por selecionar um Escalão no campo de cima.
+              {t("draw.page.startHint")}
             </Typography>
           </CardContent>
         </Card>
@@ -639,8 +646,7 @@ export default function DynamicViewPage() {
         >
           <CardContent sx={{ textAlign: "center", py: 3 }}>
             <Typography color="text.secondary">
-              Este escalão está restrito e as partidas não estão disponíveis de
-              momento.
+              {t("draw.page.restricted")}
             </Typography>
           </CardContent>
         </Card>
@@ -658,11 +664,9 @@ export default function DynamicViewPage() {
             size={12}
           >
             <Typography variant="body2" color="textDisabled">
-              Ocorreu um erro ao encontrar as Partidas disponíveis para o
-              Escalão selecionado, tente mais tarde ou contacte um
-              administrador.
+              {t("draw.page.loadError")}
             </Typography>
-            <Button onClick={() => matchesRefetch()}>Refrescar</Button>
+            <Button onClick={() => matchesRefetch()}>{t("draw.page.refresh")}</Button>
           </Grid>
         ) : (
           <GroupsListing
@@ -696,10 +700,9 @@ export default function DynamicViewPage() {
           size={12}
         >
           <Typography variant="body2" color="textDisabled">
-            Ocorreu um erro ao encontrar as Partidas disponíveis para o Escalão
-            selecionado, tente mais tarde ou contacte um administrador.
+            {t("draw.page.loadError")}
           </Typography>
-          <Button onClick={() => matchesRefetch()}>Refrescar</Button>
+          <Button onClick={() => matchesRefetch()}>{t("draw.page.refresh")}</Button>
         </Grid>
       ) : rounds.length === 0 && !has_finals ? null : (
         <Grid>
@@ -721,12 +724,12 @@ export default function DynamicViewPage() {
           >
             <Tab
               icon={<AccountTree />}
-              label="Eliminatórias"
+              label={t("draw.page.eliminations")}
               sx={{ fontSize: 13 }}
             />
             <Tab
               icon={<FormatListNumbered />}
-              label="Finais"
+              label={t("draw.finals")}
               sx={{ fontSize: 13 }}
             />
           </Tabs>
@@ -752,11 +755,11 @@ export default function DynamicViewPage() {
                     boxShadow: "none",
                   }}
                 >
-                  Ver Finais
+                  {t("draw.page.viewFinals")}
                 </Button>
               }
             >
-              Os vencedores seguem para as Finais, no separador "Finais".
+              {t("draw.page.finalsNotice")}
             </Alert>
           )}
           <Card sx={{ m: { xs: 2, sm: 3, md: 4 } }}>
@@ -916,9 +919,9 @@ export default function DynamicViewPage() {
                           <Grid px={2} container alignItems={"center"}>
                             <SectionHeader
                               title={
-                                RoundsOptions.find(
-                                  (item) => Number(item.value) === roundNumber,
-                                )?.label ?? ""
+                                t(`draw.rounds.${roundNumber}`, {
+                                defaultValue: "",
+                              })
                               }
                               icon={<Sports sx={{ fontSize: 22 }} />}
                             ></SectionHeader>
@@ -992,8 +995,8 @@ export default function DynamicViewPage() {
                                         }}
                                       >
                                         {match.match_number === 1
-                                          ? "1º e 2º Lugares"
-                                          : "3º e 4º Lugares"}
+                                          ? t("draw.page.places12")
+                                          : t("draw.page.places34")}
                                       </Box>
                                     </Grid>
                                   )}
@@ -1064,12 +1067,10 @@ export default function DynamicViewPage() {
                       size={12}
                     >
                       <Typography variant="body2" color="textDisabled">
-                        Ocorreu um erro ao encontrar as Partidas disponíveis
-                        para o Escalão selecionado, tente mais tarde ou contacte
-                        um administrador.
+                        {t("draw.page.loadError")}
                       </Typography>
                       <Button onClick={() => matchesRefetch()}>
-                        Refrescar
+                        {t("draw.page.refresh")}
                       </Button>
                     </Grid>
                   ) : null}
@@ -1078,14 +1079,13 @@ export default function DynamicViewPage() {
             ) : tab === 0 && matchesData?.length === 0 ? (
               <Grid my={3} container justifyContent="center" size={12}>
                 <Typography>
-                  Não existem provas de Eliminatórias para o Escalão
-                  selecionado.
+                  {t("draw.page.noEliminations")}
                 </Typography>
               </Grid>
             ) : scoringEntriesData?.length === 0 && tab === 1 ? (
               <Grid my={3} container justifyContent="center" size={12}>
                 <Typography>
-                  Não existem provas de Finais para o Escalão selecionado.
+                  {t("draw.page.noFinals")}
                 </Typography>
               </Grid>
             ) : has_finals && scoringEntriesData?.length !== 0 && tab === 1 ? (
@@ -1160,10 +1160,10 @@ export default function DynamicViewPage() {
       watch("bracket") === "" ? null : (
         <Grid size={12} container spacing={3} pl={7} mt={3} gap={5}>
           <Typography variant="body2" fontWeight={500}>
-            bye - Não tem registo
+            {t("draw.page.byeLegend")}
           </Typography>
           <Typography variant="body2" fontWeight={500}>
-            TBD - A aguardar resultado da ronda anterior
+            {t("draw.page.tbdLegend")}
           </Typography>
         </Grid>
       )}

@@ -251,7 +251,7 @@ export default function EventsFilters(
                         name="is_retification"
                       />
                     }
-                    label="Em periodo de retificações"
+                    label="Em período de retificações"
                     sx={{ justifyContent: "space-between", marginLeft: 0 }}
                   />
                 </Stack>

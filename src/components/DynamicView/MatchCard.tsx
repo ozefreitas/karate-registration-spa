@@ -2,6 +2,7 @@ import { EmojiEvents } from "@mui/icons-material";
 import { Avatar, Box, Chip, Paper, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 export interface MatchCardPerson {
   id: string;
@@ -94,6 +95,7 @@ export function ContenderRow(
     rank?: number | null;
   }>,
 ) {
+  const { t } = useTranslation();
   const { contender, isWinner } = props;
   const theme = useTheme();
   return (
@@ -156,7 +158,10 @@ export function ContenderRow(
       {props.rank ? (
         <Chip
           size="small"
-          label={`Classificação prov.: ${props.rank}º Lugar`}
+          label={t("matchCard.provisionalRank", {
+              count: props.rank,
+              ordinal: true,
+            })}
         />
       ) : null}
       <Typography
@@ -184,6 +189,7 @@ export default function MatchCard(
     actions?: ReactNode;
   }>,
 ) {
+  const { t } = useTranslation();
   const { match } = props;
   const theme = useTheme();
   const [c1, c2] = props.contenders ?? getIndividualContenders(match);
@@ -237,7 +243,7 @@ export default function MatchCard(
       {props.showMatchNumber && (
         <Box sx={{ minWidth: 56, textAlign: "center" }}>
           <Typography variant="caption" color="text.secondary">
-            Partida
+            {t("matchCard.match")}
           </Typography>
           <Typography variant="h6" lineHeight={1.1}>
             {match.match_number}
@@ -247,7 +253,7 @@ export default function MatchCard(
               size="small"
               color="success"
               variant="outlined"
-              label="Fim"
+              label={t("matchCard.finished")}
               sx={{ mt: 0.5, fontSize: 11, height: 20 }}
             />
           )}

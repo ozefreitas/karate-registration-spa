@@ -10,7 +10,6 @@ import {
   TextField,
   MenuItem,
   CircularProgress,
-  FormHelperText,
 } from "@mui/material";
 import * as React from "react";
 import Slide from "@mui/material/Slide";
@@ -19,6 +18,7 @@ import { eventsHooks, disciplinesHooks } from "../../hooks";
 import { useNavigate, useParams } from "react-router-dom";
 // import { useSnackbar } from "notistack";
 import { Controller, useForm } from "react-hook-form";
+import { Trans, useTranslation } from "react-i18next";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -37,6 +37,7 @@ export default function DuplicateRegistrationsModal(
     eventName: string;
   }>,
 ) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { id: eventId } = useParams<{ id: string }>();
 
@@ -112,7 +113,7 @@ export default function DuplicateRegistrationsModal(
       fullWidth
     >
       <DialogTitle sx={{ p: 3 }}>
-        <Typography variant="h5">Copiar Inscrições</Typography>
+        <Typography variant="h5">{t("registry.copyTitle")}</Typography>
       </DialogTitle>
       <DialogContent
         sx={{
@@ -128,7 +129,7 @@ export default function DuplicateRegistrationsModal(
               <TextField
                 color="warning"
                 variant={"outlined"}
-                label="Evento Alvo"
+                label={t("registry.copyDialog.targetEvent")}
                 type="text"
                 fullWidth
                 select
@@ -147,10 +148,10 @@ export default function DuplicateRegistrationsModal(
                 ) : (
                   <>
                     {eventsData?.count === 0 ? (
-                      <MenuItem disabled>Sem opções disponíveis.</MenuItem>
+                      <MenuItem disabled>{t("draw.noOptions")}</MenuItem>
                     ) : (
                       <MenuItem sx={{ color: "lightgrey" }} value="">
-                        -- Selecionar --
+                        {t("draw.select")}
                       </MenuItem>
                     )}
 
@@ -175,7 +176,7 @@ export default function DuplicateRegistrationsModal(
               <TextField
                 color="warning"
                 variant={"outlined"}
-                label="Modalidade Alvo"
+                label={t("registry.copyDialog.targetDiscipline")}
                 type="text"
                 fullWidth
                 select
@@ -195,10 +196,10 @@ export default function DuplicateRegistrationsModal(
                 ) : (
                   <>
                     {disciplinesData?.count === 0 ? (
-                      <MenuItem disabled>Sem opções disponíveis.</MenuItem>
+                      <MenuItem disabled>{t("draw.noOptions")}</MenuItem>
                     ) : (
                       <MenuItem sx={{ color: "lightgrey" }} value="">
-                        -- Selecionar --
+                        {t("draw.select")}
                       </MenuItem>
                     )}
                     {disciplinesData?.results.map((item, index: any) => (
@@ -215,35 +216,28 @@ export default function DuplicateRegistrationsModal(
         {requiredInfo ? (
           <Grid p={2} pb={0}>
             <Typography>
-              Esta ação irá <strong>duplicar todas as inscrições</strong> da
-              modalidade <strong>{props.disciplineData.name}</strong> do evento{" "}
-              <strong>{props.eventName}</strong> para a modalidade{" "}
-              <strong>
-                {
-                  disciplinesData?.results.find(
+              <Trans
+                i18nKey="registry.copyDialog.summary"
+                values={{
+                  discipline: props.disciplineData.name,
+                  event: props.eventName,
+                  targetDiscipline: disciplinesData?.results.find(
                     (item: any) => item.id === watch("disciplineId"),
-                  )?.name
-                }
-              </strong>{" "}
-              do evento{" "}
-              <strong>
-                {
-                  eventsData?.results.find(
+                  )?.name,
+                  targetEvent: eventsData?.results.find(
                     (item: any) => item.id === watch("eventId"),
-                  )?.name
-                }
-              </strong>
-              .
+                  )?.name,
+                }}
+                components={{ b: <strong /> }}
+              />
             </Typography>
 
             <Typography mt={2} variant="h6">
-              <strong>Deseja continuar?</strong>
+              <strong>{t("registry.copyDialog.continue")}</strong>
             </Typography>
             <Typography variant="body2">
-              O escalão será calculado automaticamente de acordo com os Escalões
-              disponíveis para cada uma destas Modalidades. <br />
-              Também a graduação e pesos (quando obrigatórios) serão
-              verificados.
+              {t("registry.enrol.autoCategory")} <br />
+              {t("registry.enrol.autoChecks")}
             </Typography>
           </Grid>
         ) : null}
@@ -269,10 +263,10 @@ export default function DuplicateRegistrationsModal(
             variant="contained"
             disabled={!requiredInfo}
           >
-            Confirmar
+            {t("common.confirm")}
           </Button>
           <Button size="small" onClick={props.handleModalClose}>
-            Cancelar
+            {t("common.cancel")}
           </Button>
         </Stack>
       </DialogActions>

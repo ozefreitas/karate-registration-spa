@@ -37,6 +37,7 @@ import { useAuth } from "../../access/GlobalAuthProvider";
 import { getGraduationFromValue, GraduationsOptions } from "../../config";
 import { Disciplines } from "../../openapi";
 import AddBaseModal from "../base-modals/AddBaseModal";
+import { useTranslation } from "react-i18next";
 
 export default function MembersModal(
   props: Readonly<{
@@ -46,6 +47,7 @@ export default function MembersModal(
     disciplinesData: any;
   }>,
 ) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { id: eventId } = useParams<{ id: string }>();
   const { user } = useAuth();
@@ -101,7 +103,7 @@ export default function MembersModal(
     10,
     undefined,
     false,
-    props.disciplinesData?.results[0].id,
+    props.disciplinesData?.results[0]?.id,
   );
 
   React.useEffect(() => {
@@ -143,7 +145,7 @@ export default function MembersModal(
 
   const handleIndividualsSubmit = (memberList: string[]) => {
     if (memberList.length === 0) {
-      enqueueSnackbar("Tem de selecionar pelo menos um atleta.", {
+      enqueueSnackbar(t("registry.enrol.needAthlete"), {
         variant: "warning",
         anchorOrigin: {
           vertical: "top",
@@ -218,7 +220,7 @@ export default function MembersModal(
         .every(([, value]) => value === false) &&
       !isWeightInputScreenOpen
     ) {
-      enqueueSnackbar("Tem de selecionar pelo menos uma modalidade.", {
+      enqueueSnackbar(t("registry.enrol.needDiscipline"), {
         variant: "warning",
         anchorOrigin: {
           vertical: "top",
@@ -347,17 +349,19 @@ export default function MembersModal(
       handleModalClose={handleModalClose}
       title={
         isDisciplineScreenOpen
-          ? `Inscrever ${
-              membersNotInEventData?.results.find(
-                (member) => member.id === currentMemberId,
-              )?.full_name ?? ""
-            } em ${props.eventData?.name}`
-          : `Inscrever em ${props.eventData?.name}`
+          ? t("registry.enrol.memberTitle", {
+              name:
+                membersNotInEventData?.results.find(
+                  (member) => member.id === currentMemberId,
+                )?.full_name ?? "",
+              event: props.eventData?.name,
+            })
+          : t("registry.enrol.title", { event: props.eventData?.name })
       }
       subheader={
         isDisciplineScreenOpen
-          ? "Selecione as modalidades para este membro."
-          : "Selecione os atletas que pretende inscrever neste evento."
+          ? t("registry.enrol.pickDisciplines")
+          : t("registry.enrol.pickAthletes")
       }
       size={possibleCategories.length > 0 ? "lg" : "md"}
       onSubmit={handleModalSubmit}
@@ -379,16 +383,16 @@ export default function MembersModal(
           <DialogActions sx={{ pr: 4, pb: 2 }}>
             <>
               <Typography variant="body1" mr={1} color="textSecondary">
-                Página:
+                {t("registry.enrol.page")}
               </Typography>
               <Typography mr={1}>{page + 1}</Typography>
               <Typography variant="body1" mr={1} color="textSecondary">
-                de
+                {t("registry.enrol.of")}
               </Typography>
               <Typography mr={2}>
                 {Math.ceil(membersNotInEventData.count / 10)}
               </Typography>
-              <Tooltip title="Página anterior">
+              <Tooltip title={t("events.categories.previousPage")}>
                 <span>
                   <IconButton
                     onClick={handleBackButtonClick}
@@ -399,7 +403,7 @@ export default function MembersModal(
                   </IconButton>
                 </span>
               </Tooltip>
-              <Tooltip title="Próxima página">
+              <Tooltip title={t("events.categories.nextPage")}>
                 <span>
                   <IconButton
                     onClick={handleNextButtonClick}
@@ -426,7 +430,7 @@ export default function MembersModal(
             {isDisciplineScreenOpen ? (
               <Grid container size={12}>
                 <Grid ml={3} size={1}>
-                  <Tooltip title="Voltar atrás">
+                  <Tooltip title={t("draw.regen.back")}>
                     <span>
                       <IconButton
                         onClick={() => {
@@ -442,10 +446,11 @@ export default function MembersModal(
                 </Grid>
                 <Grid size={10}>
                   <Typography m={1} mb={2}>
-                    Estas são as Modalidades disponíveis para este Evento.
-                    Selecione
-                    {props.eventData.has_categories ? " as tais" : " a tal"} em
-                    que este Atleta irá participar.
+                    {t(
+                      props.eventData.has_categories
+                        ? "registry.enrol.introMany"
+                        : "registry.enrol.introOne",
+                    )}
                   </Typography>
                 </Grid>
                 {disciplinesFree.length !== 0 && !isMutationDelayActive ? (
@@ -525,7 +530,7 @@ export default function MembersModal(
                 {watch("category") && !isMutationDelayActive ? (
                   <Grid p={2} container size={12}>
                     <FormHelperText sx={{ p: 2, pt: 0 }} error>
-                      Escolha entre os Escalões possíveis para este Membro.
+                      {t("registry.enrol.chooseCategory")}
                     </FormHelperText>
                     <Controller
                       name="chosen_category"
@@ -534,7 +539,7 @@ export default function MembersModal(
                         <TextField
                           color="warning"
                           variant={"outlined"}
-                          label="Escalão"
+                          label={t("draw.category")}
                           fullWidth
                           select
                           required
@@ -545,12 +550,10 @@ export default function MembersModal(
                           error={true}
                         >
                           {filteredCategories?.length === 0 ? (
-                            <MenuItem disabled>
-                              Sem opções disponíveis.
-                            </MenuItem>
+                            <MenuItem disabled>{t("draw.noOptions")}</MenuItem>
                           ) : (
                             <MenuItem sx={{ color: "lightgrey" }} value="">
-                              -- Selecionar --
+                              {t("draw.select")}
                             </MenuItem>
                           )}
                           {filteredCategories?.map((item: any, index: any) => (
@@ -563,57 +566,70 @@ export default function MembersModal(
                                 alignContent="center"
                               >
                                 <Typography mr={2}>
-                                  {item.name} {item.gender}
+                                  {item.name}{" "}
+                                  {t(`members.genders.${item.gender}`, {
+                                    defaultValue: item.gender,
+                                  })}
                                 </Typography>
 
                                 <Chip
                                   size="small"
-                                  label={`Idade Min.: ${item.min_age ?? "N/A"} anos`}
+                                  label={t("registry.enrol.minAge", {
+                                    value: item.min_age ?? "N/A",
+                                  })}
                                 />
 
                                 <Chip
                                   size="small"
-                                  label={`Idade Máx.: ${item.max_age ?? "N/A"} anos`}
+                                  label={t("registry.enrol.maxAge", {
+                                    value: item.max_age ?? "N/A",
+                                  })}
                                 />
 
                                 <Chip
                                   size="small"
-                                  label={`Graduação Min.: ${
-                                    getGraduationFromValue(
-                                      Number(item.min_grad),
-                                    ) ?? "N/A"
-                                  }`}
+                                  label={t("registry.enrol.minRank", {
+                                    value:
+                                      getGraduationFromValue(
+                                        Number(item.min_grad),
+                                      ) ?? "N/A",
+                                  })}
                                 />
 
                                 <Chip
                                   size="small"
-                                  label={`Graduação Máx.: ${
-                                    getGraduationFromValue(
-                                      Number(item.max_grad),
-                                    ) ?? "N/A"
-                                  }`}
+                                  label={t("registry.enrol.maxRank", {
+                                    value:
+                                      getGraduationFromValue(
+                                        Number(item.max_grad),
+                                      ) ?? "N/A",
+                                  })}
                                 />
 
                                 <Chip
                                   size="small"
-                                  label={`Peso Min.: ${item.min_weight ?? "N/A"} ${
-                                    item.min_weight ? "Kg" : ""
-                                  }`}
+                                  label={t("registry.enrol.minWeight", {
+                                    value: item.min_weight
+                                      ? `${item.min_weight} Kg`
+                                      : "N/A",
+                                  })}
                                 />
 
                                 <Chip
                                   size="small"
-                                  label={`Peso Máx.: ${item.max_weight ?? "N/A"} ${
-                                    item.max_weight ? "Kg" : ""
-                                  }`}
+                                  label={t("registry.enrol.maxWeight", {
+                                    value: item.max_weight
+                                      ? `${item.max_weight} Kg`
+                                      : "N/A",
+                                  })}
                                 />
 
                                 {item.max_athletes && (
                                   <Chip
                                     size="small"
-                                    label={`Número Máx. de Atletas (Equipas): ${
-                                      item.max_athletes
-                                    } Atletas`}
+                                    label={t("registry.enrol.maxAthletes", {
+                                      value: item.max_athletes,
+                                    })}
                                   />
                                 )}
                               </Grid>
@@ -626,18 +642,12 @@ export default function MembersModal(
                 ) : null}
                 {props.eventData.has_categories ? (
                   <Typography variant="body2" p={1} py={2}>
-                    O escalão será calculado automaticamente de acordo com os
-                    Escalões disponíveis para cada uma destas Modalidades.{" "}
-                    <br />
-                    Também a graduação e pesos (quando obrigatórios) serão
-                    verificados.
+                    {t("registry.enrol.autoCategory")} <br />
+                    {t("registry.enrol.autoChecks")}
                   </Typography>
                 ) : (
                   <Typography variant="body2" p={1} py={2}>
-                    Apenas poderá selecionar uma Modalidade para cada Aluno.
-                    Quando inscrito, este Aluno não voltará a aparecer na lista
-                    de seleção, para isso terá de o eliminar da Modalidade
-                    corrente, e inscrever de novo na correta.
+                    {t("registry.enrol.oneDiscipline")}
                   </Typography>
                 )}
               </Grid>
@@ -649,7 +659,7 @@ export default function MembersModal(
               ) : (
                 <Grid container size={12}>
                   <Grid size={1}>
-                    <Tooltip title="Voltar atrás">
+                    <Tooltip title={t("draw.regen.back")}>
                       <span>
                         <IconButton
                           onClick={() => {
@@ -665,19 +675,19 @@ export default function MembersModal(
                   </Grid>
                   <Grid size={11}>
                     <Typography m={1} mb={3}>
-                      O escalão disponível na Modalidade encontrada requer um
-                      peso.
-                      {userRole === "free_club"
-                        ? doesNotHaveWeight
-                          ? " e este Atleta não tem um peso associado."
-                          : " e este Atleta já tem um peso associado."
-                        : null}
+                      {t(
+                        userRole !== "free_club"
+                          ? "registry.enrol.weightRequired"
+                          : doesNotHaveWeight
+                            ? "registry.enrol.weightMissing"
+                            : "registry.enrol.weightPresent",
+                      )}
                       <br />
                       {userRole === "free_club"
                         ? doesNotHaveWeight
-                          ? "Insira o peso do Atleta no campo seguinte para prosseguir."
-                          : "Confirme o peso do Atleta para prosseguir."
-                        : "Dirija-se à pagina e insira o peso deste Atleta clicando neste botão."}
+                          ? t("registry.enrol.enterWeight")
+                          : t("registry.enrol.confirmWeight")
+                        : t("registry.enrol.goWeight")}
                     </Typography>
                   </Grid>
                   <Grid p={2} size={12} container justifyContent="center">
@@ -691,7 +701,7 @@ export default function MembersModal(
                         <TextField
                           color="warning"
                           variant={"outlined"}
-                          label="Peso"
+                          label={t("draw.columns.weight")}
                           required
                           value={freeClubWeight}
                           onChange={(e) => {
@@ -703,7 +713,7 @@ export default function MembersModal(
                           color="success"
                           onClick={() => handleSubmit(onSubmit)()}
                         >
-                          Prosseguir
+                          {t("registry.enrol.proceed")}
                         </Button>
                       </Grid>
                     ) : (
@@ -715,7 +725,7 @@ export default function MembersModal(
                           );
                         }}
                       >
-                        Ir para Atleta
+                        {t("registry.enrol.goAthlete")}
                       </Button>
                     )}
                   </Grid>
@@ -734,7 +744,7 @@ export default function MembersModal(
                     <CircularProgress />
                   </Grid>
                 ) : membersNotInEventError ? (
-                  <div>Ocorreu um erro</div>
+                  <div>{t("registry.enrol.error")}</div>
                 ) : filteredMembers?.length === 0 ? (
                   <Grid
                     container
@@ -744,16 +754,13 @@ export default function MembersModal(
                     pb={10}
                   >
                     <Typography color="textSecondary">
-                      Não tem atletas que ainda não estejam inscritos nesta
-                      prova.
+                      {t("registry.enrol.none")}
                     </Typography>
                   </Grid>
                 ) : userRole === "free_club" && searchQuery === "" ? (
                   <Grid container size={12} justifyContent={"center"} pb={2}>
                     <Typography color="textSecondary">
-                      O seu plano não concede acesso à listagem de Atletas.
-                      Pesquise pelo Nº de Indentificação ou nome do Membro, ou
-                      inicie uma subscrição.
+                      {t("registry.enrol.freePlan")}
                     </Typography>
                   </Grid>
                 ) : (
@@ -765,7 +772,6 @@ export default function MembersModal(
                         props.disciplinesData?.count === 0 ? (
                           <label>
                             <Checkbox
-                              sx={{ "& .MuiSvgIcon-root": { fontSize: 30 } }}
                               edge="end"
                               onChange={() => handleToggle(member.id)}
                               checked={checked.includes(member.id)}
@@ -777,7 +783,7 @@ export default function MembersModal(
                             />
                           </label>
                         ) : (
-                          <Tooltip title="Selecionar Modalidade">
+                          <Tooltip title={t("registry.enrol.selectDiscipline")}>
                             <span>
                               <IconButton
                                 onClick={() => {
@@ -811,10 +817,17 @@ export default function MembersModal(
                           primary={`${member.full_name}`}
                           secondary={
                             <Grid container spacing={2} mt={1}>
-                              <Chip size="small" label={member.gender}></Chip>
                               <Chip
                                 size="small"
-                                label={`${member.age} anos (calculada)`}
+                                label={t(`members.genders.${member.gender}`, {
+                                  defaultValue: member.gender,
+                                })}
+                              ></Chip>
+                              <Chip
+                                size="small"
+                                label={t("registry.enrol.age", {
+                                  age: member.age,
+                                })}
                               ></Chip>
                               <Chip
                                 size="small"
@@ -827,9 +840,11 @@ export default function MembersModal(
                               ></Chip>
                               <Chip
                                 size="small"
-                                label={`Peso: ${
-                                  member.weight ? `${member.weight} Kg` : "N/A"
-                                }`}
+                                label={t("registry.enrol.weight", {
+                                  value: member.weight
+                                    ? `${member.weight} Kg`
+                                    : "N/A",
+                                })}
                               ></Chip>
                             </Grid>
                           }

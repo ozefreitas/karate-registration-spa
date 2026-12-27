@@ -2,6 +2,7 @@ import { EmojiEvents } from "@mui/icons-material";
 import { Avatar, Box, Card, Chip, Grid, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 const SingleContenderCard = (props: {
   contenderNumber: number;
@@ -17,6 +18,7 @@ const SingleContenderCard = (props: {
   dorsal?: string;
   actions?: ReactNode;
 }) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const isWinner = props.isMatchFinished && props.isWinner;
   const isLoser = props.isMatchFinished && !props.isWinner;
@@ -126,7 +128,10 @@ const SingleContenderCard = (props: {
         {props.rank != null && (
           <Chip
             size="small"
-            label={`Classificação prov.: ${props.rank}º Lugar`}
+            label={t("matchCard.provisionalRank", {
+              count: props.rank,
+              ordinal: true,
+            })}
           />
         )}
         <Typography

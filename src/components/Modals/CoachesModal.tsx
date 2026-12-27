@@ -148,7 +148,7 @@ export default function CoachesModal(
                 de
               </Typography>
               <Typography mr={2}>
-                {Math.ceil(coachesNotInEventData?.count! / 10)}
+                {Math.ceil((coachesNotInEventData?.count ?? 0) / 10)}
               </Typography>
               <Tooltip title="Página anterior">
                 <span>
@@ -214,7 +214,6 @@ export default function CoachesModal(
                   secondaryAction={
                     <label>
                       <Checkbox
-                        sx={{ "& .MuiSvgIcon-root": { fontSize: 22 } }}
                         edge="end"
                         onChange={() => handleToggle(member.id)}
                         checked={checked.includes(member.id)}

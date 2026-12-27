@@ -9,6 +9,7 @@ import {
   PersonOff,
 } from "@mui/icons-material";
 import { KataOptions } from "../../config";
+import { useTranslation } from "react-i18next";
 
 interface MatchDetailCardProps {
   isKata: boolean;
@@ -108,9 +109,10 @@ export default function MatchDetailCard({
   scoring,
   team,
 }: Readonly<MatchDetailCardProps>) {
+  const { t } = useTranslation();
   const isPresent = scoring
     ? matchInfo?.present
-    : color === "Aka"
+    : color === "Shiro"
       ? matchInfo?.contender_1_present
       : matchInfo?.contender_2_present;
 
@@ -164,7 +166,7 @@ export default function MatchDetailCard({
                 </Typography>
                 <Chip
                   size="small"
-                  label={`${contenderInfo?.age ?? ""} anos`}
+                  label={t("draw.match.age", { age: contenderInfo?.age ?? "" })}
                 ></Chip>
                 <Chip size="small" label={contenderInfo?.club ?? "N/A"}></Chip>
               </>
@@ -309,7 +311,7 @@ export default function MatchDetailCard({
                 <Typography>Bye</Typography>
               ) : (
                 <>
-                  <Typography>Número de Bandeiras:</Typography>
+                  <Typography>{t("draw.match.flags")}</Typography>
                   <Typography
                     color={
                       color === "Aka"
@@ -352,7 +354,7 @@ export default function MatchDetailCard({
               ) : (
                 <>
                   <Typography>
-                    {team ? "Vitórias:" : "Pontos Marcados:"}
+                    {team ? t("draw.match.wins") : t("draw.match.points")}
                   </Typography>
                   <Typography
                     color={
@@ -399,7 +401,7 @@ export default function MatchDetailCard({
                 color={isPresent ? undefined : "textDisabled"}
                 fontWeight={700}
               >
-                {isPresent ? "Presente" : "Falta de Comparência"}
+                {isPresent ? t("draw.match.present") : t("draw.match.absent")}
               </Typography>
             )}
           </Grid>

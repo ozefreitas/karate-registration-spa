@@ -52,12 +52,13 @@ import { Navigate, useNavigate, useParams } from "react-router-dom";
 import EditEventModal from "../EventsModals/EditEventModal";
 import DeleteEventModal from "../EventsModals/DeleteEventModal";
 import PageInfoCard from "../info-cards/PageInfoCard";
-import { EncounterOptions } from "../../config";
 import { callNotiStack, getFullDate } from "../../utils/utils";
 import { useSnackbar } from "notistack";
 import FormCard from "../../dashboard/FormCard";
+import { useTranslation } from "react-i18next";
 
 export default function EventCard() {
+  const { t } = useTranslation();
   const { user: meData, userRole } = useAuth();
   const { id: eventId } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -152,42 +153,39 @@ export default function EventCard() {
       globalThis.URL.revokeObjectURL(url);
       callNotiStack(
         enqueueSnackbar,
-        "Download de inscrições iniciado! Verifique a sua pasta de Transferências.",
+        t("events.card.downloadStarted"),
         "success",
       );
     } else {
-      callNotiStack(
-        enqueueSnackbar,
-        "Ocorreu um erro! Tente novamente.",
-        "error",
-        3000,
-      );
+      callNotiStack(enqueueSnackbar, t("events.messages.error"), "error", 3000);
     }
   };
 
   const state =
     singleEventData?.is_open && !singleEventData?.is_retification
-      ? "Inscrições abertas"
+      ? t("events.card.registrationsOpen")
       : singleEventData?.is_retification
-        ? "Período de retificações"
-        : "Inscrições Encerradas";
+        ? t("events.card.rectificationPeriod")
+        : t("events.card.registrationsClosed");
 
   if (singleEventError) return <Navigate to="/not_found/" />;
 
   return (
     <>
       <PageInfoCard
-        description="Aqui poderá consultar cada cartão de prova, pode observar toda a
-          informação relevante sobre essa prova, assim como os passos para
-          inscrever os seus Atletas, Equipas e Treinadores."
-        title={isSingleEventLoading ? "" : `Evento - ${singleEventData?.name}`}
+        description={t("events.card.description")}
+        title={
+          isSingleEventLoading
+            ? ""
+            : t("events.card.title", { name: singleEventData?.name })
+        }
       ></PageInfoCard>
       <Grid container spacing={3} mx={{ xs: 1, sm: 2, md: 4 }} mt={4}>
         <Grid container size={12}>
           <Grid size={userRole === undefined ? 12 : { xs: 12, md: 6 }}>
             <Card elevation={4}>
               <CardHeader
-                title="Informação Geral"
+                title={t("events.card.generalInfo")}
                 sx={{
                   "& .MuiCardHeader-title": {
                     fontWeight: "bold",
@@ -209,47 +207,45 @@ export default function EventCard() {
                     <Stack sx={{ p: 2, pb: 0 }}>
                       <List>
                         <CompInfoToolTip
-                          title="Tipo de Evento"
-                          text={
-                            EncounterOptions.find(
-                              (item) =>
-                                item.value === singleEventData?.encounter_type,
-                            )?.label ?? ""
-                          }
+                          title={t("events.card.type")}
+                          text={t(
+                            `events.types.${singleEventData?.encounter_type}`,
+                            { defaultValue: "" },
+                          )}
                           icon={<Info />}
                         />
                         <CompInfoToolTip
-                          title="Localização"
+                          title={t("events.card.location")}
                           text={singleEventData?.location ?? ""}
                           icon={<LocationPin />}
                         />
                         <CompInfoToolTip
-                          title="Início de Inscrições"
+                          title={t("events.card.registrationStart")}
                           text={singleEventData?.start_registration ?? ""}
                           icon={<Event />}
                         />
                         <CompInfoToolTip
-                          title="Fim de Inscrições"
+                          title={t("events.card.registrationEnd")}
                           text={singleEventData?.end_registration ?? ""}
                           icon={<EventBusy />}
                         />
                         <CompInfoToolTip
-                          title="Data limite de Retificações"
+                          title={t("events.card.rectificationDeadline")}
                           text={singleEventData?.retifications_deadline ?? ""}
                           icon={<EditCalendar />}
                         />
                         <CompInfoToolTip
-                          title="Data do Evento"
+                          title={t("events.card.date")}
                           text={singleEventData?.event_date ?? ""}
                           icon={<Today />}
                         />
                         <CompInfoToolTip
-                          title="Responsável"
+                          title={t("events.card.organizer")}
                           text={singleEventData?.custody || null}
                           icon={<LocalPolice />}
                         />
                         <CompInfoToolTip
-                          title="Email"
+                          title={t("events.card.email")}
                           text={
                             singleEventData?.email_contact === null ||
                             singleEventData?.email_contact === ""
@@ -259,7 +255,7 @@ export default function EventCard() {
                           icon={<Email />}
                         ></CompInfoToolTip>
                         <CompInfoToolTip
-                          title="Contacto"
+                          title={t("events.card.contact")}
                           text={
                             singleEventData?.contact === null
                               ? null
@@ -269,7 +265,7 @@ export default function EventCard() {
                         ></CompInfoToolTip>
                         {singleEventData?.has_registrations ? (
                           <CompInfoToolTip
-                            title="Número de Inscritos"
+                            title={t("events.card.registrationCount")}
                             text={singleEventData?.number_registrations.toString()}
                             icon={<HowToReg />}
                           ></CompInfoToolTip>
@@ -287,7 +283,7 @@ export default function EventCard() {
                   >
                     <GenerateButton
                       disabled={!singleEventData?.has_draw}
-                      label="Consultar Sorteios"
+                      label={t("events.card.viewDraws")}
                       to="draw/dynamic_view/"
                     ></GenerateButton>
                   </Grid>
@@ -304,7 +300,7 @@ export default function EventCard() {
               <Grid size={12}>
                 <Card>
                   <CardHeader
-                    title="Ficheiros"
+                    title={t("events.card.files")}
                     subheader={
                       <Grid mt={1} container spacing={2}>
                         {[
@@ -326,10 +322,10 @@ export default function EventCard() {
                             }
                           >
                             {uploadEventFile.isPending
-                              ? "A enviar..."
+                              ? t("events.card.uploading")
                               : singleEventData?.file
-                                ? "Substituir"
-                                : "Adicionar"}
+                                ? t("events.card.replaceFile")
+                                : t("events.card.addFile")}
                             <input
                               hidden
                               type="file"
@@ -366,7 +362,7 @@ export default function EventCard() {
                               }}
                               startIcon={<Delete />}
                             >
-                              Remover ficheiro
+                              {t("events.card.removeFile")}
                             </Button>
                           )}
                       </Grid>
@@ -386,11 +382,11 @@ export default function EventCard() {
                         rel="noopener noreferrer"
                         startIcon={<FileDownload />}
                       >
-                        Abrir ficheiro do Evento
+                        {t("events.card.openFile")}
                       </Button>
                     ) : (
                       <Typography variant="body2" color="textDisabled">
-                        Não existem ficheiros para este Evento.
+                        {t("events.card.noFiles")}
                       </Typography>
                     )}
                   </CardContent>
@@ -400,7 +396,7 @@ export default function EventCard() {
                 <Grid size={12}>
                   <Card>
                     <CardHeader
-                      title="Notas Importantes"
+                      title={t("events.card.notes")}
                       subheader={
                         userRole === "main_admin" ? (
                           <Button
@@ -413,7 +409,9 @@ export default function EventCard() {
                             }
                             startIcon={isDescriptionEdit ? <Clear /> : <Edit />}
                           >
-                            {isDescriptionEdit ? "Cancelar" : "Editar"}
+                            {isDescriptionEdit
+                              ? t("events.card.cancel")
+                              : t("events.card.edit")}
                           </Button>
                         ) : null
                       }
@@ -428,7 +426,7 @@ export default function EventCard() {
                         <TextField
                           color="warning"
                           variant={"outlined"}
-                          label="Descrição"
+                          label={t("events.card.descriptionLabel")}
                           fullWidth
                           required
                           multiline
@@ -439,7 +437,7 @@ export default function EventCard() {
                         />
                       ) : singleEventData?.description === "" ? (
                         <Typography variant="body2" color="textDisabled">
-                          Não existem informações adicionais para este Evento.
+                          {t("events.card.noNotes")}
                         </Typography>
                       ) : (
                         <Typography paddingLeft={1}>
@@ -460,7 +458,7 @@ export default function EventCard() {
                           onClick={() => handleDescriptionSubmit(description)}
                           variant="contained"
                         >
-                          Enviar
+                          {t("events.card.submit")}
                         </Button>
                       </CardActions>
                     ) : null}
@@ -471,11 +469,11 @@ export default function EventCard() {
                 <Grid size={12}>
                   <Card sx={{ width: "100%" }}>
                     <CardHeader
-                      title="Avaliação"
+                      title={t("events.card.rating")}
                       subheader={
                         userRole === "main_admin"
-                          ? "Depois da realização da prova, os Clubes poderão avaliar o Evento."
-                          : "Depois da realização da prova, poderá deixar uma avaliação"
+                          ? t("events.card.ratingAdminHelp")
+                          : t("events.card.ratingHelp")
                       }
                       sx={{
                         "& .MuiCardHeader-title": {
@@ -487,7 +485,9 @@ export default function EventCard() {
                     <CardContent sx={{ pt: 0, pb: 0, ml: 2 }}>
                       {userRole === "main_admin" ? (
                         <Typography>
-                          Nota geral do Evento: {singleEventData?.rating}
+                          {t("events.card.overallRating", {
+                            rating: singleEventData?.rating ?? "",
+                          })}
                         </Typography>
                       ) : isEventRateLoading ? (
                         <Box sx={{ display: "flex", justifyContent: "center" }}>
@@ -496,16 +496,18 @@ export default function EventCard() {
                       ) : eventRateError ? (
                         <ListItem disablePadding sx={{ m: 0 }}>
                           <ListItemButton disabled sx={{ m: 0, pb: 0 }}>
-                            <ListItemText primary={"Um erro ocorreu."} />
+                            <ListItemText
+                              primary={t("events.card.ratingError")}
+                            />
                           </ListItemButton>
                         </ListItem>
                       ) : eventRateData?.code === "event_not_ended" ? (
                         <Typography variant="body2" color="textDisabled">
-                          {eventRateData?.message}
+                          {t("events.card.ratingUnavailable")}
                         </Typography>
                       ) : eventRateData?.code === "already_rated" ? (
                         <Typography variant="body2" color="textDisabled">
-                          {eventRateData?.message}
+                          {t("events.card.alreadyRated")}
                         </Typography>
                       ) : (
                         <Grid justifyContent="center" container spacing={2}>
@@ -520,7 +522,9 @@ export default function EventCard() {
                                 sx={{ cursor: "pointer" }}
                               />
                             </ListItemIcon>
-                            <ListItemText>Muito boa</ListItemText>
+                            <ListItemText>
+                              {t("events.card.ratingGood")}
+                            </ListItemText>
                           </ListItemButton>
                           <ListItemButton
                             selected={selected === 2}
@@ -533,7 +537,9 @@ export default function EventCard() {
                                 sx={{ cursor: "pointer" }}
                               />
                             </ListItemIcon>
-                            <ListItemText>Assim-Assim</ListItemText>
+                            <ListItemText>
+                              {t("events.card.ratingAverage")}
+                            </ListItemText>
                           </ListItemButton>
                           <ListItemButton
                             selected={selected === 0}
@@ -546,7 +552,9 @@ export default function EventCard() {
                                 sx={{ cursor: "pointer" }}
                               />
                             </ListItemIcon>
-                            <ListItemText>Muito má</ListItemText>
+                            <ListItemText>
+                              {t("events.card.ratingBad")}
+                            </ListItemText>
                           </ListItemButton>
                         </Grid>
                       )}
@@ -568,14 +576,14 @@ export default function EventCard() {
                             onClick={handleEventRating}
                             variant="contained"
                           >
-                            Enviar
+                            {t("events.card.submit")}
                           </Button>
                           <Button
                             size="small"
                             disabled={selected === -1}
                             onClick={() => setSelected(-1)}
                           >
-                            Remover seleção
+                            {t("events.card.clearSelection")}
                           </Button>
                         </Stack>
                       </CardActions>
@@ -626,7 +634,7 @@ export default function EventCard() {
                         : "white",
                     }}
                   >
-                    Estado: {state}
+                    {t("events.card.status", { status: state })}
                   </Typography>
                 )}
               </CardContent>
@@ -634,7 +642,7 @@ export default function EventCard() {
           </Grid>
         ) : null}
         {userRole === undefined ? null : (
-          <FormCard title="Ações">
+          <FormCard title={t("events.card.actions")}>
             {isSingleEventLoading ? (
               <Grid container size={12} justifyContent={"center"}>
                 <CircularProgress />
@@ -661,11 +669,11 @@ export default function EventCard() {
                         onClick={handleDeleteModalOpen}
                         startIcon={<Delete />}
                       >
-                        Eliminar Evento
+                        {t("events.card.deleteEvent")}
                       </Button>
                       <SettingsButton
                         size="medium"
-                        label="Editar Evento"
+                        label={t("events.card.editEvent")}
                         handleOpen={handleEditModalOpen}
                       ></SettingsButton>
                     </>
@@ -674,18 +682,18 @@ export default function EventCard() {
                     userRole,
                   ) ||
                   singleEventData?.event_date < getFullDate() ||
-                  !singleEventData?.has_registrations ? null : singleEventData?.has_any_indiv ? (
+                  !singleEventData?.has_registrations ? null : (
                     <AddButton
-                      label="Adicionar/Consultar Inscrições"
+                      label={t("events.card.manageRegistrations")}
                       to="individuals/"
                       borderless
                     ></AddButton>
-                  ) : null}
+                  )}
                   {["main_admin", "superuser", "technician"].includes(
                     userRole,
                   ) ? null : singleEventData?.has_coach ? (
                     <AddButton
-                      label="Adicionar/Consultar Treinadores"
+                      label={t("events.card.manageCoaches")}
                       to="coaches/"
                       borderless
                       disabled={
@@ -698,7 +706,7 @@ export default function EventCard() {
                     userRole,
                   ) ? null : singleEventData?.has_any_team ? (
                     <AddButton
-                      label="Adicionar/Consultar Equipas"
+                      label={t("events.card.manageTeams")}
                       to="teams/"
                       borderless
                       disabled={
@@ -710,7 +718,7 @@ export default function EventCard() {
                   ) : null}
                   {userRole === "main_admin" ? (
                     <InfoButton
-                      label="Consultar Inscrições"
+                      label={t("events.card.viewRegistrations")}
                       to="individuals/"
                       borderless
                     ></InfoButton>
@@ -718,7 +726,7 @@ export default function EventCard() {
                   {singleEventData?.has_registrations &&
                   !["technician", "main_admin"].includes(userRole) ? (
                     <InfoButton
-                      label="Inscrições completas"
+                      label={t("events.card.allRegistrations")}
                       to="all_registry/"
                       borderless
                     ></InfoButton>
@@ -727,18 +735,18 @@ export default function EventCard() {
                   userRole !== "technician" ? (
                     <SettingsButton
                       size="medium"
-                      label="Consultar Escalões"
+                      label={t("events.card.viewCategories")}
                       to={`/events/${eventId!}/categories/`}
                     ></SettingsButton>
                   ) : null}
                   {singleEventData?.encounter_type === "comp" ? (
                     <GenerateButton
-                      label="Sorteios"
+                      label={t("events.card.draws")}
                       to="draw/"
                     ></GenerateButton>
                   ) : null}
                   <Tooltip
-                    title={"Este Evento ainda não foi realizado"}
+                    title={t("events.card.notHeld")}
                     disableHoverListener={
                       singleEventData?.event_date < getFullDate()
                     }
@@ -751,7 +759,7 @@ export default function EventCard() {
                         color="info"
                         onClick={() => navigate(`/classifications/${eventId}/`)}
                       >
-                        Classificações
+                        {t("events.card.classifications")}
                       </Button>
                     </span>
                   </Tooltip>
@@ -763,7 +771,7 @@ export default function EventCard() {
                       onClick={handleDownloadRegistrationsFile}
                       startIcon={<FileDownload />}
                     >
-                      Descarregar Inscrições
+                      {t("events.card.downloadRegistrations")}
                     </Button>
                   ) : null}
                   {["main_admin", "superuser", "technician"].includes(
@@ -777,7 +785,7 @@ export default function EventCard() {
                       variant="contained"
                       startIcon={<DeveloperBoard />}
                     >
-                      Ecrã de resultados e Monitorização
+                      {t("events.card.resultsDisplay")}
                     </Button>
                   ) : null}
                 </Grid>

@@ -292,7 +292,7 @@ export default function MembersPage() {
         </Tooltip>
       ) : person.request_status === null ||
         person.request_status !== "pending" ? (
-        <Tooltip arrow title={t("members.list.askVerification")}>
+        <Tooltip arrow title={t("members.profile.askVerification")}>
           <span>
             <IconButton
               onClick={(e) => {
@@ -575,7 +575,7 @@ export default function MembersPage() {
             ></AllUseTable>
           </Grid>
         ) : (
-          <Grid container spacing={3} m={2}>
+          <Grid container spacing={3}>
             {memberRows?.length === 0 ? (
               <Card
                 variant="outlined"

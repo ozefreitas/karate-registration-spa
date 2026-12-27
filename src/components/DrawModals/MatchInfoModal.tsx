@@ -18,9 +18,9 @@ import MatchDetailCard from "./MatchDetailCard";
 import MatchDetailEditCard from "./MatchDetailEditCard";
 import { useForm } from "react-hook-form";
 import { drawsHooks } from "../../hooks";
-import { RoundsOptions } from "../../config";
 import { callNotiStack } from "../../utils/utils";
 import { useSnackbar } from "notistack";
+import { useTranslation } from "react-i18next";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
@@ -42,6 +42,7 @@ export default function MatchInfoModal(
     team?: boolean;
   }>,
 ) {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
   const [selectedWinner, setSelectedWinner] = React.useState<string>("");
   const updateMatch = drawsHooks.useUpdateMatch();
@@ -153,7 +154,7 @@ export default function MatchInfoModal(
     ) {
       callNotiStack(
         enqueueSnackbar,
-        "Vencedor selecionado não é o que tem mais bandeiras! Verifique o resultado.",
+        t("draw.match.flagsMismatch"),
         "error",
       );
       return;
@@ -164,7 +165,7 @@ export default function MatchInfoModal(
     ) {
       callNotiStack(
         enqueueSnackbar,
-        "Vencedor selecionado não é o que tem mais bandeiras! Verifique o resultado.",
+        t("draw.match.flagsMismatch"),
         "error",
       );
       return;
@@ -178,7 +179,7 @@ export default function MatchInfoModal(
     ) {
       callNotiStack(
         enqueueSnackbar,
-        "Soma de bandeira não resulta em 5. Retifique!",
+        t("draw.match.flagsSum"),
         "error",
       );
       return;
@@ -192,7 +193,7 @@ export default function MatchInfoModal(
     ) {
       callNotiStack(
         enqueueSnackbar,
-        "Atribua as bandeiras da partida para submeter um vencedor.",
+        t("draw.match.flagsRequired"),
         "error",
       );
       return;
@@ -260,7 +261,7 @@ export default function MatchInfoModal(
     ) {
       callNotiStack(
         enqueueSnackbar,
-        "Vencedor selecionado não é o que tem mais pontos! Verifique o resultado.",
+        t("draw.match.pointsMismatch"),
         "error",
       );
       return;
@@ -271,7 +272,7 @@ export default function MatchInfoModal(
     ) {
       callNotiStack(
         enqueueSnackbar,
-        "Vencedor selecionado não é o que tem mais pontos! Verifique o resultado.",
+        t("draw.match.pointsMismatch"),
         "error",
       );
       return;
@@ -360,10 +361,9 @@ export default function MatchInfoModal(
           <Grid>
             <Chip
               label={
-                RoundsOptions.find(
-                  (item) =>
-                    Number(item.value) === props.matchData?.round_number,
-                )?.label
+                t(`draw.rounds.${props.matchData?.round_number}`, {
+                  defaultValue: "",
+                })
               }
             ></Chip>
             <Typography fontWeight={"bold"} m={2} ml={1} variant="h4">
@@ -453,7 +453,7 @@ export default function MatchInfoModal(
                 color="text.secondary"
                 sx={{ lineHeight: 1.7 }}
               >
-                Vencedor:
+                {t("draw.match.winner")}
               </Typography>
               <Typography variant="h5" fontWeight={"bold"} color="text.primary">
                 {props.matchData?.winner.full_name}
@@ -463,11 +463,10 @@ export default function MatchInfoModal(
             <Grid size={12} p={2}>
               <Stack spacing={0.5} mb={2.5} alignItems="center">
                 <Typography variant="h6" fontWeight={700}>
-                  Selecionar vencedor
+                  {t("draw.match.selectWinner")}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Escolha o lado vencedor. Clique novamente para limpar a
-                  seleção.
+                  {t("draw.match.selectWinnerHelp")}
                 </Typography>
               </Stack>
               <Grid container spacing={2}>
@@ -531,7 +530,7 @@ export default function MatchInfoModal(
                           {side}
                         </Typography>
                         {isSelected && (
-                          <Typography variant="caption">Selecionado</Typography>
+                          <Typography variant="caption">{t("draw.match.selected")}</Typography>
                         )}
                       </Button>
                     </Grid>
@@ -570,7 +569,7 @@ export default function MatchInfoModal(
                   }
                 }}
               >
-                Confirmar
+                {t("common.confirm")}
               </Button>
               <Button
                 size="small"
@@ -590,7 +589,7 @@ export default function MatchInfoModal(
                   }
                 }}
               >
-                Reverter
+                {t("draw.revert")}
               </Button>
             </>
           ) : null}
@@ -601,7 +600,7 @@ export default function MatchInfoModal(
               setSelectedWinner("");
             }}
           >
-            Voltar
+            {t("common.back")}
           </Button>
         </Stack>
       </DialogActions>

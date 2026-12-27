@@ -17,10 +17,12 @@ import InfoBaseModal from "../base-modals/InfoBaseModal";
 import { disciplinesHooks, drawsHooks } from "../../hooks";
 import { useEffect } from "react";
 import { getGraduationFromValue } from "../../config";
+import { useTranslation } from "react-i18next";
 
 export default function MergeBracketModal(
   props: Readonly<{ isOpen: boolean; handleClose: any; title: any }>,
 ) {
+  const { t } = useTranslation();
   const {
     control,
     handleSubmit,
@@ -57,10 +59,10 @@ export default function MergeBracketModal(
 
   const onSubmit = (data: any) => {
     if (data.name === "") {
-      setError("name", { message: "Este campo é obrigatório" });
+      setError("name", { message: t("draw.merge.required") });
     }
     if (data.category === "") {
-      setError("category", { message: "Este campo é obrigatório" });
+      setError("category", { message: t("draw.merge.required") });
     }
 
     if (data.name !== "" && data.category !== "") {
@@ -89,19 +91,16 @@ export default function MergeBracketModal(
         props.handleClose();
         reset();
       }}
-      title={`Fundir ${props.title?.name}`}
+      title={t("draw.merge.title", { name: props.title?.name })}
       onSubmit={handleSubmit(onSubmit)}
       size="md"
     >
       <Grid container alignItems={"center"}>
         <Typography px={2} pb={2} variant="body1">
-          Ocasionalmente, alguns Escalões podem não ter inscrições suficientes.
-          Contudo, alguns Escalões também permitem a fusão com outros, de forma
-          permitir a partipação de Atletas, que de outra forma, iriam ver a sua
-          prova eliminada.
+          {t("draw.merge.intro")}
         </Typography>
         <Typography px={2} variant="body1">
-          Escolha o novo nome do Escalão.
+          {t("draw.merge.newName")}
         </Typography>
         <Grid m={2} size={6}>
           <Controller
@@ -111,7 +110,7 @@ export default function MergeBracketModal(
               <TextField
                 color="warning"
                 variant={"outlined"}
-                label="Nome"
+                label={t("draw.columns.name")}
                 required
                 fullWidth
                 {...field}
@@ -125,7 +124,7 @@ export default function MergeBracketModal(
           />
         </Grid>
         <Typography px={2} variant="body1">
-          Escolha o Escalão com o qual deseja fundir.
+          {t("draw.merge.chooseCategory")}
         </Typography>
         <Grid m={2} size={6}>
           <Controller
@@ -135,7 +134,7 @@ export default function MergeBracketModal(
               <TextField
                 color="warning"
                 variant={"outlined"}
-                label="Escalão"
+                label={t("draw.category")}
                 required
                 select
                 fullWidth
@@ -155,13 +154,13 @@ export default function MergeBracketModal(
                       my: 3,
                     }}
                   >
-                    <CircularProgress sx={{ mr: 2 }} />A carregar Atletas...
+                    <CircularProgress sx={{ mr: 2 }} />{t("draw.loadingAthletes")}
                   </MenuItem>
                 ) : (
                   [
                     availableCategories?.length === 0 ? (
                       <MenuItem key="empty" disabled>
-                        Sem opções disponíveis.
+                        {t("draw.noOptions")}
                       </MenuItem>
                     ) : (
                       <MenuItem
@@ -169,7 +168,7 @@ export default function MergeBracketModal(
                         sx={{ color: "text.disabled" }}
                         value=""
                       >
-                        -- Selecionar --
+                        {t("draw.select")}
                       </MenuItem>
                     ),
                     ...(availableCategories?.map(
@@ -187,7 +186,10 @@ export default function MergeBracketModal(
                           value={category.id}
                         >
                           <Typography variant="subtitle2" fontWeight={700}>
-                            {category.name} {category.gender}
+                            {category.name}{" "}
+                            {t(`members.genders.${category.gender}`, {
+                              defaultValue: category.gender,
+                            })}
                           </Typography>
                           <Stack spacing={0.75}>
                             <Stack
@@ -203,18 +205,22 @@ export default function MergeBracketModal(
                                 color="text.secondary"
                                 sx={{ minWidth: 68 }}
                               >
-                                Idade
+                                {t("events.categories.age")}
                               </Typography>
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Mín. ${category.min_age ?? "N/A"} anos`}
+                                label={t("events.categories.minimumAge", {
+                                  value: category.min_age ?? "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Máx. ${category.max_age ?? "N/A"} anos`}
+                                label={t("events.categories.maximumAge", {
+                                  value: category.max_age ?? "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                             </Stack>
@@ -231,26 +237,28 @@ export default function MergeBracketModal(
                                 color="text.secondary"
                                 sx={{ minWidth: 68 }}
                               >
-                                Graduação
+                                {t("events.categories.rank")}
                               </Typography>
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Mín. ${
-                                  getGraduationFromValue(
-                                    Number(category.min_grad),
-                                  ) ?? "N/A"
-                                }`}
+                                label={t("events.categories.minimum", {
+                                  value:
+                                    getGraduationFromValue(
+                                      Number(category.min_grad),
+                                    ) ?? "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Máx. ${
-                                  getGraduationFromValue(
-                                    Number(category.max_grad),
-                                  ) ?? "N/A"
-                                }`}
+                                label={t("events.categories.maximum", {
+                                  value:
+                                    getGraduationFromValue(
+                                      Number(category.max_grad),
+                                    ) ?? "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                             </Stack>
@@ -267,26 +275,26 @@ export default function MergeBracketModal(
                                 color="text.secondary"
                                 sx={{ minWidth: 68 }}
                               >
-                                Peso
+                                {t("events.categories.weight")}
                               </Typography>
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Mín. ${
-                                  category.min_weight
+                                label={t("events.categories.minimum", {
+                                  value: category.min_weight
                                     ? `${category.min_weight} Kg`
-                                    : "N/A"
-                                }`}
+                                    : "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                label={`Máx. ${
-                                  category.max_weight
+                                label={t("events.categories.maximum", {
+                                  value: category.max_weight
                                     ? `${category.max_weight} Kg`
-                                    : "N/A"
-                                }`}
+                                    : "N/A",
+                                })}
                                 sx={{ borderColor: "divider" }}
                               />
                             </Stack>
@@ -304,12 +312,14 @@ export default function MergeBracketModal(
                                   color="text.secondary"
                                   sx={{ minWidth: 68 }}
                                 >
-                                  Equipa
+                                  {t("events.categories.team")}
                                 </Typography>
                                 <Chip
                                   size="small"
                                   variant="outlined"
-                                  label={`Máx. ${category.max_athletes} atletas`}
+                                  label={t("events.categories.maximumAthletes", {
+                                    count: category.max_athletes,
+                                  })}
                                   sx={{ borderColor: "divider" }}
                                 />
                               </Stack>
@@ -331,8 +341,7 @@ export default function MergeBracketModal(
             render={({ field }) => (
               <FormControl component="fieldset" variant="standard">
                 <FormLabel sx={{ mb: 1 }}>
-                  Selecione este campo para otimizar a separação de Membros do
-                  mesmo Clube.
+                  {t("draw.splitClubsHelp")}
                 </FormLabel>
                 <Stack spacing={1}>
                   <FormControlLabel
@@ -348,7 +357,7 @@ export default function MergeBracketModal(
                         name="splitClubs"
                       />
                     }
-                    label="Dividir Clubes"
+                    label={t("draw.splitClubs")}
                     sx={{ justifyContent: "left", marginLeft: 0 }}
                   />
                   {!!errors.splitClubs && (
@@ -368,8 +377,7 @@ export default function MergeBracketModal(
             render={({ field }) => (
               <FormControl component="fieldset" variant="standard">
                 <FormLabel sx={{ mb: 1 }}>
-                  Selecione este campo para otimizar a separação de Membros
-                  favoritos (vencedores de provas anteriores).
+                  {t("draw.splitFavouritesHelp")}
                 </FormLabel>
                 <Stack spacing={1}>
                   <FormControlLabel
@@ -385,7 +393,7 @@ export default function MergeBracketModal(
                         name="splitFavourites"
                       />
                     }
-                    label="Dividir Favoritos"
+                    label={t("draw.splitFavourites")}
                     sx={{ justifyContent: "left", marginLeft: 0 }}
                   />
                   {!!errors.splitFavourites && (
@@ -399,10 +407,7 @@ export default function MergeBracketModal(
           />
         </Grid>
         <FormHelperText sx={{ px: 2, mt: 5, fontSize: 12 }}>
-          Será feita a validação da possibilidade do Escalão escolhido ser
-          passível de ser fundido com o Escalão selecionado anteriormente. Em
-          caso positivo, o sorteio será gerado, e deverá abrir o novo Escalão
-          com o nome escolhido acima.
+          {t("draw.merge.note")}
         </FormHelperText>
       </Grid>
     </InfoBaseModal>

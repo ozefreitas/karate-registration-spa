@@ -10,6 +10,8 @@ import {
   ContentCopy,
   Person,
   InfoOutlined,
+  VerifiedUser,
+  HourglassBottom,
 } from "@mui/icons-material";
 import { membersHooks } from "../../hooks";
 import { useAuth } from "../../access/GlobalAuthProvider";
@@ -179,12 +181,14 @@ export default function PersonalInfoSection(
   const [isWeightRedirectionModalOpen, setIsWeightRedirectionModalOpen] =
     useState<boolean>(false);
   const [isRequestModalOpen, setIsRequestModalOpen] = useState<boolean>(false);
+  const [requestType, setRequestType] = useState<RequestTypeEnum | null>(null);
 
-  const handleRequestExamModalOpen = () => {
+  const handleRequestModalOpen = (requestType: RequestTypeEnum) => {
+    setRequestType(requestType);
     setIsRequestModalOpen(true);
   };
 
-  const handleRequestExamModalClose = () => {
+  const handleRequestModalClose = () => {
     setIsRequestModalOpen(false);
   };
 
@@ -308,7 +312,57 @@ export default function PersonalInfoSection(
 
   return (
     <Grid>
-      <Grid size={12} container justifyContent={"flex-end"} mt={1} mb={3} spacing={1}>
+      <Grid
+        size={12}
+        container
+        justifyContent={"flex-end"}
+        mt={1}
+        mb={3}
+        spacing={1}
+      >
+        {
+          <Grid>
+            <Tooltip
+              arrow
+              title={
+                props.memberData?.is_validated
+                  ? t("members.profile.alreadyVerified")
+                  : props.memberData?.request_status === null ||
+                      props.memberData?.request_status !== "pending"
+                    ? t("members.profile.askVerification")
+                    : null
+              }
+            >
+              <span>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  disabled={
+                    isValidated ||
+                    props.memberData?.request_status === "pending"
+                  }
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRequestModalOpen(RequestTypeEnum.VERIFY);
+                  }}
+                  startIcon={
+                    props.memberData?.request_status === null ||
+                    props.memberData?.request_status !== "pending" ? (
+                      <VerifiedUser />
+                    ) : (
+                      <HourglassBottom />
+                    )
+                  }
+                >
+                  {props.memberData?.request_status === null ||
+                  props.memberData?.request_status !== "pending"
+                    ? t("members.profile.verificationButton")
+                    : t("members.profile.pendingVerification")}
+                </Button>
+              </span>
+            </Tooltip>
+          </Grid>
+        }
         <Grid>
           {["superuser", "subed_club"].includes(userRole!) ? (
             <Grid>
@@ -318,7 +372,6 @@ export default function PersonalInfoSection(
                     ? t("members.profile.duplicateLimit")
                     : null
                 }
-                placement="right"
                 arrow
               >
                 <span>
@@ -390,16 +443,23 @@ export default function PersonalInfoSection(
           </Button>
         )}
         {["main_admin", "superuser", "subed_club"].includes(userRole!) ? (
-          <Button
-            variant="contained"
-            color="error"
-            size="small"
-            startIcon={<Delete />}
-            disabled={!isValidated}
-            onClick={handleModalOpen}
+          <Tooltip
+            arrow
+            title={isValidated ? t("members.profile.removeVerified") : ""}
           >
-            {t("members.profile.remove")}
-          </Button>
+            <span>
+              <Button
+                variant="contained"
+                color="error"
+                size="small"
+                startIcon={<Delete />}
+                disabled={isValidated}
+                onClick={handleModalOpen}
+              >
+                {t("members.profile.remove")}
+              </Button>
+            </span>
+          </Tooltip>
         ) : null}
       </Grid>
       {/* Main Info Section */}
@@ -483,7 +543,7 @@ export default function PersonalInfoSection(
               hasRequest
               is_validated={props.memberData?.is_validated}
               exam_request_status={props.memberData?.exam_request_status}
-              handleOpen={handleRequestExamModalOpen}
+              handleOpen={() => handleRequestModalOpen(RequestTypeEnum.EXAMS)}
             />
           </Grid>
         </FieldRow>
@@ -663,8 +723,8 @@ export default function PersonalInfoSection(
       <RequestModal
         id={props.memberData?.id}
         isOpen={isRequestModalOpen}
-        handleClose={handleRequestExamModalClose}
-        requestType={RequestTypeEnum.EXAMS}
+        handleClose={handleRequestModalClose}
+        requestType={requestType!}
       ></RequestModal>
     </Grid>
   );

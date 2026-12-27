@@ -19,6 +19,7 @@ import MembersModal from "../../components/Modals/MembersModal";
 import { disciplinesHooks, eventsHooks } from "../../hooks";
 import CategoriesReadOnlyModal from "../../components/Categories/CategoriesReadOnlyModal";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
+import DisciplineTabs from "../../components/General/DisciplineTabs";
 import { getGraduationFromValue } from "../../config";
 import { formatDateTime, getFullDate } from "../../utils/utils";
 import UnAuthorizedPage from "../ErrorPages/UnAuthorizedPage";
@@ -34,8 +35,10 @@ import {
   Tooltip as RechartToolTip,
   Cell,
 } from "recharts";
+import { useTranslation } from "react-i18next";
 
 export default function IndividualsPage() {
+  const { t } = useTranslation();
   const { userRole } = useAuth();
   const { id: eventId } = useParams<{ id: string }>();
   const { enqueueSnackbar } = useSnackbar();
@@ -59,10 +62,7 @@ export default function IndividualsPage() {
   };
 
   const { data: categoryStats } =
-    eventsHooks.useRegistrationsPerEventPerCategoryData(
-      eventId!,
-      userRole,
-    );
+    eventsHooks.useRegistrationsPerEventPerCategoryData(eventId!, userRole);
 
   const chartData = categoryStats
     ?.filter((row: any) => {
@@ -88,28 +88,53 @@ export default function IndividualsPage() {
       false,
       false,
       Boolean(singleEventData?.has_any_team) &&
-        ["main_admin", "superuser", "single_admin"].includes(userRole) ===
-          true
+        ["main_admin", "superuser", "single_admin"].includes(userRole) === true
         ? undefined
         : false,
     );
 
   const state = singleEventData?.is_open
-    ? "Inscrições abertas"
+    ? t("events.card.registrationsOpen")
     : singleEventData?.is_retification
-      ? "Período de retificações"
-      : "Inscrições Encerradas";
+      ? t("events.card.rectificationPeriod")
+      : t("events.card.registrationsClosed");
+
+  const paymentColumns = [
+    { key: "amount_due", label: t("registry.amountDue") },
+    { key: "payment_status", label: t("registry.paymentStatus") },
+  ];
+
+  const currencyFormat = new Intl.NumberFormat("pt-PT", {
+    style: "currency",
+    currency: "EUR",
+  });
+
+  // Both values are null when the user may not see this registration's payment
+  const getPaymentCells = (registration: any) => ({
+    amount_due:
+      registration.amount_due === null ? (
+        <Typography color="textDisabled">N/A</Typography>
+      ) : (
+        currencyFormat.format(Number(registration.amount_due))
+      ),
+    payment_status:
+      registration.payment_status === null ? (
+        <Typography color="textDisabled">N/A</Typography>
+      ) : (
+        t(`registry.paymentStatuses.${registration.payment_status}`)
+      ),
+  });
 
   const getIndividualColumnMapping = (isCoach?: boolean) => {
     // Base columns except the one that must be last
-    const baseColumns = [{ key: "full_name", label: "Nome" }];
+    const baseColumns = [{ key: "full_name", label: t("draw.columns.name") }];
 
     if (["main_admin", "single_admin", "superuser"].includes(userRole)) {
       baseColumns.push(
-        { key: "age", label: "Idade" },
-        { key: "weight", label: "Peso" },
-        { key: "graduation", label: "Graduação" },
-        { key: "id_number", label: "Nº Membro" },
+        { key: "age", label: t("draw.columns.age") },
+        { key: "weight", label: t("draw.columns.weight") },
+        { key: "graduation", label: t("draw.columns.rank") },
+        { key: "id_number", label: t("registry.memberNumber") },
       );
     }
 
@@ -118,14 +143,15 @@ export default function IndividualsPage() {
       disciplinesData?.results.length !== 0 &&
       (isCoach === undefined || isCoach === false)
     ) {
-      baseColumns.push({ key: "category", label: "Escalão" });
+      baseColumns.push({ key: "category", label: t("draw.category") });
     }
-    baseColumns.push({ key: "gender", label: "Género" });
+    baseColumns.push({ key: "gender", label: t("draw.columns.gender") });
     if (["main_admin", "single_admin", "superuser"].includes(userRole)) {
-      baseColumns.push({ key: "club", label: "Clube" });
+      baseColumns.push({ key: "club", label: t("draw.columns.club") });
     }
+    baseColumns.push(...paymentColumns);
     // Always add this one last
-    baseColumns.push({ key: "added_at", label: "Data Inscrição" });
+    baseColumns.push({ key: "added_at", label: t("registry.registeredAt") });
 
     return baseColumns;
   };
@@ -135,13 +161,14 @@ export default function IndividualsPage() {
   const getTeamsColumnMapping = () => {
     // Base columns except the one that must be last
     const baseColumns = [
-      { key: "member1", label: "Atleta 1" },
-      { key: "member2", label: "Atleta 2" },
-      { key: "member3", label: "Atleta 3" },
-      { key: "category", label: "Escalão" },
-      { key: "gender", label: "Género" },
-      { key: "club", label: "Clube" },
-      { key: "added_at", label: "Data Inscrição" },
+      { key: "member1", label: t("draw.columns.athlete1") },
+      { key: "member2", label: t("draw.columns.athlete2") },
+      { key: "member3", label: t("draw.columns.athlete3") },
+      { key: "category", label: t("draw.category") },
+      { key: "gender", label: t("draw.columns.gender") },
+      { key: "club", label: t("draw.columns.club") },
+      ...paymentColumns,
+      { key: "added_at", label: t("registry.registeredAt") },
     ];
 
     return baseColumns;
@@ -180,14 +207,18 @@ export default function IndividualsPage() {
           <Paper elevation={1} sx={{ py: 2, px: 3 }}>
             <Grid>
               <Typography>
-                Modalidade: {payload[0].payload.name.split(" - ")[0]}
+                {t("registry.discipline", {
+                  name: payload[0].payload.name.split(" - ")[0],
+                })}
               </Typography>
               <Typography>
-                Escalão: {payload[0].payload.name.split(" - ")[1]}
+                {t("registry.category", {
+                  name: payload[0].payload.name.split(" - ")[1],
+                })}
               </Typography>
-              <Typography
-                fontWeight={"bold"}
-              >{`Número de inscritos: ${payload[0].value}`}</Typography>
+              <Typography fontWeight={"bold"}>
+                {t("registry.count", { count: payload[0].value })}
+              </Typography>
             </Grid>
           </Paper>
         )}
@@ -206,12 +237,7 @@ export default function IndividualsPage() {
   const handleDownloadMyRegistrations = async () => {
     const { data, isError } = await refetchMyRegistrationFile();
     if (isError || !data) {
-      callNotiStack(
-        enqueueSnackbar,
-        "Ocorreu um erro! Tente novamente.",
-        "error",
-        3000,
-      );
+      callNotiStack(enqueueSnackbar, t("events.messages.error"), "error", 3000);
       return;
     }
 
@@ -223,11 +249,7 @@ export default function IndividualsPage() {
     link.click();
     link.remove();
     globalThis.URL.revokeObjectURL(url);
-    callNotiStack(
-      enqueueSnackbar,
-      "Download de inscrições iniciado! Verifique a sua pasta de Transferências.",
-      "success",
-    );
+    callNotiStack(enqueueSnackbar, t("events.card.downloadStarted"), "success");
   };
 
   return (
@@ -235,21 +257,18 @@ export default function IndividualsPage() {
       <PageInfoCard
         description={
           <>
-            Aqui poderá consultar todos os Membros que estão inscritos para a
-            prova que selecionou. <p></p> Tal como presente nas regras, no
-            período de retificações apenas pode eliminar inscrições, e quando as
-            inscrições estiverem fechadas não podem ser efetuadas operações,
-            apenas ser visualizadas as inscrições. <p></p>
-            Ao clicar em "Selecionar Atleta", apenas irão aparecer aqueles que
-            estejam marcados como "Competidores". Se Membro não constar na
-            lista, por favor verifique na página de perfil desse Membro se o
-            campo "É Competidor" está selecionado. Caso não possua uma
-            subscrição, contacte um administrador de imediato.
+            {t("registry.intro")} <p></p> {t("registry.rules")} <p></p>
+            {t("registry.help")}
           </>
         }
-        title={`Inscritos em ${singleEventData?.name}`}
+        title={t("registry.title", { name: singleEventData?.name })}
       ></PageInfoCard>
-      <Grid spacing={3} container mx={{ xs: 1, sm: 2, md: 4 }}>
+      <Grid
+        spacing={3}
+        container
+        mb={2}
+        mx={{ xs: 1, sm: 2, md: 4 }}
+      >
         <Card>
           <CardContent
             sx={{
@@ -280,12 +299,12 @@ export default function IndividualsPage() {
                       : "red",
                 }}
               >
-                Estado: {state}
+                {t("events.card.status", { status: state })}
               </Typography>
             )}
           </CardContent>
         </Card>
-        {singleEventData?.is_open && hasRegisteredIndividuals && (
+        {singleEventData?.is_open && (
           <Button
             variant="contained"
             color="success"
@@ -300,7 +319,7 @@ export default function IndividualsPage() {
               "& .MuiButton-startIcon": { m: 0 },
             }}
           >
-            Inscrever
+            {t("registry.register")}
           </Button>
         )}
         {userRole === "subed_club" && hasRegisteredIndividuals && (
@@ -318,7 +337,7 @@ export default function IndividualsPage() {
               "& .MuiButton-startIcon": { m: 0 },
             }}
           >
-            Descarregar Inscrições
+            {t("registry.download")}
           </Button>
         )}
       </Grid>
@@ -330,7 +349,11 @@ export default function IndividualsPage() {
         ) : disciplinesData?.results.length === 0 ? (
           <AllUseTable
             type="Individuais"
-            data={singleEventData?.individuals}
+            data={(singleEventData?.individuals as any)?.map((person: any) => ({
+              ...person,
+              added_at: formatDateTime(person.added_at, "both"),
+              ...getPaymentCells(person),
+            }))}
             count={singleEventData?.individuals.length ?? 0}
             columnsHeaders={individualsColumnMaping}
             actions
@@ -340,9 +363,7 @@ export default function IndividualsPage() {
           />
         ) : (
           <>
-            {["main_admin", "superuser", "single_admin"].includes(
-              userRole,
-            ) && (
+            {["main_admin", "superuser", "single_admin"].includes(userRole) && (
               <Grid size={12} width="100%">
                 <Card sx={{ mt: 5 }}>
                   <CardHeader
@@ -364,7 +385,7 @@ export default function IndividualsPage() {
                         </Grid>
 
                         <Typography variant="h6" fontWeight="bold">
-                          Inscrições por Escalão
+                          {t("registry.byCategory")}
                         </Typography>
                       </Grid>
                     }
@@ -400,7 +421,7 @@ export default function IndividualsPage() {
                               setCurrentRegistrationType("indiv");
                             }}
                           >
-                            Individual
+                            {t("registry.individual")}
                           </Button>
                           <Button
                             sx={{ borderRadius: 10 }}
@@ -414,7 +435,7 @@ export default function IndividualsPage() {
                               setCurrentRegistrationType("teams");
                             }}
                           >
-                            Equipas
+                            {t("draw.teams")}
                           </Button>
                         </Box>
                       </Grid>
@@ -434,7 +455,7 @@ export default function IndividualsPage() {
                           height={70}
                           label={{
                             position: "insideBottom",
-                            value: "Escalão",
+                            value: t("draw.category"),
                             dy: 100,
                           }}
                         />
@@ -442,7 +463,7 @@ export default function IndividualsPage() {
                           allowDecimals={false}
                           label={{
                             position: "insideTopLeft",
-                            value: "Nº Inscrições",
+                            value: t("registry.chartCount"),
                             angle: -90,
                             dy: 210,
                           }}
@@ -463,120 +484,121 @@ export default function IndividualsPage() {
               </Grid>
             )}
 
-            {disciplinesData?.results.map((discipline: any, index: any) => {
-              const disciplineIndividuals = discipline?.individuals.map(
-                (personInfo: any) => {
-                  const category =
-                    personInfo.category === null
-                      ? "N/A"
-                      : personInfo.category.min_weight === null &&
-                          personInfo.category.max_weight === null
-                        ? personInfo.category.name
-                        : personInfo.category.min_weight !== null &&
+            <DisciplineTabs disciplines={disciplinesData?.results ?? []}>
+              {(discipline: any) => {
+                const disciplineIndividuals = discipline?.individuals.map(
+                  (personInfo: any) => {
+                    const category =
+                      personInfo.category === null
+                        ? "N/A"
+                        : personInfo.category.min_weight === null &&
                             personInfo.category.max_weight === null
-                          ? `${personInfo.category.name} +${personInfo.category.min_weight}Kg`
-                          : `${personInfo.category.name} -${personInfo.category.max_weight}Kg`;
+                          ? personInfo.category.name
+                          : personInfo.category.min_weight !== null &&
+                              personInfo.category.max_weight === null
+                            ? `${personInfo.category.name} +${personInfo.category.min_weight}Kg`
+                            : `${personInfo.category.name} -${personInfo.category.max_weight}Kg`;
 
-                  return {
-                    id: personInfo.person.id,
-                    row_key: personInfo.id,
-                    full_name: personInfo.person.full_name,
-                    age: personInfo.person.age,
-                    weight: personInfo.person.weight ?? (
-                      <Typography color="textDisabled">N/A</Typography>
-                    ),
-                    graduation: getGraduationFromValue(
-                      Number(personInfo.person.graduation),
-                    ) ?? <Typography color="textDisabled">N/A</Typography>,
-                    id_number: personInfo.person.id_number ?? (
-                      <Typography color="textDisabled">N/A</Typography>
-                    ),
-                    gender: personInfo.person.gender,
-                    club: personInfo.person.club,
-                    category: personInfo.is_merge_source ? (
-                      `${category} (Fundido)`
-                    ) : personInfo.category === null ? (
-                      <Typography color="textDisabled">N/A</Typography>
-                    ) : (
-                      category
-                    ),
-                    added_at: formatDateTime(personInfo.added_at, "both"),
-                  };
-                },
-              );
+                    return {
+                      id: personInfo.person.id,
+                      row_key: personInfo.id,
+                      full_name: personInfo.person.full_name,
+                      age: personInfo.person.age,
+                      weight: personInfo.person.weight ?? (
+                        <Typography color="textDisabled">N/A</Typography>
+                      ),
+                      graduation: getGraduationFromValue(
+                        Number(personInfo.person.graduation),
+                      ) ?? <Typography color="textDisabled">N/A</Typography>,
+                      id_number: personInfo.person.id_number ?? (
+                        <Typography color="textDisabled">N/A</Typography>
+                      ),
+                      gender: t(`members.genders.${personInfo.person.gender}`, {
+                        defaultValue: personInfo.person.gender,
+                      }),
+                      club: personInfo.person.club,
+                      category: personInfo.is_merge_source ? (
+                        t("registry.merged", { category })
+                      ) : personInfo.category === null ? (
+                        <Typography color="textDisabled">N/A</Typography>
+                      ) : (
+                        category
+                      ),
+                      ...getPaymentCells(personInfo),
+                      added_at: formatDateTime(personInfo.added_at, "both"),
+                    };
+                  },
+                );
 
-              const disciplineTeams = discipline?.teams.map(
-                (teamInfo: any) => ({
-                  id: teamInfo.team.id,
-                  member1:
-                    teamInfo.team.athlete1 === null ? (
-                      <Typography color="textDisabled">N/A</Typography>
-                    ) : (
-                      teamInfo.team.athlete1.full_name
-                    ),
-                  member2:
-                    teamInfo.team.athlete2 === null ? (
-                      <Typography color="textDisabled">N/A</Typography>
-                    ) : (
-                      teamInfo.team.athlete2.full_name
-                    ),
-                  member3:
-                    teamInfo.team.athlete3 === null ? (
-                      <Typography color="textDisabled" align="center">
-                        N/A
-                      </Typography>
-                    ) : teamInfo.team.athlete4 ? (
-                      <Grid
-                        container
-                        justifyContent="center"
-                        alignItems="center"
-                      >
-                        <Badge
-                          badgeContent="+1"
-                          color="secondary"
-                          sx={{
-                            "& .MuiBadge-badge": {
-                              right: -18,
-                              top: 2,
-                            },
-                          }}
+                const disciplineTeams = discipline?.teams.map(
+                  (teamInfo: any) => ({
+                    id: teamInfo.team.id,
+                    member1:
+                      teamInfo.team.athlete1 === null ? (
+                        <Typography color="textDisabled">N/A</Typography>
+                      ) : (
+                        teamInfo.team.athlete1.full_name
+                      ),
+                    member2:
+                      teamInfo.team.athlete2 === null ? (
+                        <Typography color="textDisabled">N/A</Typography>
+                      ) : (
+                        teamInfo.team.athlete2.full_name
+                      ),
+                    member3:
+                      teamInfo.team.athlete3 === null ? (
+                        <Typography color="textDisabled" align="center">
+                          N/A
+                        </Typography>
+                      ) : teamInfo.team.athlete4 ? (
+                        <Grid
+                          container
+                          justifyContent="center"
+                          alignItems="center"
                         >
-                          <Typography>
-                            {teamInfo.team.athlete3?.full_name}
-                          </Typography>
-                        </Badge>
-                      </Grid>
-                    ) : (
-                      <Typography align="center">
-                        {teamInfo.team.athlete3?.full_name}
-                      </Typography>
-                    ),
-                  gender:
-                    teamInfo.team.gender === "Masculino"
-                      ? "M"
-                      : teamInfo.team.gender === "Feminino"
-                        ? "F"
-                        : "Misto",
-                  category: teamInfo.team.category.name,
-                  club: teamInfo.team.club,
-                  added_at: formatDateTime(teamInfo.added_at, "both"),
-                }),
-              );
+                          <Badge
+                            badgeContent="+1"
+                            color="secondary"
+                            sx={{
+                              "& .MuiBadge-badge": {
+                                right: -18,
+                                top: 2,
+                              },
+                            }}
+                          >
+                            <Typography>
+                              {teamInfo.team.athlete3?.full_name}
+                            </Typography>
+                          </Badge>
+                        </Grid>
+                      ) : (
+                        <Typography align="center">
+                          {teamInfo.team.athlete3?.full_name}
+                        </Typography>
+                      ),
+                    gender:
+                      teamInfo.team.gender === "Masculino"
+                        ? "M"
+                        : teamInfo.team.gender === "Feminino"
+                          ? "F"
+                          : t("members.genders.Misto"),
+                    category: teamInfo.team.category.name,
+                    club: teamInfo.team.club,
+                    ...getPaymentCells(teamInfo),
+                    added_at: formatDateTime(teamInfo.added_at, "both"),
+                  }),
+                );
 
-              return (
-                <Grid key={index}>
-                  <Grid
-                    size={12}
-                    mt={3}
-                    container
-                    alignItems="center"
-                    justifyContent="space-between"
-                  >
-                    <Typography my={2} variant="h5" fontWeight="bold">
-                      {discipline.name}
-                    </Typography>
-
-                    <Grid container spacing={2}>
+                return (
+                  // The key resets the table's selection when the tab changes
+                  <Box>
+                    <Grid
+                      size={12}
+                      container
+                      alignItems="center"
+                      justifyContent="flex-end"
+                      mb={2}
+                    >
                       {singleEventData?.has_categories && (
                         <Button
                           size="small"
@@ -586,53 +608,53 @@ export default function IndividualsPage() {
                             handleCategoriesListModalOpen(discipline.name)
                           }
                         >
-                          Escalões
+                          {t("registry.categories")}
                         </Button>
                       )}
                     </Grid>
-                  </Grid>
 
-                  {disciplineIndividuals.length !== 0 ? (
-                    <AllUseTable
-                      count={discipline.individuals.length}
-                      type="Modalidades"
-                      discipline={discipline.id}
-                      data={disciplineIndividuals}
-                      columnsHeaders={individualsColumnMaping}
-                      actions
-                      selection
-                      deletable
-                      notWatchable
-                      userRole={userRole}
-                    />
-                  ) : disciplineTeams.length !== 0 ? (
-                    <AllUseTable
-                      count={discipline.teams.length}
-                      type="Equipas"
-                      discipline={discipline.id}
-                      data={disciplineTeams}
-                      columnsHeaders={teamsColumnMaping}
-                      actions
-                      selection
-                      deletable
-                      userRole={userRole}
-                    />
-                  ) : (
-                    <AllUseTable
-                      count={0}
-                      type="Modalidades"
-                      discipline={discipline.id}
-                      data={[]}
-                      columnsHeaders={teamsColumnMaping}
-                      actions
-                      selection
-                      deletable
-                      userRole={userRole}
-                    />
-                  )}
-                </Grid>
-              );
-            })}
+                    {disciplineIndividuals.length !== 0 ? (
+                      <AllUseTable
+                        count={discipline.individuals.length}
+                        type="Modalidades"
+                        discipline={discipline.id}
+                        data={disciplineIndividuals}
+                        columnsHeaders={individualsColumnMaping}
+                        actions
+                        selection
+                        deletable
+                        notWatchable
+                        userRole={userRole}
+                      />
+                    ) : disciplineTeams.length !== 0 ? (
+                      <AllUseTable
+                        count={discipline.teams.length}
+                        type="Equipas"
+                        discipline={discipline.id}
+                        data={disciplineTeams}
+                        columnsHeaders={teamsColumnMaping}
+                        actions
+                        selection
+                        deletable
+                        userRole={userRole}
+                      />
+                    ) : (
+                      <AllUseTable
+                        count={0}
+                        type="Modalidades"
+                        discipline={discipline.id}
+                        data={[]}
+                        columnsHeaders={individualsColumnMaping}
+                        actions
+                        selection
+                        deletable
+                        userRole={userRole}
+                      />
+                    )}
+                  </Box>
+                );
+              }}
+            </DisciplineTabs>
           </>
         )}
       </Grid>

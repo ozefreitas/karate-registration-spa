@@ -22,6 +22,7 @@ import {
 import { Controller } from "react-hook-form";
 import { KataOptions } from "../../config";
 import { drawsHooks } from "../../hooks";
+import { useTranslation } from "react-i18next";
 
 interface MatchDetailEditCardProps {
   isKata: boolean;
@@ -123,6 +124,7 @@ export default function MatchDetailEditCard({
   team,
   watch,
 }: Readonly<MatchDetailEditCardProps>) {
+  const { t } = useTranslation();
   // Retrieve all members inside a given bracked
   const { data: bracketMembersData, isLoading: isBracketMembersLoading } =
     drawsHooks.useMembersPerBracketData(bracketId);
@@ -168,7 +170,7 @@ export default function MatchDetailEditCard({
                     type="text"
                     variant="outlined"
                     fullWidth
-                    label={team ? "Equipa" : "Atleta"}
+                    label={team ? t("draw.team") : t("draw.athlete")}
                     select
                     required
                     {...field}
@@ -225,14 +227,13 @@ export default function MatchDetailEditCard({
                             my: 3,
                           }}
                         >
-                          <CircularProgress sx={{ mr: 2 }} />A carregar
-                          Equipas...
+                          <CircularProgress sx={{ mr: 2 }} />{t("draw.match.loadingTeams")}
                         </MenuItem>
                       ) : (
                         [
                           bracketTeamsData?.length === 0 ? (
                             <MenuItem key="empty" disabled>
-                              Sem opções disponíveis.
+                              {t("draw.noOptions")}
                             </MenuItem>
                           ) : (
                             <MenuItem
@@ -240,7 +241,7 @@ export default function MatchDetailEditCard({
                               sx={{ color: "text.disabled" }}
                               value=""
                             >
-                              -- Selecionar --
+                              {t("draw.select")}
                             </MenuItem>
                           ),
                           ...(bracketTeamsData?.map((team, index: number) => {
@@ -277,13 +278,13 @@ export default function MatchDetailEditCard({
                           my: 3,
                         }}
                       >
-                        <CircularProgress sx={{ mr: 2 }} />A carregar Atletas...
+                        <CircularProgress sx={{ mr: 2 }} />{t("draw.loadingAthletes")}
                       </MenuItem>
                     ) : (
                       [
                         bracketMembersData?.length === 0 ? (
                           <MenuItem key="empty" disabled>
-                            Sem opções disponíveis.
+                            {t("draw.noOptions")}
                           </MenuItem>
                         ) : (
                           <MenuItem
@@ -291,7 +292,7 @@ export default function MatchDetailEditCard({
                             sx={{ color: "text.disabled" }}
                             value=""
                           >
-                            -- Selecionar --
+                            {t("draw.select")}
                           </MenuItem>
                         ),
                         ...(bracketMembersData?.map((person, index: number) => (
@@ -302,7 +303,7 @@ export default function MatchDetailEditCard({
                           >
                             {person.full_name}
                             <Chip size="small" label={person.club} />
-                            <Chip size="small" label={`${person.age} anos`} />
+                            <Chip size="small" label={t("draw.match.age", { age: person.age })} />
                           </MenuItem>
                         )) ?? []),
                       ]
@@ -356,7 +357,7 @@ export default function MatchDetailEditCard({
                       // error={!!errors.kata_contender}
                     >
                       <MenuItem sx={{ px: 2, color: "text.disabled" }} value="">
-                        -- Selecionar --
+                        {t("draw.select")}
                       </MenuItem>
                       {KataOptions.filter((item) => item.value !== "none").map(
                         (item, index) => (
@@ -419,7 +420,7 @@ export default function MatchDetailEditCard({
                       color="warning"
                       type="number"
                       variant={"outlined"}
-                      label="Número de Bandeiras"
+                      label={t("draw.match.flagsField")}
                       fullWidth
                       {...field}
                       onChange={(e) => {
@@ -461,7 +462,7 @@ export default function MatchDetailEditCard({
                       color="warning"
                       type="number"
                       variant={"outlined"}
-                      label={team ? "Vitórias" : "Pontos Marcados"}
+                      label={team ? t("draw.match.winsField") : t("draw.match.pointsField")}
                       fullWidth
                       {...field}
                       onChange={(e) => {
@@ -505,7 +506,7 @@ export default function MatchDetailEditCard({
                         onChange={(e) => field.onChange(e.target.checked)}
                       />
                     }
-                    label="Faltou: "
+                    label={t("draw.match.didNotShow")}
                     sx={{
                       justifyContent: "center",
                       width: "100%",

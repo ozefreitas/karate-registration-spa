@@ -59,7 +59,6 @@ export default function FilterDrawer({
         <Button
           endIcon={icon}
           variant="outlined"
-          size="small"
           disabled={isLoading}
           onClick={toggleDrawer(true)}
           sx={{ display: { xs: "none", md: "inline-flex" } }}

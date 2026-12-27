@@ -1,5 +1,6 @@
 import { Settings, LiveTv, Visibility } from "@mui/icons-material";
 import { Grid, IconButton, Tooltip } from "@mui/material";
+import { useTranslation } from "react-i18next";
 
 type MatchActionsProps = {
   canEdit: boolean; // replaces the userRole includes() check
@@ -20,11 +21,12 @@ export default function MatchActions({
   onToggleLive,
   onView,
 }: MatchActionsProps) {
+  const { t } = useTranslation();
   return (
     <Grid container direction="column" p={1}>
       {canEdit && (
         <>
-          <Tooltip title="Fazer Alterações" placement="top">
+          <Tooltip title={t("groupsListing.editMatch")} placement="top">
             <span>
               <IconButton size="small" color="warning" onClick={onEdit}>
                 <Settings />
@@ -32,7 +34,7 @@ export default function MatchActions({
             </span>
           </Tooltip>
           <Tooltip
-            title={ongoing ? "Remover de Direto" : "Pôr em Direto"}
+            title={ongoing ? t("groupsListing.removeFromLive") : t("groupsListing.putInLive")}
             placement="right"
           >
             <span>
@@ -48,7 +50,7 @@ export default function MatchActions({
           </Tooltip>
         </>
       )}
-      <Tooltip title="Consultar">
+      <Tooltip title={t("groupsListing.viewMatch")}>
         <span>
           <IconButton
             size="small"

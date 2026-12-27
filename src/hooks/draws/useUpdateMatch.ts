@@ -6,6 +6,7 @@ import {
 import { ApiError, MatchService } from "../../openapi";
 import { useSnackbar } from "notistack";
 import { callNotiStack } from "../../utils/utils";
+import { useTranslation } from "react-i18next";
 
 const channel = new BroadcastChannel("match_updates");
 
@@ -22,6 +23,7 @@ const invalidateMatchQueries = (() => {
 })();
 
 export const useUpdateMatch = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
@@ -31,7 +33,7 @@ export const useUpdateMatch = () => {
     onSuccess: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Partida atualizada com sucesso!",
+        t("draw.messages.matchUpdated"),
         "success",
       );
       channel.postMessage({ type: "MATCH_UPDATED" });
@@ -40,7 +42,7 @@ export const useUpdateMatch = () => {
     onError: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Ocorreu um erro! Tente novamente.",
+        t("events.messages.error"),
         "error",
         3000,
       );
@@ -49,6 +51,7 @@ export const useUpdateMatch = () => {
 };
 
 export const usePatchMatch = (userRole: string, reset?: boolean) => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
@@ -60,16 +63,16 @@ export const usePatchMatch = (userRole: string, reset?: boolean) => {
         callNotiStack(
           enqueueSnackbar,
           reset
-            ? "Ecrã limpo! Sem partida em direto!"
+            ? t("draw.messages.screenCleared")
             : userRole === "technician"
-              ? "Partida selecionada com sucesso! Está agora visível no ecrã de resultados!"
-              : "Partida selecionada com sucesso! Está agora em direto!",
+              ? t("draw.messages.liveTechnician")
+              : t("draw.messages.live"),
           "success",
         );
       } else {
         callNotiStack(
           enqueueSnackbar,
-          "Partida retirada de direto!",
+          t("draw.messages.removedFromLive"),
           "success",
         );
       }
@@ -82,7 +85,7 @@ export const usePatchMatch = (userRole: string, reset?: boolean) => {
     onError: (data: any) => {
       callNotiStack(
         enqueueSnackbar,
-        data.body.non_field_errors[0] ?? "Ocorreu um erro! Tente novamente.",
+        data.body.non_field_errors[0] ?? t("events.messages.error"),
         "error",
         3000,
       );
@@ -91,6 +94,7 @@ export const usePatchMatch = (userRole: string, reset?: boolean) => {
 };
 
 export const useAdvanceMatch = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
@@ -98,7 +102,7 @@ export const useAdvanceMatch = () => {
     mutationFn: ({ matchId, data }: { matchId: number; data: any }) =>
       MatchService.matchAdvanceMatchPartialUpdate(matchId, data),
     onSuccess: () => {
-      callNotiStack(enqueueSnackbar, "Próxima partida!", "success");
+      callNotiStack(enqueueSnackbar, t("draw.messages.nextMatch"), "success");
       channel.postMessage({ type: "MATCH_UPDATED" });
       queryClient.invalidateQueries({ queryKey: ["brackets"] });
       queryClient.invalidateQueries({ queryKey: ["event-matches"] });
@@ -107,7 +111,7 @@ export const useAdvanceMatch = () => {
     onError: (error: ApiError) => {
       callNotiStack(
         enqueueSnackbar,
-        error.body?.error ?? "Ocorreu um erro! Tente novamente.",
+        error.body?.error ?? t("events.messages.error"),
         "error",
         5000,
       );
@@ -116,6 +120,7 @@ export const useAdvanceMatch = () => {
 };
 
 export const useTrackBackMatch = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
@@ -123,7 +128,7 @@ export const useTrackBackMatch = () => {
     mutationFn: ({ matchId, data }: { matchId: number; data: any }) =>
       MatchService.matchTrackBackMatchPartialUpdate(matchId, data),
     onSuccess: () => {
-      callNotiStack(enqueueSnackbar, "Partida anterior!", "success");
+      callNotiStack(enqueueSnackbar, t("draw.messages.previousMatch"), "success");
       channel.postMessage({ type: "MATCH_UPDATED" });
       queryClient.invalidateQueries({ queryKey: ["brackets"] });
       queryClient.invalidateQueries({ queryKey: ["event-matches"] });
@@ -132,7 +137,7 @@ export const useTrackBackMatch = () => {
     onError: (error: ApiError) => {
       callNotiStack(
         enqueueSnackbar,
-        error.body?.error ?? "Ocorreu um erro! Tente novamente.",
+        error.body?.error ?? t("events.messages.error"),
         "error",
         5000,
       );
@@ -141,6 +146,7 @@ export const useTrackBackMatch = () => {
 };
 
 export const usePatchMatchWinner = () => {
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
 
   const queryClient = useQueryClient();
@@ -151,10 +157,13 @@ export const usePatchMatchWinner = () => {
       callNotiStack(
         enqueueSnackbar,
         data.is_final
-          ? `VENCEDOR de ${data.discipline} de ${data.category} encontrado! Conclua o Escalão para oficializar o pódio.`
+          ? t("draw.messages.finalWinner", {
+              discipline: data.discipline,
+              category: data.category,
+            })
           : data.is_third_place
-            ? "3º Lugar encontrado!"
-            : "Vencedor atualizado!",
+            ? t("draw.messages.thirdPlace")
+            : t("draw.messages.winnerUpdated"),
         "success",
       );
       channel.postMessage({ type: "MATCH_UPDATED" });
@@ -163,7 +172,7 @@ export const usePatchMatchWinner = () => {
     onError: () => {
       callNotiStack(
         enqueueSnackbar,
-        "Ocorreu um erro! Tente novamente.",
+        t("events.messages.error"),
         "error",
         3000,
       );

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { drawsHooks } from "../../hooks";
 import {
   Box,
@@ -16,6 +17,7 @@ import BracketClassificationModal from "../../components/Modals/BracketClassific
 import { East, EmojiEvents } from "@mui/icons-material";
 
 const EventClassificationDetailsPage = () => {
+  const { t } = useTranslation();
   const { id: eventId } = useParams<{ id: string }>();
   const [selectedBracket, setSelectedBracket] = useState<string | undefined>(
     undefined,
@@ -37,10 +39,8 @@ const EventClassificationDetailsPage = () => {
   return (
     <>
       <PageInfoCard
-        title={`Classificações de ${eventId}`}
-        description={
-          "Consulte as classificações deste Evento, clicando em um dos Escalões. Poderá depois fazer download do ficheiro com todos os resultados."
-        }
+        title={t("classifications.details.title", { event: eventId })}
+        description={t("classifications.details.description")}
       ></PageInfoCard>
       <Grid
         container
@@ -81,11 +81,10 @@ const EventClassificationDetailsPage = () => {
               >
                 <EmojiEvents sx={{ fontSize: 42, color: "text.disabled" }} />
                 <Typography variant="h6" fontWeight={700}>
-                  Não foram encontrados escalões.
+                  {t("classifications.details.empty")}
                 </Typography>
                 <Typography color="text.secondary">
-                  Os escalões deste evento aparecerão aqui quando estiverem
-                  disponíveis.
+                  {t("classifications.details.emptyDescription")}
                 </Typography>
               </CardContent>
             </Card>
@@ -117,7 +116,9 @@ const EventClassificationDetailsPage = () => {
                 >
                   <CardActionArea
                     onClick={() => handleModalOpen(String(bracket.id))}
-                    aria-label={`Consultar classificações de ${bracket.name}`}
+                    aria-label={t("classifications.details.viewCategory", {
+                      category: bracket.name,
+                    })}
                     sx={{
                       height: "100%",
                       display: "flex",
@@ -164,10 +165,10 @@ const EventClassificationDetailsPage = () => {
                                 variant="overline"
                                 color="text.secondary"
                               >
-                                Participantes
+                                {t("classifications.details.participants")}
                               </Typography>
                               <Typography fontWeight={700}>
-                                {bracket.athlete_count ?? "N/A"}
+                                {bracket.athlete_count ?? t("classifications.details.notAvailable")}
                               </Typography>
                             </Grid>
                           </Box>
@@ -187,7 +188,7 @@ const EventClassificationDetailsPage = () => {
                               variant="overline"
                               color="text.secondary"
                             >
-                              Idade (anos)
+                              {t("classifications.details.age")}
                             </Typography>
                             <Stack
                               direction="row"
@@ -199,10 +200,10 @@ const EventClassificationDetailsPage = () => {
                                   variant="caption"
                                   color="text.secondary"
                                 >
-                                  Mín.
+                                  {t("classifications.details.minimum")}
                                 </Typography>
                                 <Typography fontWeight={700}>
-                                  {bracket.category.min_age ?? "N/A"}
+                                  {bracket.category.min_age ?? t("classifications.details.notAvailable")}
                                 </Typography>
                               </Box>
                               <Box sx={{ textAlign: "right" }}>
@@ -210,10 +211,10 @@ const EventClassificationDetailsPage = () => {
                                   variant="caption"
                                   color="text.secondary"
                                 >
-                                  Máx.
+                                  {t("classifications.details.maximum")}
                                 </Typography>
                                 <Typography fontWeight={700}>
-                                  {bracket.category.max_age ?? "N/A"}
+                                  {bracket.category.max_age ?? t("classifications.details.notAvailable")}
                                 </Typography>
                               </Box>
                             </Stack>
@@ -234,7 +235,7 @@ const EventClassificationDetailsPage = () => {
                               variant="overline"
                               color="text.secondary"
                             >
-                              Peso (kg)
+                              {t("classifications.details.weight")}
                             </Typography>
                             <Stack
                               direction="row"
@@ -246,10 +247,10 @@ const EventClassificationDetailsPage = () => {
                                   variant="caption"
                                   color="text.secondary"
                                 >
-                                  Mín.
+                                  {t("classifications.details.minimum")}
                                 </Typography>
                                 <Typography fontWeight={700}>
-                                  {bracket.category.min_weight ?? "N/A"}
+                                  {bracket.category.min_weight ?? t("classifications.details.notAvailable")}
                                 </Typography>
                               </Box>
                               <Box sx={{ textAlign: "right" }}>
@@ -257,10 +258,10 @@ const EventClassificationDetailsPage = () => {
                                   variant="caption"
                                   color="text.secondary"
                                 >
-                                  Máx.
+                                  {t("classifications.details.maximum")}
                                 </Typography>
                                 <Typography fontWeight={700}>
-                                  {bracket.category.max_weight ?? "N/A"}
+                                  {bracket.category.max_weight ?? t("classifications.details.notAvailable")}
                                 </Typography>
                               </Box>
                             </Stack>
@@ -275,7 +276,7 @@ const EventClassificationDetailsPage = () => {
                         sx={{ mt: 2, mx: 1, color: "primary.main" }}
                       >
                         <Typography variant="body2" fontWeight={700}>
-                          Ver classificações
+                          {t("classifications.details.view")}
                         </Typography>
                         <East fontSize="small" />
                       </Stack>

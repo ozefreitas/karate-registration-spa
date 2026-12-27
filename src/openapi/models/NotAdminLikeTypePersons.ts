@@ -1,7 +1,7 @@
 /* generated using openapi-typescript-codegen -- do not edit */
 /* istanbul ignore file */
 /* tslint:disable */
-/* eslint-disable */
+ 
 import type { GenderEnum } from './GenderEnum';
 import type { GraduationEnum } from './GraduationEnum';
 import type { PersonMemberShip } from './PersonMemberShip';
@@ -16,6 +16,7 @@ export type NotAdminLikeTypePersons = {
         next?: string | null;
     };
     readonly member_types: Array<PersonMemberShip>;
+    readonly request_status: string;
     readonly exam_request_status: string;
     readonly classifications: string;
     profile_image?: string | null;
