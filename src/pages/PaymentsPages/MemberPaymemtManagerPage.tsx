@@ -15,7 +15,10 @@ import {
 import { clubsHooks, monthlyPaymentsHooks } from "../../hooks";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
-import AllUseTable from "../../components/Table/AllUseTable";
+import DataTable from "../../components/Table/DataTable";
+import { useTableActions } from "../../components/Table/useTableActions";
+import ConfirmDeleteModal from "../../components/Modals/ConfirmDeleteModal";
+import EditPaymentPlanModal from "../../components/Modals/EditPaymentPlanModal";
 import BooleanStatusChip from "../../components/BooleanStatusChip";
 import FormCard from "../../dashboard/FormCard";
 import {
@@ -107,6 +110,23 @@ export default function MemberPaymemtManagerPage(
   };
 
   const columnMaping = getColumnMaping();
+
+  const removePlan = monthlyPaymentsHooks.useDeleteMonthlyPaymentPlanData();
+  const [editedPlanId, setEditedPlanId] = useState<string>("");
+  const [isEditPlanModalOpen, setIsEditPlanModalOpen] =
+    useState<boolean>(false);
+  const [planToRemove, setPlanToRemove] = useState<number | null>(null);
+
+  const actions = useTableActions<{ id: number }>();
+  const planActions = ["main_admin", "subed_club"].includes(props.userRole)
+    ? [
+        actions.edit((plan) => {
+          setEditedPlanId(String(plan.id));
+          setIsEditPlanModalOpen(true);
+        }),
+        actions.remove((plan) => setPlanToRemove(Number(plan.id))),
+      ]
+    : [];
 
   const immediateAction = data?.filter(
     (item: any) => item.paid === false && item.inside_limit === false,
@@ -384,19 +404,12 @@ export default function MemberPaymemtManagerPage(
             </Grid>
           ) : plansData === undefined ||
             subscriptionRows === undefined ? null : (
-            <AllUseTable
-              type="Plano"
-              data={subscriptionRows}
-              count={subscriptionRows.length}
-              columnsHeaders={columnMaping}
-              actions
-              notWatchable
-              editable
-              deletable
-              selection={false}
-              userRole={props.userRole}
-              overideInternalPage
-            ></AllUseTable>
+            <DataTable
+              rows={subscriptionRows as any}
+              columns={columnMaping}
+              actions={planActions}
+              showAllRows
+            />
           )}
           <Grid pb={1} mt={3} container justifyContent={"flex-end"}>
             <Button
@@ -415,6 +428,20 @@ export default function MemberPaymemtManagerPage(
         handleClose={handleCreatePlanModalClose}
         isOpen={isCreatePlanModalOpen}
       ></CreateMemberPaymentPlanModal>
+      <EditPaymentPlanModal
+        isModalOpen={isEditPlanModalOpen}
+        handleModalClose={() => setIsEditPlanModalOpen(false)}
+        id={editedPlanId}
+      ></EditPaymentPlanModal>
+      <ConfirmDeleteModal
+        isOpen={planToRemove !== null}
+        title={t("deleteModal.titles.paymentPlans")}
+        message={t("deleteModal.confirmations.paymentPlan")}
+        onConfirm={() => {
+          if (planToRemove !== null) removePlan.mutate(planToRemove);
+        }}
+        onClose={() => setPlanToRemove(null)}
+      ></ConfirmDeleteModal>
     </Grid>
   );
 }

@@ -34,7 +34,7 @@ import { adminHooks, membersHooks, authHooks } from "../../hooks";
 import { useSnackbar } from "notistack";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import AllUseTable from "../../components/Table/AllUseTable";
+import DataTable from "../../components/Table/DataTable";
 import { formatDateTime } from "../../utils/utils";
 import ActionValidationModal from "../../components/Modals/ActionValidationModal";
 import FormCard from "../../dashboard/FormCard";
@@ -1278,16 +1278,11 @@ export default function MainSettingsPage() {
                   {t("adminSettings.requests.noMemberVerifications")}
                 </Typography>
               ) : (
-                <AllUseTable
-                  count={requestsVerifyRows?.length ?? 0}
-                  data={requestsVerifyRows}
-                  actions={false}
-                  selection={false}
-                  type="Atletas"
-                  userRole="main_admin"
-                  columnsHeaders={getColumnMapping("ola")}
-                  overideInternalPage
-                ></AllUseTable>
+                <DataTable
+                  rows={requestsVerifyRows ?? []}
+                  columns={getColumnMapping("ola")}
+                  showAllRows
+                />
               )}
             </Grid>
           </FormCard>
@@ -1305,16 +1300,11 @@ export default function MainSettingsPage() {
                   {t("adminSettings.requests.noExamProposals")}
                 </Typography>
               ) : (
-                <AllUseTable
-                  count={requestsExamsRows?.length ?? 0}
-                  data={requestsExamsRows}
-                  actions={false}
-                  selection={false}
-                  type="Atletas"
-                  userRole="main_admin"
-                  columnsHeaders={getColumnMapping("exams")}
-                  overideInternalPage
-                ></AllUseTable>
+                <DataTable
+                  rows={requestsExamsRows ?? []}
+                  columns={getColumnMapping("exams")}
+                  showAllRows
+                />
               )}
             </Grid>
           </FormCard>

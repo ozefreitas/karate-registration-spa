@@ -12,7 +12,11 @@ import {
 } from "@mui/material";
 import { categoriesHooks } from "../../hooks";
 import AddButton from "../../components/Buttons/AddButton";
-import AllUseTable from "../../components/Table/AllUseTable";
+import DataTable from "../../components/Table/DataTable";
+import { useTableActions } from "../../components/Table/useTableActions";
+import { useUrlPagination } from "../../components/Table/useUrlPagination";
+import CategoryInfoModal from "../../components/Categories/CategoryInfoModal";
+import ConfirmDeleteModal from "../../components/Modals/ConfirmDeleteModal";
 import { useMemo, useState } from "react";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import CategoriesFilters from "../../components/filter_drawers/CategoriesFilters";
@@ -70,6 +74,11 @@ export default function CategoriesPage() {
   const [page, setPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(10);
   const navigate = useNavigate();
+  const { onPageChange, onPageSizeChange } = useUrlPagination({
+    enabled: true,
+    setPage,
+    setPageSize,
+  });
 
   const {
     control: filtersControl,
@@ -213,6 +222,30 @@ export default function CategoriesPage() {
     }));
   }, [categoriesData, t]);
 
+  type CategoryRow = NonNullable<typeof categoryRows>[number];
+  const [viewedCategoryId, setViewedCategoryId] = useState<string>("");
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState<boolean>(false);
+  const [categoriesToDelete, setCategoriesToDelete] = useState<number[]>([]);
+
+  const removeCategory = categoriesHooks.useDeleteCategory();
+
+  const canSelectRows = ["main_admin", "superuser"].includes(userRole);
+
+  const actions = useTableActions<CategoryRow>();
+  const rowActions = [
+    actions.view((category) => {
+      setViewedCategoryId(String(category.id));
+      setIsInfoModalOpen(true);
+    }),
+    ...(userRole === "main_admin"
+      ? [
+          actions.remove((category) =>
+            setCategoriesToDelete([Number(category.id)]),
+          ),
+        ]
+      : []),
+  ];
+
   return (
     <>
       <PageInfoCard
@@ -319,22 +352,42 @@ export default function CategoriesPage() {
             </Button>
           </Grid>
         ) : categoriesData === undefined ? null : (
-          <AllUseTable
-            type="Categorias"
-            data={categoryRows}
-            count={categoriesData?.count}
-            columnsHeaders={columnMaping}
-            actions
-            selection={["main_admin", "superuser"].includes(userRole)}
-            deletable={["main_admin", "superuser"].includes(userRole)}
-            page={page}
-            setPage={setPage}
-            pageSize={pageSize}
-            setPageSize={setPageSize}
-            userRole={userRole}
-          ></AllUseTable>
+          <DataTable
+            rows={categoryRows ?? []}
+            columns={columnMaping}
+            actions={rowActions}
+            onDeleteSelected={
+              canSelectRows
+                ? (categories) =>
+                    setCategoriesToDelete(
+                      categories.map((category) => Number(category.id)),
+                    )
+                : undefined
+            }
+            pagination={{
+              page,
+              pageSize,
+              count: categoriesData.count,
+              onPageChange,
+              onPageSizeChange,
+            }}
+          />
         )}
       </Grid>
+      <CategoryInfoModal
+        isModalOpen={isInfoModalOpen}
+        handleModalClose={() => setIsInfoModalOpen(false)}
+        categoryId={viewedCategoryId}
+      ></CategoryInfoModal>
+      <ConfirmDeleteModal
+        isOpen={categoriesToDelete.length > 0}
+        title={t("deleteModal.titles.categories")}
+        message={t("deleteModal.confirmations.categories.selected")}
+        onConfirm={() =>
+          categoriesToDelete.forEach((id) => removeCategory.mutate(id))
+        }
+        onClose={() => setCategoriesToDelete([])}
+      ></ConfirmDeleteModal>
     </>
   );
 }

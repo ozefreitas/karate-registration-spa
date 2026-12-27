@@ -29,8 +29,7 @@ import {
   KeyboardArrowRight,
   Remove,
 } from "@mui/icons-material";
-import AllUseTable from "../Table/AllUseTable";
-import { useAuth } from "../../access/GlobalAuthProvider";
+import DataTable from "../Table/DataTable";
 import { Trans, useTranslation } from "react-i18next";
 
 export default function ReGenBracketDrawModal(
@@ -43,7 +42,6 @@ export default function ReGenBracketDrawModal(
   }>,
 ) {
   const { t } = useTranslation();
-  const { user } = useAuth();
   const {
     control,
     handleSubmit,
@@ -509,35 +507,24 @@ export default function ReGenBracketDrawModal(
             </Tooltip>
           </Grid>
           <Grid size={11}>
-            <AllUseTable
-              type="Atletas"
-              data={
-                props.bracketInfo === undefined
-                  ? undefined
+            <DataTable
+              rows={
+                ((props.bracketInfo === undefined
+                  ? []
                   : props.bracketInfo?.is_team
                     ? bracketTeamsRows
-                    : bracketMembersRows
+                    : bracketMembersRows) ?? []) as any[]
               }
-              count={
-                props.bracketInfo === undefined
-                  ? 0
-                  : props.bracketInfo?.is_team
-                    ? (bracketTeamsRows?.length ?? 0)
-                    : (bracketMembersRows?.length ?? 0)
-              }
-              columnsHeaders={
+              columns={
                 props.bracketInfo?.is_team
                   ? teamsColumnMapping
                   : membersColumnMapping
               }
-              selection
-              actions={false}
-              userRole={user?.role ?? ""}
-              disallowEdit
-              disallowDelete
-              selectedIds={selectedAthletesToRemove}
-              onSelectionChange={setSelectedAthletesToRemove}
-            ></AllUseTable>
+              picker={{
+                selectedIds: selectedAthletesToRemove,
+                onChange: setSelectedAthletesToRemove,
+              }}
+            />
           </Grid>
         </Grid>
       ) : isAddAthletesSectionOpen ? (
@@ -563,35 +550,24 @@ export default function ReGenBracketDrawModal(
             </Tooltip>
           </Grid>
           <Grid size={11}>
-            <AllUseTable
-              type="Atletas"
-              data={
-                props.bracketInfo === undefined
-                  ? undefined
+            <DataTable
+              rows={
+                ((props.bracketInfo === undefined
+                  ? []
                   : props.bracketInfo?.is_team
                     ? bracketTeamsRows
-                    : disciplineIndividualsRegistrationsRows
+                    : disciplineIndividualsRegistrationsRows) ?? []) as any[]
               }
-              count={
-                props.bracketInfo === undefined
-                  ? 0
-                  : props.bracketInfo?.is_team
-                    ? (bracketTeamsRows?.length ?? 0)
-                    : (disciplineIndividualsRegistrationsRows?.length ?? 0)
-              }
-              columnsHeaders={
+              columns={
                 props.bracketInfo?.is_team
                   ? teamsColumnMapping
                   : membersColumnMapping
               }
-              selection
-              actions={false}
-              userRole={user?.role ?? ""}
-              disallowEdit
-              disallowDelete
-              selectedIds={selectedAthletesToAdd}
-              onSelectionChange={setSelectedAthletesToAdd}
-            ></AllUseTable>
+              picker={{
+                selectedIds: selectedAthletesToAdd,
+                onChange: setSelectedAthletesToAdd,
+              }}
+            />
           </Grid>
         </Grid>
       ) : null}

@@ -7,9 +7,11 @@ import {
   Button,
   Box,
 } from "@mui/material";
-import AllUseTable from "../Table/AllUseTable";
+import DataTable from "../Table/DataTable";
+import { useTableActions } from "../Table/useTableActions";
+import { categoryLabel } from "../../utils/category";
 import { disciplinesHooks, eventsHooks } from "../../hooks";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import PageInfoCard from "../info-cards/PageInfoCard";
 import DisciplineTabs from "../General/DisciplineTabs";
 import { formatDateTime, getFullDate } from "../../utils/utils";
@@ -52,6 +54,40 @@ export default function EventAllRegistryPage() {
       true,
     );
 
+  const currencyFormat = new Intl.NumberFormat("pt-PT", {
+    style: "currency",
+    currency: "EUR",
+  });
+
+  const navigate = useNavigate();
+  const actions = useTableActions<{ id: string | number }>();
+  const canView = ["main_admin", "superuser"].includes(userRole);
+  const athleteActions = canView
+    ? [
+        actions.view((athlete) =>
+          navigate(`/members/${athlete.id}/?section=personal_info`),
+        ),
+      ]
+    : [];
+  const teamActions = canView
+    ? [actions.view((team) => navigate(`/teams/${team.id}/?event=${eventId}`))]
+    : [];
+
+  const getPaymentCells = (registration: any) => ({
+    amount_due:
+      registration.amount_due === null ? (
+        <Typography color="textDisabled">N/A</Typography>
+      ) : (
+        currencyFormat.format(Number(registration.amount_due))
+      ),
+    payment_status:
+      registration.payment_status === null ? (
+        <Typography color="textDisabled">N/A</Typography>
+      ) : (
+        t(`registry.paymentStatuses.${registration.payment_status}`)
+      ),
+  });
+
   const getColumnMapping = (isTeam?: boolean, isCoach?: boolean) => {
     // Base columns except the one that must be last
     const baseColumns = [];
@@ -93,71 +129,53 @@ export default function EventAllRegistryPage() {
   return (
     <>
       <PageInfoCard
-        description={
-          <>
-            {t("registry.allIntro")}
-          </>
-        }
+        description={<>{t("registry.allIntro")}</>}
         title={t("registry.allTitle")}
       ></PageInfoCard>
-      <Grid size={12} mt={5}>
+      <Grid size={12} mt={5} mx={{ xs: 1, sm: 2, md: 4 }}>
         {isSingleEventLoading || isDisciplinesLoading ? (
           <Grid container justifyContent={"center"} mt={5}>
             <CircularProgress />
           </Grid>
         ) : singleEventError ? (
           <Grid mt={5} container justifyContent="center" size={12}>
-            <Typography>
-              {t("registry.loadError")}
-            </Typography>
+            <Typography>{t("registry.loadError")}</Typography>
           </Grid>
         ) : disciplinesData?.results.length === 0 ? (
-          <AllUseTable
-            count={singleEventData?.individuals.length ?? 0}
-            type="Individuais"
-            data={singleEventData?.individuals}
-            columnsHeaders={columnMaping}
-            actions={false}
-            selection={false}
-            userRole={userRole}
-          ></AllUseTable>
+          <DataTable
+            rows={((singleEventData?.individuals as any) ?? []).map(
+              (person: any) => ({
+                ...person,
+                added_at: formatDateTime(person.added_at, "both"),
+                ...getPaymentCells(person),
+              }),
+            )}
+            columns={columnMaping}
+          />
         ) : (
           <Box mx={{ xs: 1, sm: 2, md: 4 }}>
             <DisciplineTabs disciplines={disciplinesData?.results ?? []}>
               {(discipline: any) => {
                 const disciplineIndividuals = discipline?.individuals.map(
                   (personInfo: any) => {
-                    const category =
-                      personInfo.category === null
-                        ? "N/A"
-                        : personInfo.category.min_weight === null &&
-                            personInfo.category.max_weight === null
-                          ? personInfo.category.name
-                          : personInfo.category.min_weight !== null &&
-                              personInfo.category.max_weight === null
-                            ? personInfo.category.name +
-                              " +" +
-                              personInfo.category.min_weight +
-                              "kg"
-                            : personInfo.category.name +
-                              " -" +
-                              personInfo.category.max_weight +
-                              "kg";
+                    const mergedFrom = personInfo.merged_from_category;
+                    let category = personInfo.category && categoryLabel(personInfo.category);
+                    if (category && mergedFrom) {
+                      category = t("registry.mergedFrom", {
+                        category,
+                        from: categoryLabel(mergedFrom),
+                      });
+                    }
 
                     return {
                       id: personInfo.person.id,
-                      row_key: personInfo.id,
                       full_name: personInfo.person.full_name,
                       gender: t(`members.genders.${personInfo.person.gender}`, {
-                    defaultValue: personInfo.person.gender,
-                  }),
+                        defaultValue: personInfo.person.gender,
+                      }),
                       club: personInfo.person.club,
-                      category: personInfo.is_merge_source ? (
-                        t("registry.mergeHistory", { category })
-                      ) : personInfo.category === null ? (
+                      category: category ?? (
                         <Typography color="textDisabled">N/A</Typography>
-                      ) : (
-                        category
                       ),
                       added_at: formatDateTime(personInfo.added_at, "both"),
                     };
@@ -185,8 +203,8 @@ export default function EventAllRegistryPage() {
                         teamInfo.team.athlete3?.full_name
                       ),
                     gender: t(`members.genders.${teamInfo.team.gender}`, {
-                    defaultValue: teamInfo.team.gender,
-                  }),
+                      defaultValue: teamInfo.team.gender,
+                    }),
                     club: teamInfo.team.club,
                     category:
                       teamInfo.category === null ? (
@@ -229,37 +247,23 @@ export default function EventAllRegistryPage() {
                     </Grid>
                     <Box>
                       {discipline.is_team ? (
-                        <AllUseTable
-                          count={discipline.teams.length}
-                          type="Modalidades"
-                          discipline={discipline.id}
-                          data={disciplineTeams}
-                          columnsHeaders={getColumnMapping(
+                        <DataTable
+                          rows={disciplineTeams}
+                          columns={getColumnMapping(
                             discipline.is_team,
                             discipline.is_coach,
                           )}
-                          actions={["main_admin", "superuser"].includes(
-                            userRole,
-                          )}
-                          selection={false}
-                          userRole={userRole}
-                        ></AllUseTable>
+                          actions={teamActions}
+                        />
                       ) : (
-                        <AllUseTable
-                          count={discipline.individuals.length}
-                          type="Modalidades"
-                          discipline={discipline.id}
-                          data={disciplineIndividuals}
-                          columnsHeaders={getColumnMapping(
+                        <DataTable
+                          rows={disciplineIndividuals}
+                          columns={getColumnMapping(
                             discipline.is_team,
                             discipline.is_coach,
                           )}
-                          actions={["main_admin", "superuser"].includes(
-                            userRole,
-                          )}
-                          selection={false}
-                          userRole={userRole}
-                        ></AllUseTable>
+                          actions={athleteActions}
+                        />
                       )}
                     </Box>
                   </>

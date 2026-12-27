@@ -62,26 +62,6 @@ export default function TeamsPage() {
         <CardContent></CardContent>
       </Card>
       <Grid size={12} sx={{ m: 2 }}>
-        {/* {isTeamsLoading ? (
-          <Box sx={{ display: "flex", justifyContent: "center" }}>
-            <CircularProgress />
-          </Box>
-        ) : teamsData?.data === undefined ? null : (
-          <AllUseTable
-            count={teamsData?.data.length}
-            type="Equipas"
-            data={teamRows}
-            columnsHeaders={columnMaping}
-            actions
-            deletable
-            selection
-            page={page}
-            setPage={setPage}
-            pageSize={pageSize}
-            setPageSize={setPageSize}
-            userRole={props.userRole}
-          ></AllUseTable>
-        )} */}
       </Grid>
       {userRole === "main_admin" ? null : (
         <Grid sx={{ m: 3, mt: 2 }}>

@@ -3,7 +3,10 @@ import { useState, useMemo, useEffect } from "react";
 import { Grid, Box, CircularProgress, Typography, Button } from "@mui/material";
 import { Add } from "@mui/icons-material";
 import { disciplinesHooks, eventsHooks } from "../../hooks";
-import AllUseTable from "../../components/Table/AllUseTable";
+import DataTable from "../../components/Table/DataTable";
+import { useTableActions } from "../../components/Table/useTableActions";
+import CategoryInfoModal from "../../components/Categories/CategoryInfoModal";
+import ConfirmDeleteModal from "../../components/Modals/ConfirmDeleteModal";
 import AddEventCategoriesModal from "../../components/Categories/AddEventCategoriesModal";
 import { Link, useParams } from "react-router-dom";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
@@ -79,6 +82,46 @@ export default function EventCategoriesPage() {
 
   const columnMaping = getColumnMaping();
 
+  const removeCategories = disciplinesHooks.useRemoveDisciplineCategory();
+  const [viewedCategoryId, setViewedCategoryId] = useState<string>("");
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState<boolean>(false);
+  // What the confirmation window is about to remove, if it is open
+  const [removal, setRemoval] = useState<{
+    disciplineId: number;
+    categoryIds: number[];
+  } | null>(null);
+
+  const isAdmin = ["main_admin", "superuser"].includes(userRole);
+  // Categories can only be removed before the event
+  const canRemove =
+    isAdmin &&
+    singleEventData !== undefined &&
+    singleEventData.event_date > getFullDate();
+
+  const actions = useTableActions<{ id: number }>();
+  const askToRemoveCategories = (
+    disciplineId: number,
+    categories: { id: number }[],
+  ) =>
+    setRemoval({
+      disciplineId,
+      categoryIds: categories.map((category) => category.id),
+    });
+
+  const categoryActions = (disciplineId: number) => [
+    actions.view((category) => {
+      setViewedCategoryId(String(category.id));
+      setIsInfoModalOpen(true);
+    }),
+    ...(canRemove && userRole === "main_admin"
+      ? [
+          actions.remove((category) =>
+            askToRemoveCategories(disciplineId, [category]),
+          ),
+        ]
+      : []),
+  ];
+
   if (singleEventError) {
     return <NotFoundPage />;
   }
@@ -87,7 +130,7 @@ export default function EventCategoriesPage() {
     <>
       <PageInfoCard
         description={
-          ["main_admin", "superuser"].includes(userRole) ? (
+          isAdmin ? (
             <Trans
               i18nKey="events.categories.adminDescription"
               components={{ categoriesPage: <Link to="/categories/" /> }}
@@ -106,31 +149,22 @@ export default function EventCategoriesPage() {
         ) : disciplinesData === undefined ||
           categoriesRows === undefined ? null : (
           disciplinesData.results.map((discipline, index: any) => (
-            <span key={index}>
+            <span key={discipline.id}>
               <Typography mt={5} mb={3} ml={2} variant="h5" fontWeight={"bold"}>
                 {discipline.name}
               </Typography>
-              <AllUseTable
-                type="EventCategories"
-                data={categoriesRows[index]}
-                count={categoriesRows[index].length}
-                columnsHeaders={columnMaping}
-                actions
-                selection={
-                  ["main_admin", "superuser"].includes(userRole) &&
-                  singleEventData &&
-                  singleEventData?.event_date > getFullDate()
+              <DataTable
+                rows={categoriesRows[index]}
+                columns={columnMaping}
+                actions={categoryActions(discipline.id!)}
+                onDeleteSelected={
+                  canRemove
+                    ? (categories) =>
+                        askToRemoveCategories(discipline.id!, categories as any)
+                    : undefined
                 }
-                deletable={
-                  ["main_admin", "superuser"].includes(userRole) &&
-                  singleEventData &&
-                  singleEventData?.event_date > getFullDate()
-                }
-                userRole={userRole}
-                discipline={discipline.id}
-              ></AllUseTable>
-              {["main_admin", "superuser"].includes(userRole) &&
-              !discipline.is_coach ? (
+              />
+              {isAdmin && !discipline.is_coach ? (
                 <Grid
                   container
                   mr={{ xs: 1, md: 2 }}
@@ -165,6 +199,24 @@ export default function EventCategoriesPage() {
         isModalOpen={isCategoriesModalOpen}
         disciplineData={currentDiscipline}
       ></AddEventCategoriesModal>
+      <CategoryInfoModal
+        isModalOpen={isInfoModalOpen}
+        handleModalClose={() => setIsInfoModalOpen(false)}
+        categoryId={viewedCategoryId}
+      ></CategoryInfoModal>
+      <ConfirmDeleteModal
+        isOpen={removal !== null}
+        title={t("deleteModal.titles.eventCategories")}
+        message={t("deleteModal.confirmations.eventCategories.selected")}
+        onConfirm={() => {
+          if (removal === null) return;
+          removeCategories.mutate({
+            disciplineId: removal.disciplineId as any,
+            data: { category_ids: removal.categoryIds },
+          });
+        }}
+        onClose={() => setRemoval(null)}
+      ></ConfirmDeleteModal>
     </>
   );
 }

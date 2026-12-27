@@ -16,7 +16,10 @@ import DuplicateRegistrationsModal from "../../components/Modals/DuplicateRegist
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import { disciplinesHooks, eventsHooks } from "../../hooks";
 import { useNavigate, useParams } from "react-router-dom";
-import AllUseTable from "../../components/Table/AllUseTable";
+import DataTable from "../../components/Table/DataTable";
+import { useTableActions } from "../../components/Table/useTableActions";
+import ConfirmDeleteModal from "../../components/Modals/ConfirmDeleteModal";
+import { useTranslation } from "react-i18next";
 import { Add, ContentCopy, Visibility } from "@mui/icons-material";
 import { formatDateTime, getFullDate } from "../../utils/utils";
 import { useState } from "react";
@@ -25,6 +28,7 @@ import NewTeamPageModal from "./NewTeamPageModal";
 
 export default function RegisteredTeamsPage() {
   const { userRole } = useAuth();
+  const { t } = useTranslation();
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [disciplineToDuplicate, setDisciplineToDuplicate] =
     useState<string>("");
@@ -94,6 +98,33 @@ export default function RegisteredTeamsPage() {
 
   const columnMaping = getColumnMapping();
 
+  const removeTeam = disciplinesHooks.useDeleteDisciplineTeam();
+  // What the confirmation window is about to remove, if it is open
+  const [removal, setRemoval] = useState<{
+    disciplineId: number;
+    teamIds: string[];
+  } | null>(null);
+  const actions = useTableActions<{ id: string }>();
+
+  const askToRemoveTeams = (disciplineId: number, teams: { id: string }[]) =>
+    setRemoval({ disciplineId, teamIds: teams.map((team) => team.id) });
+
+  const teamActions = (disciplineId: number) => [
+    actions.view((team) => navigate(`/teams/${team.id}/?event=${eventId}`)),
+    ...(["main_admin", "subed_club"].includes(userRole)
+      ? [actions.remove((team) => askToRemoveTeams(disciplineId, [team]))]
+      : []),
+  ];
+
+  const handleRemoveConfirmed = () => {
+    removal?.teamIds.forEach((teamId) => {
+      removeTeam.mutate({
+        disciplineId: removal.disciplineId as any,
+        data: { team_id: teamId },
+      });
+    });
+  };
+
   return (
     <>
       <PageInfoCard
@@ -156,7 +187,7 @@ export default function RegisteredTeamsPage() {
             </ListItem>
           </Grid>
         ) : (
-          disciplinesData?.results.map((discipline: any, index: any) => {
+          disciplinesData?.results.map((discipline: any) => {
             const disciplineTeams = discipline?.teams.map((teamInfo: any) => ({
               id: teamInfo.team.id,
               member1:
@@ -208,7 +239,7 @@ export default function RegisteredTeamsPage() {
               added_at: formatDateTime(teamInfo.added_at, "both"),
             }));
             return (
-              <span key={index}>
+              <span key={discipline.id}>
                 <Grid
                   size={12}
                   pr={2}
@@ -254,17 +285,14 @@ export default function RegisteredTeamsPage() {
                     ) : null}
                   </Grid>
                 </Grid>
-                <AllUseTable
-                  count={discipline.teams.length}
-                  type="Equipas"
-                  discipline={discipline.id}
-                  data={disciplineTeams}
-                  columnsHeaders={columnMaping}
-                  actions
-                  selection
-                  deletable
-                  userRole={userRole}
-                ></AllUseTable>
+                <DataTable
+                  rows={disciplineTeams}
+                  columns={columnMaping}
+                  actions={teamActions(discipline.id)}
+                  onDeleteSelected={(teams) =>
+                    askToRemoveTeams(discipline.id, teams)
+                  }
+                />
                 <Grid container justifyContent="flex-end" m={2}>
                   <Button
                     sx={{ m: 1, mr: 0 }}
@@ -302,6 +330,13 @@ export default function RegisteredTeamsPage() {
           (disicpline: any) => disicpline.name === currentDiscipline,
         )}
       ></NewTeamPageModal>
+      <ConfirmDeleteModal
+        isOpen={removal !== null}
+        title={t("deleteModal.titles.teams")}
+        message={t("deleteModal.confirmations.teams.selected")}
+        onConfirm={handleRemoveConfirmed}
+        onClose={() => setRemoval(null)}
+      ></ConfirmDeleteModal>
       {disciplineToDuplicate === "" ? null : (
         <DuplicateRegistrationsModal
           handleModalClose={handleDuplicateModalClose}

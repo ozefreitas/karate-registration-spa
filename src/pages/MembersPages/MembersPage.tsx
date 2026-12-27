@@ -18,7 +18,11 @@ import {
   InputAdornment,
   Divider,
 } from "@mui/material";
-import AllUseTable from "../../components/Table/AllUseTable";
+import DataTable from "../../components/Table/DataTable";
+import { useTableActions } from "../../components/Table/useTableActions";
+import { useUrlPagination } from "../../components/Table/useUrlPagination";
+import EditMemberModal from "../../components/Modals/EditMemberModal";
+import DeleteMembersModal from "../../components/Modals/DeleteMembersModal";
 import AddButton from "../../components/Buttons/AddButton";
 import { membersHooks } from "../../hooks";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
@@ -103,6 +107,13 @@ export default function MembersPage() {
     // update previous value
     prevViewRef.current = currentView;
   }, [currentView]);
+
+  // Declared after the view effect above, so the address wins over its default.
+  const { onPageChange, onPageSizeChange } = useUrlPagination({
+    enabled: currentView === "table",
+    setPage,
+    setPageSize,
+  });
 
   const [isRequestModalOpen, setIsRequestModalOpen] = useState<boolean>(false);
   const [actionedMember, setActionedMember] = useState<string>("");
@@ -321,6 +332,38 @@ export default function MembersPage() {
   }, [membersData, userRole, t]);
 
   const canAddMembers = ["main_admin", "subed_club"].includes(userRole);
+  const canChangeRows = ["main_admin", "subed_club"].includes(userRole);
+  const canSelectRows = ["main_admin", "superuser", "subed_club"].includes(
+    userRole,
+  );
+
+  type MemberRow = NonNullable<typeof memberRows>[number];
+  const [editedMemberId, setEditedMemberId] = useState<string>("");
+  const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
+  const [membersToDelete, setMembersToDelete] = useState<string[]>([]);
+
+  const actions = useTableActions<MemberRow>();
+  // Verified members are protected from everyone but the main admin.
+  const isLocked = (member: MemberRow) => !member.can_update_sensitive;
+  const rowActions = [
+    actions.view((member) =>
+      navigate(`/members/${member.id}/?section=personal_info`),
+    ),
+    ...(canChangeRows
+      ? [
+          actions.edit(
+            (member) => {
+              setEditedMemberId(member.id);
+              setIsEditModalOpen(true);
+            },
+            { disabled: isLocked },
+          ),
+          actions.remove((member) => setMembersToDelete([member.id]), {
+            disabled: isLocked,
+          }),
+        ]
+      : []),
+  ];
 
   return (
     <>
@@ -550,29 +593,29 @@ export default function MembersPage() {
           </Grid>
         ) : currentView === "table" ? (
           <Grid mt={3}>
-            <AllUseTable
-              type="Atletas"
+            <DataTable
+              rows={memberRows ?? []}
+              columns={columnMaping}
+              actions={rowActions}
+              onDeleteSelected={
+                canSelectRows
+                  ? (members) =>
+                      setMembersToDelete(members.map((member) => member.id))
+                  : undefined
+              }
+              isSelectable={(member) => !isLocked(member)}
+              isRowHighlighted={(member) =>
+                member.past_month_payment_status === "unpaid"
+              }
               loading={isMembersDataLoading}
-              data={memberRows ?? []}
-              count={membersData?.count ?? 0}
-              columnsHeaders={columnMaping}
-              actions
-              editable={["main_admin", "superuser", "subed_club"].includes(
-                userRole,
-              )}
-              selection={["main_admin", "superuser", "subed_club"].includes(
-                userRole,
-              )}
-              deletable={["main_admin", "superuser", "subed_club"].includes(
-                userRole,
-              )}
-              page={page}
-              setPage={setPage}
-              pageSize={pageSize}
-              setPageSize={setPageSize}
-              userRole={userRole}
-              disallowEdit
-            ></AllUseTable>
+              pagination={{
+                page,
+                pageSize,
+                count: membersData?.count ?? 0,
+                onPageChange,
+                onPageSizeChange,
+              }}
+            />
           </Grid>
         ) : (
           <Grid container spacing={3}>
@@ -759,6 +802,15 @@ export default function MembersPage() {
         handleClose={handleModalClose}
         requestType={RequestTypeEnum.VERIFY}
       ></RequestModal>
+      <EditMemberModal
+        isModalOpen={isEditModalOpen}
+        handleModalClose={() => setIsEditModalOpen(false)}
+        id={editedMemberId}
+      ></EditMemberModal>
+      <DeleteMembersModal
+        ids={membersToDelete}
+        onClose={() => setMembersToDelete([])}
+      ></DeleteMembersModal>
     </>
   );
 }

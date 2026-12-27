@@ -1,6 +1,6 @@
 import { useAuth } from "../../access/GlobalAuthProvider";
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   Card,
   CardContent,
@@ -14,13 +14,16 @@ import {
   Badge,
 } from "@mui/material";
 import { Add, FileDownload, HowToReg, Visibility } from "@mui/icons-material";
-import AllUseTable from "../../components/Table/AllUseTable";
+import DataTable from "../../components/Table/DataTable";
+import { useTableActions } from "../../components/Table/useTableActions";
+import ConfirmDeleteModal from "../../components/Modals/ConfirmDeleteModal";
 import MembersModal from "../../components/Modals/MembersModal";
 import { disciplinesHooks, eventsHooks } from "../../hooks";
 import CategoriesReadOnlyModal from "../../components/Categories/CategoriesReadOnlyModal";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import DisciplineTabs from "../../components/General/DisciplineTabs";
 import { getGraduationFromValue } from "../../config";
+import { categoryLabel } from "../../utils/category";
 import { formatDateTime, getFullDate } from "../../utils/utils";
 import UnAuthorizedPage from "../ErrorPages/UnAuthorizedPage";
 import { useSnackbar } from "notistack";
@@ -51,6 +54,18 @@ export default function IndividualsPage() {
   const handleModalClose = () => {
     setIsModalOpen(false);
   };
+
+  const navigate = useNavigate();
+  const actions = useTableActions<{ id: string | number }>();
+  const removeDirect = eventsHooks.useRemoveEventMember();
+  const removeAthlete = disciplinesHooks.useDeleteDisciplineMember();
+  const removeTeam = disciplinesHooks.useDeleteDisciplineTeam();
+  // What the confirmation window is about to remove, if it is open
+  const [removal, setRemoval] = useState<{
+    from: "direct" | "athletes" | "teams";
+    ids: string[];
+    disciplineId?: number;
+  } | null>(null);
 
   const handleCategoriesListModalClose = () => {
     setIsCategoriesListModalOpen(false);
@@ -234,6 +249,69 @@ export default function IndividualsPage() {
       (discipline) => (discipline.individuals?.length ?? 0) > 0,
     ) ?? false;
 
+  const viewMember = actions.view((person) =>
+    navigate(`/members/${person.id}/?section=personal_info`),
+  );
+  const directActions = [
+    viewMember,
+    ...(canManage
+      ? [
+          actions.remove((person) =>
+            setRemoval({ from: "direct", ids: [String(person.id)] }),
+          ),
+        ]
+      : []),
+  ];
+
+  const askToRemoveAthletes = (
+    disciplineId: number,
+    athletes: { id: string | number }[],
+  ) =>
+    setRemoval({
+      from: "athletes",
+      ids: athletes.map((athlete) => String(athlete.id)),
+      disciplineId,
+    });
+
+  const athleteActions = (disciplineId: number) => [
+    actions.remove((athlete) =>
+      askToRemoveAthletes(disciplineId, [athlete]),
+    ),
+  ];
+
+  const teamActions = (disciplineId: number) => [
+    actions.view((team) => navigate(`/teams/${team.id}/?event=${eventId}`)),
+    ...(["main_admin", "subed_club"].includes(userRole)
+      ? [
+          actions.remove((team) =>
+            setRemoval({
+              from: "teams",
+              ids: [String(team.id)],
+              disciplineId,
+            }),
+          ),
+        ]
+      : []),
+  ];
+
+  const handleRemoveConfirmed = () => {
+    removal?.ids.forEach((id) => {
+      if (removal.from === "direct") {
+        removeDirect.mutate({ eventId: eventId!, data: { member_id: id } });
+      } else if (removal.from === "teams") {
+        removeTeam.mutate({
+          disciplineId: removal.disciplineId as any,
+          data: { team_id: id },
+        });
+      } else {
+        removeAthlete.mutate({
+          disciplineId: removal.disciplineId as any,
+          data: { member_id: id },
+        });
+      }
+    });
+  };
+
   const handleDownloadMyRegistrations = async () => {
     const { data, isError } = await refetchMyRegistrationFile();
     if (isError || !data) {
@@ -347,19 +425,23 @@ export default function IndividualsPage() {
             <CircularProgress />
           </Box>
         ) : disciplinesData?.results.length === 0 ? (
-          <AllUseTable
-            type="Individuais"
-            data={(singleEventData?.individuals as any)?.map((person: any) => ({
+          <DataTable
+            rows={((singleEventData?.individuals as any) ?? []).map((person: any) => ({
               ...person,
               added_at: formatDateTime(person.added_at, "both"),
               ...getPaymentCells(person),
             }))}
-            count={singleEventData?.individuals.length ?? 0}
-            columnsHeaders={individualsColumnMaping}
-            actions
-            selection={canManage}
-            deletable={canManage}
-            userRole={userRole}
+            columns={individualsColumnMaping}
+            actions={directActions}
+            onDeleteSelected={
+              canManage
+                ? (people) =>
+                    setRemoval({
+                      from: "direct",
+                      ids: people.map((person) => String(person.id)),
+                    })
+                : undefined
+            }
           />
         ) : (
           <>
@@ -488,20 +570,17 @@ export default function IndividualsPage() {
               {(discipline: any) => {
                 const disciplineIndividuals = discipline?.individuals.map(
                   (personInfo: any) => {
-                    const category =
-                      personInfo.category === null
-                        ? "N/A"
-                        : personInfo.category.min_weight === null &&
-                            personInfo.category.max_weight === null
-                          ? personInfo.category.name
-                          : personInfo.category.min_weight !== null &&
-                              personInfo.category.max_weight === null
-                            ? `${personInfo.category.name} +${personInfo.category.min_weight}Kg`
-                            : `${personInfo.category.name} -${personInfo.category.max_weight}Kg`;
+                    const mergedFrom = personInfo.merged_from_category;
+                    let category = personInfo.category && categoryLabel(personInfo.category);
+                    if (category && mergedFrom) {
+                      category = t("registry.mergedFrom", {
+                        category,
+                        from: categoryLabel(mergedFrom),
+                      });
+                    }
 
                     return {
                       id: personInfo.person.id,
-                      row_key: personInfo.id,
                       full_name: personInfo.person.full_name,
                       age: personInfo.person.age,
                       weight: personInfo.person.weight ?? (
@@ -517,12 +596,8 @@ export default function IndividualsPage() {
                         defaultValue: personInfo.person.gender,
                       }),
                       club: personInfo.person.club,
-                      category: personInfo.is_merge_source ? (
-                        t("registry.merged", { category })
-                      ) : personInfo.category === null ? (
+                      category: category ?? (
                         <Typography color="textDisabled">N/A</Typography>
-                      ) : (
-                        category
                       ),
                       ...getPaymentCells(personInfo),
                       added_at: formatDateTime(personInfo.added_at, "both"),
@@ -590,7 +665,6 @@ export default function IndividualsPage() {
                 );
 
                 return (
-                  // The key resets the table's selection when the tab changes
                   <Box>
                     <Grid
                       size={12}
@@ -613,42 +687,28 @@ export default function IndividualsPage() {
                       )}
                     </Grid>
 
-                    {disciplineIndividuals.length !== 0 ? (
-                      <AllUseTable
-                        count={discipline.individuals.length}
-                        type="Modalidades"
-                        discipline={discipline.id}
-                        data={disciplineIndividuals}
-                        columnsHeaders={individualsColumnMaping}
-                        actions
-                        selection
-                        deletable
-                        notWatchable
-                        userRole={userRole}
-                      />
-                    ) : disciplineTeams.length !== 0 ? (
-                      <AllUseTable
-                        count={discipline.teams.length}
-                        type="Equipas"
-                        discipline={discipline.id}
-                        data={disciplineTeams}
-                        columnsHeaders={teamsColumnMaping}
-                        actions
-                        selection
-                        deletable
-                        userRole={userRole}
+                    {disciplineIndividuals.length === 0 &&
+                    disciplineTeams.length !== 0 ? (
+                      <DataTable
+                        rows={disciplineTeams}
+                        columns={teamsColumnMaping}
+                        actions={teamActions(discipline.id)}
+                        onDeleteSelected={(teams) =>
+                          setRemoval({
+                            from: "teams",
+                            ids: teams.map((team: any) => String(team.id)),
+                            disciplineId: discipline.id,
+                          })
+                        }
                       />
                     ) : (
-                      <AllUseTable
-                        count={0}
-                        type="Modalidades"
-                        discipline={discipline.id}
-                        data={[]}
-                        columnsHeaders={individualsColumnMaping}
-                        actions
-                        selection
-                        deletable
-                        userRole={userRole}
+                      <DataTable
+                        rows={disciplineIndividuals}
+                        columns={individualsColumnMaping}
+                        actions={athleteActions(discipline.id)}
+                        onDeleteSelected={(athletes) =>
+                          askToRemoveAthletes(discipline.id, athletes)
+                        }
                       />
                     )}
                   </Box>
@@ -664,6 +724,21 @@ export default function IndividualsPage() {
         eventData={singleEventData}
         disciplinesData={disciplinesData}
       ></MembersModal>
+      <ConfirmDeleteModal
+        isOpen={removal !== null}
+        title={t(
+          removal?.from === "teams"
+            ? "deleteModal.titles.teams"
+            : "deleteModal.titles.registrations",
+        )}
+        message={t(
+          removal?.from === "teams"
+            ? "deleteModal.confirmations.teams.selected"
+            : "deleteModal.confirmations.registrations.selected",
+        )}
+        onConfirm={handleRemoveConfirmed}
+        onClose={() => setRemoval(null)}
+      ></ConfirmDeleteModal>
       {currentDiscipline === "" ? null : (
         <CategoriesReadOnlyModal
           currentDisicpline={currentDiscipline}

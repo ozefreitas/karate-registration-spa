@@ -38,7 +38,9 @@ import dayjs from "dayjs";
 import FormCard from "../../dashboard/FormCard";
 import FormAccordion from "../../dashboard/FormAccordion";
 import { eventsHooks, disciplinesHooks, categoriesHooks } from "../../hooks";
-import AllUseTable from "../../components/Table/AllUseTable";
+import DataTable from "../../components/Table/DataTable";
+import { useTableActions } from "../../components/Table/useTableActions";
+import CategoryInfoModal from "../../components/Categories/CategoryInfoModal";
 import BooleanStatusChip from "../../components/BooleanStatusChip";
 import CategoriesModal from "../../components/Categories/CategoriesModal";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
@@ -63,8 +65,8 @@ export default function NewEventPage() {
   const [discipline, setDiscipline] = useState<string>("");
   const [disciplines, setDisciplines] = useState<string[]>([]);
   const [disciplineWarning, setDisciplineWarning] = useState<boolean>(false);
-  const [page, setPage] = useState<number>(0);
-  const [pageSize, setPageSize] = useState<number>(-1);
+  const [viewedCategoryId, setViewedCategoryId] = useState<string>("");
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState<boolean>(false);
   const [searchParams] = useSearchParams();
 
   const predifinedDate = searchParams.get("date") || "";
@@ -489,6 +491,33 @@ export default function NewEventPage() {
     const options = disciplineOptions.find((item) => item.discipline === name);
     setIsTeam(Boolean(options?.is_team));
   };
+
+  // categoryIds are kept as text, the rows' ids are numbers
+  const handleRemoveCategory = (categoryId: number) => {
+    setDisciplineCategories((prev: any[]) =>
+      prev.map((item) =>
+        item.discipline === selectedDisciplineForCategory
+          ? {
+              ...item,
+              categories: item.categories.filter(
+                (id: string) => id !== String(categoryId),
+              ),
+            }
+          : item,
+      ),
+    );
+  };
+
+  const actions = useTableActions<{ id: number }>();
+  const categoryActions = [
+    actions.view((category) => {
+      setViewedCategoryId(String(category.id));
+      setIsInfoModalOpen(true);
+    }),
+    ...(["main_admin", "subed_club"].includes(userRole)
+      ? [actions.remove((category) => handleRemoveCategory(category.id!))]
+      : []),
+  ];
 
   const columnMaping = [
     { key: "name", label: t("events.categories.name") },
@@ -1527,24 +1556,13 @@ export default function NewEventPage() {
                     </Typography>
                   </Stack>
                 ) : (
-                  <AllUseTable
-                    type="CategoriasReadOnly"
-                    data={categoryRows}
-                    count={categoryRows?.length ?? 0}
-                    columnsHeaders={columnMaping}
-                    actions
-                    selection={false}
-                    deletable
-                    page={page}
-                    setPage={setPage}
-                    pageSize={pageSize}
-                    setPageSize={setPageSize}
-                    userRole={userRole}
-                    selectedDisciplineForCategory={
-                      selectedDisciplineForCategory
-                    }
-                    setDisciplineCategories={setDisciplineCategories}
-                  ></AllUseTable>
+                  <DataTable
+                    key={selectedDisciplineForCategory}
+                    rows={(categoryRows ?? []) as any}
+                    columns={columnMaping}
+                    actions={categoryActions}
+                    showAllRows
+                  />
                 )}
               </Paper>
             </Grid>
@@ -1582,6 +1600,11 @@ export default function NewEventPage() {
           isTeam={isTeam}
           setDisciplineCategories={setDisciplineCategories}
         ></CategoriesModal>
+        <CategoryInfoModal
+          isModalOpen={isInfoModalOpen}
+          handleModalClose={() => setIsInfoModalOpen(false)}
+          categoryId={viewedCategoryId}
+        ></CategoryInfoModal>
       </Grid>
     </>
   );

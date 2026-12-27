@@ -1,6 +1,6 @@
 import { useAuth } from "../../access/GlobalAuthProvider";
 import { useState, useMemo } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   Card,
   CardContent,
@@ -11,14 +11,19 @@ import {
   Typography,
 } from "@mui/material";
 import { Add } from "@mui/icons-material";
-import AllUseTable from "../../components/Table/AllUseTable";
+import DataTable from "../../components/Table/DataTable";
+import { useTableActions } from "../../components/Table/useTableActions";
+import ConfirmDeleteModal from "../../components/Modals/ConfirmDeleteModal";
 import CoachesModal from "../../components/Modals/CoachesModal";
 import { disciplinesHooks, eventsHooks } from "../../hooks";
 import PageInfoCard from "../../components/info-cards/PageInfoCard";
 import { formatDateTime } from "../../utils/utils";
+import { useTranslation } from "react-i18next";
 
 export default function CoachesPage() {
   const { userRole } = useAuth();
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   const { id: eventId } = useParams<{ id: string }>();
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
@@ -46,7 +51,7 @@ export default function CoachesPage() {
 
   // Memoize `rows` to compute only when `members` changes
   const registrationRows = useMemo(() => {
-    return disciplinesData?.results[0].individuals?.map((memberInfo: any) => ({
+    return disciplinesData?.results[0]?.individuals?.map((memberInfo: any) => ({
       id: memberInfo.person.id,
       full_name: memberInfo.person.full_name,
       added_at: formatDateTime(memberInfo.added_at, "both"),
@@ -62,6 +67,33 @@ export default function CoachesPage() {
   };
 
   const columnMaping = getColumnMaping();
+
+  type CoachRow = NonNullable<typeof registrationRows>[number];
+  const removeRegistration = disciplinesHooks.useDeleteDisciplineMember();
+  const [coachesToRemove, setCoachesToRemove] = useState<string[]>([]);
+
+  const canSelectRows = ["main_admin", "superuser", "subed_club"].includes(
+    userRole,
+  );
+
+  const actions = useTableActions<CoachRow>();
+  const rowActions = [
+    actions.view((coach) =>
+      navigate(`/members/${coach.id}/?section=personal_info`),
+    ),
+    ...(["main_admin", "subed_club"].includes(userRole)
+      ? [actions.remove((coach) => setCoachesToRemove([coach.id]))]
+      : []),
+  ];
+
+  const handleRemoveConfirmed = () => {
+    coachesToRemove.forEach((memberId) => {
+      removeRegistration.mutate({
+        disciplineId: disciplinesData?.results[0]?.id as any,
+        data: { member_id: memberId },
+      });
+    });
+  };
 
   return (
     <>
@@ -136,21 +168,17 @@ export default function CoachesPage() {
             </Typography>
           </Grid>
         ) : disciplinesData?.results.length === 0 ? null : (
-          <AllUseTable
-            type="Treinadores"
-            data={registrationRows}
-            count={disciplinesData?.results[0].individuals.length ?? 0}
-            discipline={disciplinesData?.results[0].id}
-            columnsHeaders={columnMaping}
-            actions
-            selection={["main_admin", "superuser", "subed_club"].includes(
-              userRole,
-            )}
-            deletable={["main_admin", "superuser", "subed_club"].includes(
-              userRole,
-            )}
-            userRole={userRole}
-          ></AllUseTable>
+          <DataTable
+            rows={registrationRows ?? []}
+            columns={columnMaping}
+            actions={rowActions}
+            onDeleteSelected={
+              canSelectRows
+                ? (coaches) =>
+                    setCoachesToRemove(coaches.map((coach) => coach.id))
+                : undefined
+            }
+          />
         )}
       </Grid>
       {singleEventData?.is_open ? (
@@ -170,8 +198,15 @@ export default function CoachesPage() {
         isModalOpen={isModalOpen}
         handleModalClose={handleModalClose}
         eventData={singleEventData}
-        disciplineId={String(disciplinesData?.results[0].id ?? "")}
+        disciplineId={String(disciplinesData?.results[0]?.id ?? "")}
       ></CoachesModal>
+      <ConfirmDeleteModal
+        isOpen={coachesToRemove.length > 0}
+        title={t("deleteModal.titles.coaches")}
+        message={t("deleteModal.confirmations.coaches.selected")}
+        onConfirm={handleRemoveConfirmed}
+        onClose={() => setCoachesToRemove([])}
+      ></ConfirmDeleteModal>
     </>
   );
 }

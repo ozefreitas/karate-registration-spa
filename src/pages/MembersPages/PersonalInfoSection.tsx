@@ -1,7 +1,7 @@
 import { Grid, Button, Tooltip } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
-import DeleteMemberModal from "../../components/Modals/DeleteMemberModal";
+import DeleteMembersModal from "../../components/Modals/DeleteMembersModal";
 import {
   Delete,
   Edit,
@@ -708,13 +708,10 @@ export default function PersonalInfoSection(
         isModalOpen={isDuplicateModalOpen}
         memberData={props.memberData}
       ></DuplicateMemberModal>
-      <DeleteMemberModal
-        from="Atletas"
-        handleModalClose={handleModalClose}
-        handleModalOpen={handleModalOpen}
-        isModalOpen={isDeleteMemberModalOpen}
-        id={props.memberData?.id}
-      ></DeleteMemberModal>
+      <DeleteMembersModal
+        ids={isDeleteMemberModalOpen ? [props.memberData?.id] : []}
+        onClose={handleModalClose}
+      ></DeleteMembersModal>
       <WeightConfirmModal
         handleModalClose={handleWeightModalClose}
         isModalOpen={isWeightRedirectionModalOpen}

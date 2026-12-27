@@ -1585,6 +1585,7 @@ const resources = {
       registry: {
         memberNumber: "Member no.",
         registeredAt: "Registration date",
+        mergedFrom: "{{category}} (from {{from}})",
         amountDue: "Amount due",
         paymentStatus: "Payment",
         paymentStatuses: {
@@ -1606,7 +1607,6 @@ const resources = {
         individual: "Individual",
         categories: "Categories",
         chartCount: "Registrations",
-        merged: "{{category}} (Merged)",
         allIntro:
           "View all the athletes and coaches registered for the event you selected (see above).",
         loadError:
@@ -1614,7 +1614,6 @@ const resources = {
         allTitle: "All registrations",
         copyTitle: "Copy registrations",
         copy: "Copy",
-        mergeHistory: "{{category}} (Merge history)",
         enrol: {
           needAthlete: "Select at least one athlete.",
           needDiscipline: "Select at least one discipline.",
@@ -3386,6 +3385,7 @@ const resources = {
       registry: {
         memberNumber: "Nº Membro",
         registeredAt: "Data Inscrição",
+        mergedFrom: "{{category}} (antes {{from}})",
         amountDue: "Valor a pagar",
         paymentStatus: "Pagamento",
         paymentStatuses: {
@@ -3408,7 +3408,6 @@ const resources = {
         individual: "Individual",
         categories: "Escalões",
         chartCount: "Nº Inscrições",
-        merged: "{{category}} (Fundido)",
         allIntro:
           "Aqui poderá consultar todos os Atletas/Treinadores que estão inscritos para a prova que selecionou (ver acima).",
         loadError:
@@ -3416,7 +3415,6 @@ const resources = {
         allTitle: "Inscrições gerais",
         copyTitle: "Copiar Inscrições",
         copy: "Copiar",
-        mergeHistory: "{{category}} (Histórico de fusão)",
         enrol: {
           needAthlete: "Tem de selecionar pelo menos um atleta.",
           needDiscipline: "Tem de selecionar pelo menos uma modalidade.",

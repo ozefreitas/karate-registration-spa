@@ -6,7 +6,7 @@ import {
 } from "@mui/material";
 import InfoBaseModal from "../base-modals/InfoBaseModal";
 import { drawsHooks } from "../../hooks";
-import AllUseTable from "../Table/AllUseTable";
+import DataTable from "../Table/DataTable";
 import { useTranslation } from "react-i18next";
 
 const memberColumns = [
@@ -94,15 +94,7 @@ export default function BracketRegistrationsModal(
         </Box>
       ) : (
         <Box sx={{ maxHeight: "60vh", overflow: "auto" }}>
-          <AllUseTable
-            type={props.isTeam ? "Equipas" : "Atletas"}
-            data={rows}
-            count={rows.length}
-            columnsHeaders={columns}
-            actions={false}
-            selection={false}
-            userRole={props.userRole}
-          />
+          <DataTable rows={rows as any[]} columns={columns} />
         </Box>
       )}
     </InfoBaseModal>

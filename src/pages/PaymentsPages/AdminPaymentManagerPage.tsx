@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 import { clubsHooks } from "../../hooks";
 import { useEffect, useMemo, useState } from "react";
-import AllUseTable from "../../components/Table/AllUseTable";
+import DataTable from "../../components/Table/DataTable";
 import { formatDateTime } from "../../utils/utils";
 import { Close, Check, Edit, Add } from "@mui/icons-material";
 import PatchClubSubscriptionModal from "../../components/Admin/PatchClubSubscriptionModal";
@@ -405,18 +405,11 @@ export default function AdminPaymentManagerPage(
             ></ListItemText>
           </ListItem>
         ) : subscriptionsData === undefined ? null : (
-          <AllUseTable
-            type="PagamentosAnuais"
-            data={subscriptionRows}
-            count={subscriptionRows?.length ?? 0}
-            columnsHeaders={columnMaping}
-            actions={false}
-            editable
-            notWatchable
-            selection={false}
-            userRole={props.userRole}
-            overideInternalPage
-          ></AllUseTable>
+          <DataTable
+            rows={subscriptionRows ?? []}
+            columns={columnMaping}
+            showAllRows
+          />
         )}
       </Grid>
       <PatchClubSubscriptionModal

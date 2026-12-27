@@ -18,7 +18,10 @@ import { useMemo, useState } from "react";
 import { monthlyPaymentsHooks } from "../../hooks";
 import { useParams } from "react-router-dom";
 import { formatDateTime } from "../../utils/utils";
-import AllUseTable from "../../components/Table/AllUseTable";
+import DataTable from "../../components/Table/DataTable";
+import { useTableActions } from "../../components/Table/useTableActions";
+import ConfirmDeleteModal from "../../components/Modals/ConfirmDeleteModal";
+import EditMemberActivePaymentModal from "../../components/Modals/EditMemberActivePaymentModal";
 import BooleanStatusChip from "../../components/BooleanStatusChip";
 import QuotesOrdering from "../../components/filter_drawers/QuotesOrdering";
 import PatchMemberSubscriptionModal from "../../components/Modals/PatchMemberSubscriptionModal";
@@ -219,6 +222,21 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
       insideLimit: <BooleanStatusChip enabled={subscription.inside_limit} />,
     }));
   }, [data, dateLocale, t]);
+
+  const removePayment =
+    monthlyPaymentsHooks.useDeleteMonthlyMemberSubscription();
+  const [editedPaymentId, setEditedPaymentId] = useState<string>("");
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState<boolean>(false);
+  const [paymentToRemove, setPaymentToRemove] = useState<number | null>(null);
+
+  const actions = useTableActions<{ id: number }>();
+  const paymentActions = [
+    actions.edit((payment) => {
+      setEditedPaymentId(String(payment.id));
+      setIsPaymentModalOpen(true);
+    }),
+    actions.remove((payment) => setPaymentToRemove(Number(payment.id))),
+  ];
 
   return (
     <>
@@ -483,21 +501,28 @@ const QuotesSettingsSection = (props: { quotesConfig: any }) => {
             <CircularProgress />
           </Box>
         ) : subscriptionRows === undefined ? null : (
-          <AllUseTable
-            columnsHeaders={columnMaping}
-            data={subscriptionRows}
-            count={subscriptionRows.length}
-            type="Pagamentos"
-            actions
-            deletable
-            selection={false}
-            editable
-            notWatchable
-            userRole="subed_club"
-            overideInternalPage
-          ></AllUseTable>
+          <DataTable
+            rows={subscriptionRows}
+            columns={columnMaping}
+            actions={paymentActions}
+            showAllRows
+          />
         )}
       </Grid>
+      <EditMemberActivePaymentModal
+        isOpen={isPaymentModalOpen}
+        handleClose={() => setIsPaymentModalOpen(false)}
+        paymentId={editedPaymentId}
+      ></EditMemberActivePaymentModal>
+      <ConfirmDeleteModal
+        isOpen={paymentToRemove !== null}
+        title={t("deleteModal.titles.payments")}
+        message={t("deleteModal.confirmations.payment")}
+        onConfirm={() => {
+          if (paymentToRemove !== null) removePayment.mutate(paymentToRemove);
+        }}
+        onClose={() => setPaymentToRemove(null)}
+      ></ConfirmDeleteModal>
       {enabled ? (
         <EditMemberPaymentPlanModal
           isOpen={isEditPlanModalOpen}
